@@ -26,10 +26,10 @@ def sitemap():
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     if settings.public_url:
         for page in i18n.open_pages():
-            at = settings.public_url + page
-            others = "".join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{at}?lang={c}"/>' for c in i18n.NAMES)
-            others += f'<xhtml:link rel="alternate" hreflang="x-default" href="{at}"/>'
-            out += [f"<url><loc>{u}</loc>{others}</url>" for u in (at, *(f"{at}?lang={c}" for c in i18n.NAMES))]
+            at = {c: settings.public_url + i18n.address(page, c) for c in i18n.NAMES}
+            others = "".join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{u}"/>'
+                             for c, u in (*at.items(), ("x-default", at[i18n.DEFAULT])))
+            out += [f"<url><loc>{u}</loc>{others}</url>" for u in at.values()]
         out.append(f"<url><loc>{settings.public_url}/legal</loc></url>")
     return Response("\n".join(out + ["</urlset>", ""]), media_type="application/xml")
 

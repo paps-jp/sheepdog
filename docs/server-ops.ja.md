@@ -487,6 +487,11 @@ PC ごとの「検出の履歴」にも同じものが出ます (`app/attention.
 3. ページを開いて確かめる。
 
 - ページを足すとき: `pages/` にテンプレートを置き、`pages.json` に 1 件足し、題と説明の訳を `lang/` に入れる。
+- 読みもののページ (`/edr`、`/organizations`) は `article.html` を使い、本文は `pages/<id>/<言語>.html` に置く。
+- **言語なしのアドレスが、日本語のページの正式なアドレスです** (英語は `?lang=en`、韓国語は `?lang=ko`)。検索ロボットは
+  言語を伝えてこないので、そのときは日本語を返します (`app/i18n.py` の `FIRST`)。ページの中のリンクは
+  `{{ to("/manual") }}` と書く (`_links.html`)。`?lang=` で来た人が、その言語のまま移れます。
+- 共有したときに出る画像は `python tools/og_images.py` で作り直す。
 - マニュアルの写しは `python tools/manual_shots.py` で撮り直す (見本のデータだけを使う。1 分ほど)。セットアップの窓は、
   先に `scripts/setup-preview.ps1` で撮り、`--setup <フォルダ>` で渡す。
 - 料金と AI の回数は設定と Stripe から出るので、本文には書かない。

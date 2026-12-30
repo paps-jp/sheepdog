@@ -86,6 +86,7 @@
 .plans thead th{border-bottom:2px solid var(--brand);font-size:15px} .plans thead small{display:block;color:var(--mut);font-weight:400}
 .plans tbody th{width:25%;color:var(--fg);font-size:14.5px;font-weight:700} .plans thead th{color:var(--fg)} .plans tr:last-child>*{border-bottom:1px solid var(--line)} .plans .no{color:var(--mut)}
 .plans td:last-child,.plans thead th:last-child{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.plans.versus{min-width:0;table-layout:fixed} .plans.versus th{white-space:normal} .manual .mnext .btn{width:auto}        /* two kinds side by side fit a phone; a button as wide as its words */
 .mnext{margin:44px 0 24px!important;padding-top:22px;border-top:1px solid var(--line);font-weight:700}
 .auth .pick label{display:block}
 @media (max-width:860px){
@@ -93,4 +94,5 @@
   .mlist{position:static;display:flex;flex-wrap:wrap;gap:0 4px;margin:0 0 26px;border-bottom:1px solid var(--line)} .mlist b{display:none}
   .mlist a{padding:7px 8px;border-left:0;border-bottom:3px solid transparent;font-size:13.5px} .mlist a.on{border-bottom-color:var(--brand)}
   .manual h1{font-size:25px}
+  .plans.versus th,.plans.versus td{padding:10px 8px}
 }

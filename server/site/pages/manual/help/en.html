@@ -1,8 +1,9 @@
 {% from "_manual_parts.html" import fig %}
+{% from "_links.html" import to with context %}
 <h2>The shield icon is red</h2>
 <p>Press the icon and see what the band on the page says.</p>
 <dl class="flines">
-<div><dt>Suspicious activity was found</dt><dd>Follow “<a href="/manual/found">When suspicious activity is found</a>”. It goes back to normal about a minute after the administrator chooses the result.</dd></div>
+<div><dt>Suspicious activity was found</dt><dd>Follow “<a href="{{ to('/manual/found') }}">When suspicious activity is found</a>”. It goes back to normal about a minute after the administrator chooses the result.</dd></div>
 <div><dt>This PC is disconnected from the network</dt><dd>Your administrator has disconnected it. Leave the PC on and call them.</dd></div>
 <div><dt>Monitoring has stopped</dt><dd>Restart the PC. If that does not help, install sheepdog again. The PC stays registered.</dd></div>
 </dl>

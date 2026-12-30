@@ -1,0 +1,33 @@
+{% from "_links.html" import to with context %}
+{% from "_manual_parts.html" import fig %}
+
+<p class="lead">sheepdog is an EDR that organizations and workplaces with no IT staff, schools and non-profits can use too. It finds suspicious activity on PCs and tells the administrator in everyday words. Monitoring is free.</p>
+<h2>Made to be used without special knowledge</h2>
+<dl class="flines">
+<div><dt>One thing for the staff to remember</dt><dd>If the shield icon turns red, tell the administrator. While it is teal, there is nothing to do.</dd></div>
+<div><dt>Notices in everyday words</dt><dd>They say what happened, why it needs attention and what to do.</dd></div>
+<div><dt>All PCs in one place</dt><dd>One admin page shows all of them. It works on a phone too.</dd></div>
+<div><dt>You can act from far away</dt><dd>When it is risky, disconnect the PC from the network on the admin page. Once you have checked it, undo it.</dd></div>
+<div><dt>Updates are automatic</dt><dd>Each PC gets new versions and detection definitions by itself.</dd></div>
+</dl>
+{{ fig("home", "The administrator's page: how many PCs are protected, and what needs attention.") }}
+<h2>What to decide before you start</h2>
+<ol class="fsteps">
+<li><b>Who receives the notices</b><span>They need not know much about IT. Somebody who can ask a colleague “do you recognize this?” is a good choice. Decide who stands in on days off too.</span></li>
+<li><b>The phone number to call</b><span>The page on the PC can show it. A disconnected PC cannot use email, so make it a phone number.</span></li>
+<li><b>What to tell the staff</b><span>Tell them what is looked at and what is sent before you install it. For a PC that belongs to a person, get the owner's consent.</span></li>
+</ol>
+<h2>For explaining it to the staff</h2>
+<ul><li>When there is suspicious activity, only the minimum data needed is sent.</li><li>The contents of documents and mail, the screen and what is typed are not collected.</li><li>The record of ordinary activity stays on the PC for 7 days. When the administrator searches it, only the lines that match are sent.</li><li>While the administrator has the page of that PC open, they see the running apps and the devices on the network.</li></ul>
+<h2>The cost</h2>
+<p>Monitoring, notifications and the admin page are free for any number of PCs. The detection definitions and updates are the same as for paying users.{% if sells %} Only for AI analysis do you sign up for the paid Standard plan{% if price %} ({{ price }} a month for each PC){% endif %}.{% endif %}</p>
+<p><a href="{{ to('/manual/plans') }}">What is free and what is paid</a></p>
+<h2>Getting started</h2>
+<ol class="fsteps">
+<li><b><a href="{{ to('/signup') }}">Register as an organization</a></b><span>The person who registers becomes the main administrator.</span></li>
+<li><b>Install it on one PC first, and look at the pages</b><span>It takes about 5 minutes for each PC. <a href="{{ to('/manual/install') }}">Installing it, with pictures</a></span></li>
+<li><b>Add the other PCs</b><span>You can also send people a link, and they install it themselves.</span></li>
+</ol>
+<h2>What it cannot do</h2>
+<p>It cannot find or stop every attack. Use it together with antivirus software, Windows updates and backups.</p>
+<p><a href="{{ to('/edr') }}">What is an EDR? How it differs from antivirus software</a></p>

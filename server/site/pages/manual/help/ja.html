@@ -1,8 +1,9 @@
 {% from "_manual_parts.html" import fig %}
+{% from "_links.html" import to with context %}
 <h2>盾のアイコンが赤い</h2>
 <p>アイコンを押して、画面の帯に何と出ているかを見ます。</p>
 <dl class="flines">
-<div><dt>不審な動きを見つけました</dt><dd>「<a href="/manual/found">不審な動きが見つかったとき</a>」のとおりに確かめます。担当者が結果を選ぶと、1 分ほどで元に戻ります。</dd></div>
+<div><dt>不審な動きを見つけました</dt><dd>「<a href="{{ to('/manual/found') }}">不審な動きが見つかったとき</a>」のとおりに確かめます。担当者が結果を選ぶと、1 分ほどで元に戻ります。</dd></div>
 <div><dt>ネットワークから切り離しています</dt><dd>担当者が切り離しています。電源を切らずに、担当者に電話してください。</dd></div>
 <div><dt>見守りが止まっています</dt><dd>パソコンを再起動します。それでも変わらないときは、sheepdog を入れ直してください。登録はそのまま残ります。</dd></div>
 </dl>

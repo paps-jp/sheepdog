@@ -1,4 +1,5 @@
 {% from "_manual_parts.html" import fig %}
+{% from "_links.html" import to with context %}
 <p class="lead">It takes about 5 minutes for each PC. sheepdog runs on Windows 11 (64-bit, Intel or AMD).</p>
 <h2>Which way to install</h2>
 <dl class="flines">
@@ -18,7 +19,7 @@
 <ol class="fsteps" style="counter-reset:s 4"><li><b>Press “Install”</b><span>It takes about a minute. A shield icon appears next to the clock.</span></li></ol>
 {{ fig("setup_done", "Installed. Monitoring has already started.") }}{% endif %}
 <h2>Registering</h2>
-<p>On the <a href="/signup">registration page</a>, enter how you will use it, a name, an email address and a password. The person who registers becomes the main administrator.</p>
+<p>On the <a href="{{ to('/signup') }}">registration page</a>, enter how you will use it, a name, an email address and a password. The person who registers becomes the main administrator.</p>
 {{ fig("signup", "The registration page, for organizations and for one person.") }}
 <h2>Installing on the PCs of an organization</h2>
 <p>On the admin page, open “PCs” and press “Add”. There are two ways.</p>

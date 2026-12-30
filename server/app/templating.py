@@ -36,7 +36,7 @@ templates.env.globals.update(
     pc_label=plain.pc_label, pc_person=plain.pc_person,
     SENSOR_WORDS=plain.SENSOR_WORDS, SENSOR_DETAIL=plain.SENSOR_DETAIL, ROLE_WORDS=plain.ROLE_WORDS,
     # what a page says is written in English; these say it in the reader's language (app/i18n.py)
-    _=i18n.tr, _h=i18n.tr_h, sp=i18n.gap, lang=i18n.lang, LANG_NAMES=i18n.NAMES,
+    _=i18n.tr, _h=i18n.tr_h, sp=i18n.gap, lang=i18n.lang, LANG_NAMES=i18n.NAMES, FIRST_LANG=i18n.FIRST,
     js_words=i18n.js_words,
 )
 

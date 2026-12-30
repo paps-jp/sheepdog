@@ -101,8 +101,9 @@ def from_accept(header: str | None) -> str:
     return best
 
 
-def of_request(cookie: str | None, accept: str | None) -> str:
-    return known(cookie) or from_accept(accept) or DEFAULT
+def of_request(cookie: str | None, accept: str | None, open_page: bool = False) -> str:
+    """A search engine names no language at all: a page for everybody (open_pages) is then in FIRST."""
+    return known(cookie) or from_accept(accept) or (FIRST if open_page and not accept else DEFAULT)
 
 
 def of_tenant(db, tenant_id: int) -> str:
@@ -248,14 +249,21 @@ def year_month_day(year: int, month: int, day: int) -> str:
 
 # ---- the request ----
 
-# The pages for everybody that a search engine may show (routes/site.py). With ?lang=ja they are in
-# that language whatever the browser asks for, so that each language has an address of its own.
+# The pages for everybody that a search engine may show (routes/site.py). With ?lang=en they are in
+# that language whatever the browser asks for, so that each language has an address of its own; that of
+# FIRST is the one without ?lang=, which is what others link to (site/pages/_site_meta.html says the same).
 OPEN_PAGES = ("/", "/signup", "/terms")
+FIRST = "ja"
 
 
 def open_pages() -> list[str]:
     """Those, and the pages that the website adds by itself (site/pages.json)."""
     return [*OPEN_PAGES, *(p["path"] for p in sitefiles.pages())]
+
+
+def address(page: str, code: str) -> str:
+    """Where one of those pages is in the language `code`."""
+    return page if code == FIRST else f"{page}?lang={code}"
 
 
 class LangMiddleware:
@@ -278,7 +286,7 @@ class LangMiddleware:
                 cookie = m.group(1).decode() if m else None
             elif name == b"accept-language":
                 accept = value.decode("latin-1")
-        token = _cur.set(asked or of_request(cookie, accept))
+        token = _cur.set(asked or of_request(cookie, accept, not accept and scope["path"] in open_pages()))
         try:
             await self.app(scope, receive, send)
         finally:

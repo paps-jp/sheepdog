@@ -5049,19 +5049,33 @@ check("noindex" in _open["/login"] and "canonical" not in _open["/login"] and "h
 check(all(_open[p].count('rel="alternate" hreflang=') == 4 for p in ("/", "/terms", "/signup")), "the others name an address for each language")
 r = TestClient(app).get("/terms?lang=ko")
 check('<html lang="ko">' in r.text and 'canonical" href="https://console.example.org/terms?lang=ko"' in r.text, "...which is in that language, whatever the browser asks for")
+r = TestClient(app, lang="en").get("/terms")
+check('<html lang="en">' in r.text and 'canonical" href="https://console.example.org/terms?lang=en"' in r.text, "...the address without a language, read in English, names the English one as its own")
+_bot = {p: TestClient(app, lang="").get(p).text for p in ("/", "/terms", "/manual", "/edr", "/?lang=en", "/edr?lang=en", "/login")}      # a search engine: it names no language
+check(all('<html lang="ja">' in _bot[p] and f'hreflang="ja" href="https://console.example.org{p}"' in _bot[p] and f'hreflang="x-default" href="https://console.example.org{p}?lang=en"' in _bot[p]
+          and f'canonical" href="https://console.example.org{p}"' in _bot[p] for p in ("/", "/terms", "/manual", "/edr")) and '<html lang="en">' in _bot["/login"],
+      "who names no language is shown the pages for everybody in Japanese, at the address without one")
+check('<html lang="en">' in TestClient(app, lang="fr").get("/").text, "...a browser with a language we do not have still gets English")
+_own = lambda t: {h for h in re.findall(r'href="(/[^"]*)"', t) if not h.startswith(("/static/", "/site/", "/login", "/legal"))}      # noqa: E731
+check(all(_own(_bot[p]) and all("?lang=en" in h for h in _own(_bot[p])) for p in ("/?lang=en", "/edr?lang=en")) and not [h for h in _own(_bot["/"]) if "lang=" in h],
+      "...and who came by an address with a language stays in it")
 check('<html lang="ja">' in TestClient(app).get("/terms?lang=xx").text and '<html lang="ja">' in TestClient(app).get("/login?lang=ko").text, "...an unknown language, or another page: as before")
 _ld = _json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', _open["/"], re.S).group(1))
-check(_ld["@type"] == "SoftwareApplication" and _ld["url"] == "https://console.example.org/", "the home page says in the common form what sheepdog is")
+check(_ld["@type"] == "SoftwareApplication" and _ld["url"] == "https://console.example.org/" and '"WebSite"' in _open["/"], "the home page says in the common form what sheepdog is")
 r = TestClient(app).get("/sitemap.xml")
 import xml.etree.ElementTree as _ET
 _loc = [e.text for e in _ET.fromstring(r.text).iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-check(len(_loc) == 13 + 4 * len(sitefiles.pages()) and all(TestClient(app).get(u.replace("https://console.example.org", ""), follow_redirects=False).status_code == 200 for u in _loc),
+check(len(_loc) == len(set(_loc)) == 1 + 3 * len(i18n.open_pages()) and all(TestClient(app).get(u.replace("https://console.example.org", ""), follow_redirects=False).status_code == 200 for u in _loc),
       "the list for search engines holds the pages for everybody, and each of them opens")
 # the website is apart from the program (server/site/): its pages, and that a change there needs no restart
 _man = {(p["path"], l): TestClient(app).get(p["path"] + "?lang=" + l) for p in sitefiles.pages() for l in ("ja", "en", "ko")}
-check(len(_man) == 21 and all(r.status_code == 200 and f'<html lang="{l}">' in r.text and r.text.count("<h1") == 1 and 'class="fbar"' in r.text
+check(len(_man) == 27 and all(r.status_code == 200 and f'<html lang="{l}">' in r.text and r.text.count("<h1") == 1 and 'class="fbar"' in r.text
                               and "set-cookie" not in r.headers and 'rel="canonical"' in r.text for (_, l), r in _man.items()),
-      "the manual opens in the three languages, without a cookie, and may be found")
+      "the manual and the pages to read open in the three languages, without a cookie, and may be found")
+check(all([e["position"] for e in _json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', r.text, re.S).group(1))["itemListElement"]][:2] == [1, 2] for r in _man.values()),
+      "...each says where it is on the website")
+check(all(A.get(u).headers["content-type"] == t for u, t in (("/site/icon.svg", "image/svg+xml"), *((f"/site/og-{l}.png", "image/png") for l in ("ja", "en", "ko")))),
+      "the icon and the picture for who passes an address on are there")
 _pics = {u for r in _man.values() for u in re.findall(r'<img src="(/site/manual/[^"?]+)', r.text)}
 check(len(_pics) > 50 and all(TestClient(app).get(u).headers["content-type"] == "image/webp" for u in _pics), "...and every picture in it is there")
 _plans = re.search(r"<article>.*?</article>", _man["/manual/plans", "ja"].text, re.S).group(0)

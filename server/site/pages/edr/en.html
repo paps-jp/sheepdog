@@ -1,0 +1,31 @@
+{% from "_links.html" import to with context %}
+<p class="lead">An EDR (Endpoint Detection and Response) is software that watches what happens inside a PC. It looks at which app started, what it did and where it connected, notices suspicious activity, and tells you.</p>
+<h2>How it differs from antivirus software</h2>
+<div class="mscroll"><table class="plans versus"><thead><tr><th></th><th>Antivirus software</th><th>EDR</th></tr></thead><tbody>
+<tr><th>What it looks at</th><td>Mainly files</td><td>What apps do</td></tr>
+<tr><th>What it is good at</th><td>Stopping known viruses before they run</td><td>Noticing what got past the door, so that it can be stopped before it spreads</td></tr>
+<tr><th>What you can find out later</th><td>The name and place of the file it found</td><td>What it started from, what it did and where it connected</td></tr>
+</tbody></table></div>
+<p>An EDR does not replace antivirus software. Use the two together, for example with Microsoft Defender, which comes with Windows.</p>
+<h2>Why antivirus software alone is not enough</h2>
+<h3>Some attacks use no virus file</h3>
+<p>They give their commands to tools that come with Windows, such as PowerShell. The tool itself is genuine, so checking files finds little. What it was made to do gives it away.</p>
+<h3>Viruses made just now can be missed</h3>
+<p>Even one that nobody knows yet can sometimes be noticed by its behaviour, such as reading saved passwords.</p>
+<h3>Removing it does not tell you what happened</h3>
+<p>Without knowing where it came from and what it did, you cannot tell whether your other PCs are safe. An EDR keeps a record, so you can look into it.</p>
+<h2>Being ready for ransomware</h2>
+<p>Ransomware makes your files unreadable and asks for money. Before that, it often deletes the backups Windows keeps for restoring files, or turns off the repair functions of Windows. An EDR is a tool for noticing such things.</p>
+<p>When you are told, disconnect that PC from the network to keep it from spreading to other PCs. Files that are already unreadable cannot be brought back, so keep a backup in another place too.</p>
+<h2>What to check when you choose an EDR</h2>
+<dl class="flines">
+<div><dt>Who reads the notices</dt><dd>An EDR needs somebody who reads what it says and decides. With no specialist around, check that it speaks in words you understand.</dd></div>
+<div><dt>What is sent out</dt><dd>What happens on a PC can include information about your work and about people. Look at what is sent and how long it is kept.</dd></div>
+<div><dt>Whether it can be undone</dt><dd>If something is stopped or disconnected by mistake, check that you can undo it yourselves.</dd></div>
+<div><dt>The cost</dt><dd>Besides a price for each PC, some also need a fee for a company that watches it for you.</dd></div>
+</dl>
+<h2>What sheepdog does</h2>
+<p>sheepdog is a lightweight, open source EDR. PAPS, a non-profit in Japan, makes it for organizations and workplaces with no IT staff, and for schools and other public institutions.</p>
+<ul><li>It says what happened and what to do, in everyday words.</li><li>When there is suspicious activity, only the minimum data needed is sent. The contents of documents and mail, the screen and what is typed are not collected.</li><li>Quarantine and disconnection can be undone later.</li><li>Monitoring is free.</li></ul>
+<p>It cannot find or stop every attack. Keep Windows up to date and make backups as well.</p>
+<p><a href="{{ to('/organizations') }}">For organizations with no IT staff, schools and non-profits</a><br><a href="{{ to('/manual/found') }}">What you see when suspicious activity is found, and what to do</a></p>

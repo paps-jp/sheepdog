@@ -1,9 +1,10 @@
 {% from "_manual_parts.html" import fig %}
+{% from "_links.html" import to with context %}
 <p class="lead">sheepdog finds suspicious activity on Windows PCs and tells you about it. This manual explains, with pictures of the pages, everything from installing it to what to do when something is found.</p>
 {{ fig("pc_home", "The page on the PC. While the green band is there, you have nothing to do.") }}
 <h2>Chapters</h2>
 <dl class="flines">
-{% for p in chapters if p.id != "index" %}<div><dt><a href="{{ p.path }}">{{ _(p.title) }}</a></dt><dd>{{ _(p.about) }}</dd></div>
+{% for p in chapters if p.id != "index" %}<div><dt><a href="{{ to(p.path) }}">{{ _(p.title) }}</a></dt><dd>{{ _(p.about) }}</dd></div>
 {% endfor %}</dl>
 <h2>What the person using the PC needs to know</h2>
 <p>A shield icon appears next to the clock. <b>While it is teal, you have nothing to do. If it turns red, tell your administrator.</b> If you use sheepdog alone, press the icon and look at what was found.</p>

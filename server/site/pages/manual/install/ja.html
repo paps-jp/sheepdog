@@ -1,4 +1,5 @@
 {% from "_manual_parts.html" import fig %}
+{% from "_links.html" import to with context %}
 <p class="lead">1 台あたり 5 分ほどで終わります。Windows 11 (64 ビット、Intel か AMD) のパソコンに入れられます。</p>
 <h2>どの入れ方か</h2>
 <dl class="flines">
@@ -18,7 +19,7 @@
 <ol class="fsteps" style="counter-reset:s 4"><li><b>「インストール」を押します</b><span>1 分ほどで終わります。時計の横に、盾のアイコンが出ます。</span></li></ol>
 {{ fig("setup_done", "入れ終わった画面。見守りはもう始まっています。") }}{% endif %}
 <h2>登録する</h2>
-<p><a href="/signup">登録のページ</a>で、使い方、名前、メールアドレス、パスワードを入れます。登録した人が、代表の管理者になります。</p>
+<p><a href="{{ to('/signup') }}">登録のページ</a>で、使い方、名前、メールアドレス、パスワードを入れます。登録した人が、代表の管理者になります。</p>
 {{ fig("signup", "登録のページ。組織でも、ひとりでも登録できます。") }}
 <h2>組織のパソコンに入れる</h2>
 <p>管理画面の「パソコン」で「追加する」を押します。入れ方は 2 つあります。</p>

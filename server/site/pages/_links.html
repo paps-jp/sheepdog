@@ -1,0 +1,6 @@
+{# Where the links of the website lead: {% from "_links.html" import to, addr with context %}
+   to(path, part): a page of ours for a link. Who came by an address with ?lang= stays in that language,
+     a search engine too (it names no language, so without this it would leave the English pages at once).
+   addr(path, code): the whole address of a page in a language, as app/i18n.py address(). That of FIRST_LANG has no ?lang=. #}
+{% macro to(path, part="") %}{% set asked = request.query_params.get("lang") %}{{ path }}{% if asked in LANG_NAMES %}?lang={{ asked }}{% endif %}{% if part %}#{{ part }}{% endif %}{% endmacro %}
+{% macro addr(path, code) %}{{ site().public }}{{ path }}{% if code != FIRST_LANG %}?lang={{ code }}{% endif %}{% endmacro %}

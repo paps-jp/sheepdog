@@ -1,9 +1,10 @@
 {% from "_manual_parts.html" import fig %}
+{% from "_links.html" import to with context %}
 <p class="lead">sheepdog은 Windows PC에서 의심스러운 동작을 찾아 알려 줍니다. 이 설명서에서는 설치부터 발견되었을 때의 대응까지를 화면 사진과 함께 설명합니다.</p>
 {{ fig("pc_home", "PC에 나오는 화면입니다. 초록색 띠가 보이면 아무것도 하지 않아도 됩니다.") }}
 <h2>차례</h2>
 <dl class="flines">
-{% for p in chapters if p.id != "index" %}<div><dt><a href="{{ p.path }}">{{ _(p.title) }}</a></dt><dd>{{ _(p.about) }}</dd></div>
+{% for p in chapters if p.id != "index" %}<div><dt><a href="{{ to(p.path) }}">{{ _(p.title) }}</a></dt><dd>{{ _(p.about) }}</dd></div>
 {% endfor %}</dl>
 <h2>PC를 사용하는 분이 기억할 것</h2>
 <p>시계 옆에 방패 아이콘이 나옵니다. <b>청록색이면 아무것도 하지 않아도 됩니다. 빨간색이 되면 담당자에게 알려 주세요.</b> 혼자 사용할 때는 아이콘을 눌러 내용을 확인합니다.</p>

@@ -1,0 +1,4 @@
+{# where a page is on the website, for a search engine: `trail` is [(name, path), ...] from the home page #}
+{% from "_links.html" import addr with context %}
+{% set steps = [] %}{% for name, path in trail %}{% set done = steps.append({"@type": "ListItem", "position": loop.index, "name": name, "item": addr(path, lang())}) %}{% endfor %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": steps}|tojson }}</script>

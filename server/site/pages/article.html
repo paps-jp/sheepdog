@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{# a page to read: its text is in <id>/<language>.html, its place and title in pages.json #}
+{% set wide = true %}
+{% block auth %}
+{% from "_links.html" import to with context %}
+<div class="manual">
+  <nav class="mlist" aria-label="{{ _('About this service') }}"><b>{{ _("About this service") }}</b>{% for p in site_pages() if p.template == "article.html" %}<a href="{{ to(p.path) }}"{% if p.path == page.path %} class="on" aria-current="page"{% endif %}>{{ _(p.short) }}</a>{% endfor %}<a href="{{ to('/manual/install') }}">{{ _("Installing") }}</a><a href="{{ to('/manual/plans') }}">{{ _("Free and paid") }}</a></nav>
+  <article>
+    <h1>{{ title }}</h1>
+    {% include page.id ~ "/" ~ lang() ~ ".html" %}
+    <p class="row mnext"><a class="btn" href="{{ to('/', 'start') }}">{{ _("Start for free") }}</a></p>
+  </article>
+</div>
+{% if site().public %}{% set trail = [("sheepdog", "/"), (title, page.path)] %}{% include "_trail.html" %}{% endif %}
+{% endblock %}

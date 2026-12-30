@@ -1,16 +1,20 @@
 [
- {"path": "/manual", "template": "manual.html", "manual": true, "id": "index", "short": "Contents", "title": "Manual",
+ {"path": "/manual", "template": "manual.html", "manual": true, "id": "index", "short": "Contents", "title": "How to use it (the manual)",
   "about": "The manual of sheepdog, with pictures: installing it, the page on the PC, what to do when suspicious activity is found, the admin page, and what is free and what is paid."},
- {"path": "/manual/install", "template": "manual.html", "manual": true, "id": "install", "short": "Installing", "title": "Installing sheepdog",
+ {"path": "/manual/install", "template": "manual.html", "manual": true, "id": "install", "short": "Installing", "title": "Installing it on a Windows PC",
   "about": "How to install sheepdog on a Windows PC, step by step with pictures: for your own PC, and for the PCs of an organization."},
- {"path": "/manual/pc", "template": "manual.html", "manual": true, "id": "pc", "short": "The page on the PC", "title": "The page on the PC",
+ {"path": "/manual/pc", "template": "manual.html", "manual": true, "id": "pc", "short": "The page on the PC", "title": "How to read the page on the PC",
   "about": "What the page of sheepdog on each PC shows: the state, the monitoring record, the running apps, the devices on the network and the protection of Windows."},
  {"path": "/manual/found", "template": "manual.html", "manual": true, "id": "found", "short": "When something is found", "title": "When suspicious activity is found",
   "about": "What the person using the PC does and what the administrator does when sheepdog finds suspicious activity, up to disconnecting the PC and undoing it."},
- {"path": "/manual/admin", "template": "manual.html", "manual": true, "id": "admin", "short": "The admin page", "title": "The admin page",
+ {"path": "/manual/admin", "template": "manual.html", "manual": true, "id": "admin", "short": "The admin page", "title": "How to use the admin page",
   "about": "How to use the admin page of sheepdog: the state of all PCs, one PC, searching the records, and the settings."},
  {"path": "/manual/plans", "template": "manual.html", "manual": true, "id": "plans", "short": "Free and paid", "title": "What is free and what is paid",
   "about": "What sheepdog does for free, what the Standard plan adds (AI analysis), the price, and how to sign up and cancel."},
  {"path": "/manual/help", "template": "manual.html", "manual": true, "id": "help", "short": "Troubleshooting", "title": "Troubleshooting, updates and removal",
-  "about": "What to do when the shield icon is red or missing, when Windows shows a warning, how updates arrive, and how to remove sheepdog."}
+  "about": "What to do when the shield icon is red or missing, when Windows shows a warning, how updates arrive, and how to remove sheepdog."},
+ {"path": "/edr", "template": "article.html", "id": "edr", "short": "What is an EDR?", "title": "What is an EDR? How it differs from antivirus software",
+  "about": "What an EDR does, how it differs from antivirus software, and how it helps you prepare for ransomware, in everyday words for people who are not IT specialists."},
+ {"path": "/organizations", "template": "article.html", "id": "organizations", "short": "For organizations and schools", "title": "EDR for organizations with no IT staff, schools and non-profits",
+  "about": "sheepdog is a free EDR that an organization, a school or a non-profit can use without IT staff. What the staff has to remember, what to decide before you start, and the cost."}
 ]

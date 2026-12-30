@@ -1,4 +1,5 @@
 {% from "_manual_parts.html" import fig %}
+{% from "_links.html" import to with context %}
 <p class="lead">Monitoring, notices and the admin page are free.{% if sells %} What the paid Standard plan adds is <b>AI analysis</b>.{% endif %}</p>
 <p>Paying does not make sheepdog find more. Everyone who registers, free or paid, gets the same detection rules and app updates at the same time.</p>
 <h2>Side by side</h2>
@@ -29,4 +30,4 @@
 <p>You can buy {{ pack }} more for {{ pack_price }}. They are used after the month's share is gone, and what is left stays when the month changes.</p>{% endif %}
 <h2>Cancelling</h2>
 <p>You can cancel at any time from “Payment method, receipts and cancellation” on the plan page. The plan works until the end of the period you paid for, then you go back to free. Monitoring does not stop.</p>
-<p>The rules on payment and refunds are in the <a href="/legal">legal notice (in Japanese)</a> and the <a href="/terms">terms of use</a>.</p>{% endif %}
+<p>The rules on payment and refunds are in the <a href="/legal">legal notice (in Japanese)</a> and the <a href="{{ to('/terms') }}">terms of use</a>.</p>{% endif %}

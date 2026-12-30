@@ -1,4 +1,5 @@
 {% from "_manual_parts.html" import fig %}
+{% from "_links.html" import to with context %}
 <p class="lead">PC 한 대에 5분 정도 걸립니다. Windows 11(64비트, Intel 또는 AMD) PC에 설치할 수 있습니다.</p>
 <h2>어떤 방법으로 설치할까요</h2>
 <dl class="flines">
@@ -18,7 +19,7 @@
 <ol class="fsteps" style="counter-reset:s 4"><li><b>“설치”를 누릅니다</b><span>1분 정도면 끝납니다. 시계 옆에 방패 아이콘이 나옵니다.</span></li></ol>
 {{ fig("setup_done", "설치가 끝난 화면. 모니터링은 이미 시작되었습니다.") }}{% endif %}
 <h2>등록하기</h2>
-<p><a href="/signup">등록 페이지</a>에서 사용 방법, 이름, 이메일 주소, 비밀번호를 입력합니다. 등록한 사람이 대표 관리자가 됩니다.</p>
+<p><a href="{{ to('/signup') }}">등록 페이지</a>에서 사용 방법, 이름, 이메일 주소, 비밀번호를 입력합니다. 등록한 사람이 대표 관리자가 됩니다.</p>
 {{ fig("signup", "등록 페이지. 조직도 개인도 등록할 수 있습니다.") }}
 <h2>조직의 PC에 설치하기</h2>
 <p>관리 화면의 “PC”에서 “추가”를 누릅니다. 방법은 두 가지입니다.</p>

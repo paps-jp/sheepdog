@@ -3,13 +3,15 @@
 {% set wide = true %}
 {% set chapters = site_pages()|selectattr("manual")|list %}
 {% block auth %}
+{% from "_links.html" import to, addr with context %}
 <div class="manual">
-  <nav class="mlist" aria-label="{{ _('Manual') }}"><b>{{ _("Manual") }}</b>{% for p in chapters %}<a href="{{ p.path }}"{% if p.path == page.path %} class="on" aria-current="page"{% endif %}>{{ _(p.short) }}</a>{% endfor %}</nav>
+  <nav class="mlist" aria-label="{{ _('Manual') }}"><b>{{ _("Manual") }}</b>{% for p in chapters %}<a href="{{ to(p.path) }}"{% if p.path == page.path %} class="on" aria-current="page"{% endif %}>{{ _(p.short) }}</a>{% endfor %}</nav>
   <article>
     <h1>{{ title }}</h1>
     {% include "manual/" ~ page.id ~ "/" ~ lang() ~ ".html" %}
-    {% for p in chapters %}{% if loop.previtem is defined and loop.previtem.path == page.path %}<p class="mnext"><a href="{{ p.path }}">{{ _("Next: {chapter}", chapter=_(p.title)) }}</a></p>{% endif %}{% endfor %}
+    {% for p in chapters %}{% if loop.previtem is defined and loop.previtem.path == page.path %}<p class="mnext"><a href="{{ to(p.path) }}">{{ _("Next: {chapter}", chapter=_(p.title)) }}</a></p>{% endif %}{% endfor %}
     <p class="small muted">{{ _("The pictures show made-up data. The page you see may differ a little, depending on the version.") }}</p>
   </article>
 </div>
+{% if site().public %}{% set trail = [("sheepdog", "/"), (_("Manual"), "/manual")] + ([(title, page.path)] if page.path != "/manual" else []) %}{% include "_trail.html" %}{% endif %}
 {% endblock %}
