@@ -3,24 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sheepdog: オープンソースの軽量 EDR (Windows 用)</title>
-<meta name="description" content="IT 担当者がいない組織や職場、学校などの公的機関のための、Windows 用の軽量 EDR。ソースコードは MIT ライセンス。特定非営利活動法人ぱっぷすが作っています。">
+<title>sheepdog のソースコードと作り (Windows 用 EDR の開発者向け)</title>
+<meta name="description" content="開発者向けのページです。Windows 用 EDR「sheepdog」のソースコードと作り。カーネルドライバ、C と Win32 のエージェント、FastAPI のサーバ、1,099 本の検出の定義。MIT ライセンス。">
+<link rel="canonical" href="https://paps-jp.github.io/sheepdog/ja.html">
+<link rel="alternate" hreflang="en" href="https://paps-jp.github.io/sheepdog/">
+<link rel="alternate" hreflang="ja" href="https://paps-jp.github.io/sheepdog/ja.html">
+<link rel="alternate" hreflang="x-default" href="https://paps-jp.github.io/sheepdog/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:title" content="sheepdog: オープンソースの軽量 EDR (Windows 用)">
-<meta property="og:description" content="IT 担当者がいない組織や職場、学校などの公的機関のための、Windows 用の軽量 EDR。ソースコードは MIT ライセンス。特定非営利活動法人ぱっぷすが作っています。">
+<meta property="og:title" content="sheepdog のソースコードと作り (Windows 用 EDR の開発者向け)">
+<meta property="og:description" content="開発者向けのページです。Windows 用 EDR「sheepdog」のソースコードと作り。カーネルドライバ、C と Win32 のエージェント、FastAPI のサーバ、1,099 本の検出の定義。MIT ライセンス。">
 <meta property="og:image" content="https://paps-jp.github.io/sheepdog/images/home-ja.webp">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header><div class="in">
   <a class="brand" href="ja.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#009B9A" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m10.5 15.5 4 4 7-8"/></svg><b>sheepdog</b></a>
-  <nav><a href="index.html" lang="en">English</a><a href="https://sheepdog.paps.jp/">組織で使う</a><a class="btn" href="https://github.com/paps-jp/sheepdog">GitHub</a></nav>
+  <nav><a href="index.html" lang="en">English</a><a href="https://sheepdog.paps.jp/">sheepdog を使う</a><a class="btn" href="https://github.com/paps-jp/sheepdog">GitHub</a></nav>
 </div></header>
 <main>
 <div class="first">
-  <h1>オープンソースの軽量 EDR</h1>
-  <p class="lead">sheepdog は、Windows パソコンの不審な動きを見つけて記録し、そのパソコンの担当者にふだんの言葉で知らせます。IT 担当者がいない組織や職場、学校などの公的機関のために作っています。</p>
-  <p class="go"><a class="btn" href="https://github.com/paps-jp/sheepdog">ソースコードを見る</a><a href="https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe">Windows 用をダウンロード</a><a href="https://sheepdog.paps.jp/">組織で使う: sheepdog.paps.jp</a></p>
+  <h1>sheepdog のソースコードと作り</h1>
+  <p class="lead">オープンソースの軽量 EDR「sheepdog」の、開発者向けのページです。何でできているか、何を決めたか、どこで読めるかをまとめています。使いたい方は <a href="https://sheepdog.paps.jp/">sheepdog.paps.jp</a> をご覧ください。</p>
+  <p class="go"><a class="btn" href="https://github.com/paps-jp/sheepdog">ソースコードを見る</a><a href="https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe">Windows 用をダウンロード</a><a href="https://sheepdog.paps.jp/">sheepdog を使う: sheepdog.paps.jp</a></p>
   <p>個人のパソコンでは、登録しないで使えます。名前もメールアドレスも要りません。見つかったことは、そのパソコンの中だけに残ります。</p>
   <figure><img src="images/home-ja.webp" width="1740" height="830" alt="パソコンの画面。緑の帯に「このパソコンは守られています」と出ていて、その下に、この 30 分に確かめた動きのグラフがあります。"><figcaption>パソコンに出る画面です。数字は見本です。</figcaption></figure>
 </div>
@@ -30,7 +35,7 @@
   <dl>
     <div><dt>ドライバ</dt><dd>カーネルで動く軽いセンサーです。動きを集めて、言われたプロセスを終わらせます。何も判断しません。</dd></div>
     <div><dt>エージェント</dt><dd>C と Windows の標準の機能だけで作り、外部のライブラリは使っていません。動きを読んで検出の定義と照らし合わせ、画面を出します。</dd></div>
-    <div><dt>サーバ</dt><dd>FastAPI で作っています。団体ごとに分けた管理画面を出し、パソコンから届いたものを受け取ります。</dd></div>
+    <div><dt>サーバ</dt><dd>FastAPI で作っています。組織ごとに分けた管理画面を出し、パソコンから届いたものを受け取ります。</dd></div>
   </dl>
   </div>
 </section>
@@ -73,7 +78,7 @@ python tools/ui_preview.py</code></pre>
 </main>
 <footer><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(0.3) translate(-16 -16)" opacity="1"/><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(0.52) translate(-16 -16)" opacity="0.85"/><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(0.74) translate(-16 -16)" opacity="0.68"/><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(0.96) translate(-16 -16)" opacity="0.5"/><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(1.18) translate(-16 -16)" opacity="0.34"/><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(1.4) translate(-16 -16)" opacity="0.2"/></svg><div class="in">
   <div class="own"><a class="brand" href="ja.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#009B9A" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m10.5 15.5 4 4 7-8"/></svg><b>sheepdog</b></a><p>Windows 用のオープンソースの軽量 EDR</p></div>
-  <nav><b>使う</b><a href="https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe">Windows 用をダウンロード</a><a href="https://sheepdog.paps.jp/">組織で使う: sheepdog.paps.jp</a><a href="https://sheepdog.paps.jp/manual?lang=ja">使い方 (マニュアル)</a></nav>
+  <nav><b>使う</b><a href="https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe">Windows 用をダウンロード</a><a href="https://sheepdog.paps.jp/">sheepdog を使う: sheepdog.paps.jp</a><a href="https://sheepdog.paps.jp/manual">使い方 (マニュアル)</a></nav>
   <nav><b>このソフトについて</b><a href="https://github.com/paps-jp/sheepdog">ソースコード</a><a href="https://github.com/paps-jp/sheepdog/blob/main/docs/design-ideas.ja.md">sheepdog の考え方</a><a href="https://github.com/paps-jp/sheepdog/blob/main/SECURITY.md">弱点を見つけたとき</a><a href="https://github.com/paps-jp/sheepdog/blob/main/LICENSE">MIT License</a></nav>
   <p class="end">© <a href="https://www.paps.jp/" style="color:inherit">特定非営利活動法人ぱっぷす</a></p>
 </div></footer>

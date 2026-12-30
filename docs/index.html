@@ -3,24 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sheepdog: a lightweight, open source EDR for Windows</title>
-<meta name="description" content="An open source EDR for Windows, light on the PC, for organizations and workplaces with no IT staff, and for schools and other public institutions. MIT License, made by PAPS, N.P.O.">
+<title>sheepdog source code: how the open source EDR for Windows is built</title>
+<meta name="description" content="For developers: the source code of sheepdog, an open source EDR for Windows. A kernel driver, an agent in C and Win32, a FastAPI server, and 1,099 detection definitions. MIT License.">
+<link rel="canonical" href="https://paps-jp.github.io/sheepdog/">
+<link rel="alternate" hreflang="en" href="https://paps-jp.github.io/sheepdog/">
+<link rel="alternate" hreflang="ja" href="https://paps-jp.github.io/sheepdog/ja.html">
+<link rel="alternate" hreflang="x-default" href="https://paps-jp.github.io/sheepdog/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:title" content="sheepdog: a lightweight, open source EDR for Windows">
-<meta property="og:description" content="An open source EDR for Windows, light on the PC, for organizations and workplaces with no IT staff, and for schools and other public institutions. MIT License, made by PAPS, N.P.O.">
+<meta property="og:title" content="sheepdog source code: how the open source EDR for Windows is built">
+<meta property="og:description" content="For developers: the source code of sheepdog, an open source EDR for Windows. A kernel driver, an agent in C and Win32, a FastAPI server, and 1,099 detection definitions. MIT License.">
 <meta property="og:image" content="https://paps-jp.github.io/sheepdog/images/home-en.webp">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header><div class="in">
   <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#009B9A" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m10.5 15.5 4 4 7-8"/></svg><b>sheepdog</b></a>
-  <nav><a href="ja.html" lang="ja">日本語</a><a href="https://sheepdog.paps.jp/">For organizations</a><a class="btn" href="https://github.com/paps-jp/sheepdog">GitHub</a></nav>
+  <nav><a href="ja.html" lang="ja">日本語</a><a href="https://sheepdog.paps.jp/?lang=en">Use sheepdog</a><a class="btn" href="https://github.com/paps-jp/sheepdog">GitHub</a></nav>
 </div></header>
 <main>
 <div class="first">
-  <h1>A lightweight, open source EDR for Windows</h1>
-  <p class="lead">sheepdog finds suspicious activity on a PC, records it, and tells the people who look after that PC in everyday words. It is made for organizations and workplaces with no IT staff, and for schools and other public institutions.</p>
-  <p class="go"><a class="btn" href="https://github.com/paps-jp/sheepdog">Read the source</a><a href="https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe">Download for Windows</a><a href="https://sheepdog.paps.jp/">For organizations: sheepdog.paps.jp</a></p>
+  <h1>The source code of sheepdog, an open source EDR for Windows</h1>
+  <p class="lead">This page is for developers: what sheepdog is made of, what we decided, and where to read it. If you want to use it, see <a href="https://sheepdog.paps.jp/?lang=en">sheepdog.paps.jp</a>.</p>
+  <p class="go"><a class="btn" href="https://github.com/paps-jp/sheepdog">Read the source</a><a href="https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe">Download for Windows</a><a href="https://sheepdog.paps.jp/?lang=en">Use sheepdog: sheepdog.paps.jp</a></p>
   <p>One person can use it without registering: no name, no mail address. What it finds then stays on the PC.</p>
   <figure><img src="images/home-en.webp" width="1740" height="830" alt="The status page of a PC: a green band says that the PC is protected, and a chart shows the activity checked in the last 30 minutes."><figcaption>The status page of each PC. The numbers are examples.</figcaption></figure>
 </div>
@@ -73,7 +78,7 @@ python tools/ui_preview.py</code></pre>
 </main>
 <footer><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(0.3) translate(-16 -16)" opacity="1"/><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(0.52) translate(-16 -16)" opacity="0.85"/><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(0.74) translate(-16 -16)" opacity="0.68"/><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(0.96) translate(-16 -16)" opacity="0.5"/><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(1.18) translate(-16 -16)" opacity="0.34"/><path vector-effect="non-scaling-stroke" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z" transform="translate(16 16) scale(1.4) translate(-16 -16)" opacity="0.2"/></svg><div class="in">
   <div class="own"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#009B9A" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m10.5 15.5 4 4 7-8"/></svg><b>sheepdog</b></a><p>A lightweight, open source EDR for Windows</p></div>
-  <nav><b>Use it</b><a href="https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe">Download for Windows</a><a href="https://sheepdog.paps.jp/">For organizations: sheepdog.paps.jp</a><a href="https://sheepdog.paps.jp/manual?lang=en">Manual</a></nav>
+  <nav><b>Use it</b><a href="https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe">Download for Windows</a><a href="https://sheepdog.paps.jp/?lang=en">Use sheepdog: sheepdog.paps.jp</a><a href="https://sheepdog.paps.jp/manual?lang=en">Manual</a></nav>
   <nav><b>About</b><a href="https://github.com/paps-jp/sheepdog">Source code</a><a href="https://github.com/paps-jp/sheepdog/blob/main/docs/design-ideas.md">The ideas behind sheepdog</a><a href="https://github.com/paps-jp/sheepdog/blob/main/SECURITY.md">Report a vulnerability</a><a href="https://github.com/paps-jp/sheepdog/blob/main/LICENSE">MIT License</a></nav>
   <p class="end">© <a href="https://www.paps.jp/" style="color:inherit">PAPS, N.P.O.</a></p>
 </div></footer>
