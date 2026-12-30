@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% set title = pc_label(agent) %}
+{% set nav = "pcs" %}
+{% set hide_top = true %}
+{% block body %}
+{% include "_pc_head.html" %}
+{% if agent.sensor == 'none' %}<div class="warnbox small">{{ _("Suspicious activity cannot be found on this PC. Ask sheepdog support.") }}</div>{% endif %}
+{% if update_note %}
+<div class="warnbox small">{{ _h("<b>The new version has not been installed</b> {updatenote}", updatenote=update_note) }}</div>
+{% endif %}
+{% if row.shared %}
+<div class="warnbox small" id="shared">{{ _h("<b>The same registration is in use on another PC</b> It seems this PC was copied whole after it was registered (a cloned virtual machine, for instance). The two are recorded as one, so their activity cannot be told apart. On the copy, remove sheepdog and install it again. It then appears in the list as a separate PC. (Contact from the other PC: {dupat})", dupat=agent.dup_at|when(now)) }}</div>
+{% endif %}
+{% if twin %}
+<div class="warnbox small" id="twin">{{ _h("<b>There is another PC with the same name</b> “<a href=\"/pcs/{id}\">{twin}</a>” also has the PC name {hostname}. If it is only a registration left from before sheepdog was installed again, ", id=twin.id, twin=pc_label(twin), hostname=twin.hostname) }}{% if can_manage %}{{ _("remove this one with “Remove this PC from the list” under “Details”.") }}{% else %}{{ _("an administrator can remove this one from the list.") }}{% endif %}</div>
+{% endif %}
+
+
+{% set connected = agent.last_seen and (now - agent.last_seen).total_seconds() <= 300 %}
+<div class="tiles four">
+  {% if agent.sensor == 'none' %}
+  <a class="tile n" href="/pcs/{{ agent.id }}/log"><svg class="ic" aria-hidden="true"><use href="#i-eye"></use></svg><svg class="ic st" aria-hidden="true"><use href="#i-warn"></use></svg><span class="l">{{ _("Monitoring") }}</span><span class="v">{{ _("Stopped") }}</span><span class="s">{{ _("Suspicious activity cannot be found") }}</span></a>
+  {% elif not connected %}
+  <a class="tile q" href="/pcs/{{ agent.id }}/log"><svg class="ic" aria-hidden="true"><use href="#i-eye"></use></svg><svg class="ic st" aria-hidden="true"><use href="#i-unk"></use></svg><span class="l">{{ _("Monitoring") }}</span><span class="v">{{ _("Cannot be checked") }}</span><span class="s">{{ _("No contact from the PC") }}</span></a>
+  {% else %}
+  <a class="tile" href="/pcs/{{ agent.id }}/log"><svg class="ic" aria-hidden="true"><use href="#i-eye"></use></svg><svg class="ic st" aria-hidden="true"><use href="#i-ok"></use></svg><span class="l">{{ _("Monitoring") }}</span><span class="v">{{ _("Running") }}</span><span class="s">{{ _('Watching with its own driver') if agent.sensor == 'kernel' else _('Watching through Windows records (Sysmon)') if agent.sensor == 'sysmon' else _('Checking the method') }}</span></a>
+  {% endif %}
+  <a class="tile" href="/pcs/{{ agent.id }}/log?f=sus"><svg class="ic" aria-hidden="true"><use href="#i-rules"></use></svg><svg class="ic st" aria-hidden="true"><use href="#i-{{ 'ok' if agent.rules_version else 'unk' }}"></use></svg><span class="l">{{ _("Detection definitions") }}</span><span class="v">{{ _('In use') if agent.sensor != 'none' else _('Not in use') }}</span><span class="s">{{ _('Version {v}', v=agent.rules_version) if agent.rules_version else _('Version unknown') }}</span></a>
+  {% if connected %}
+  <a class="tile" href="/pcs/{{ agent.id }}/about"><svg class="ic" aria-hidden="true"><use href="#i-server"></use></svg><svg class="ic st" aria-hidden="true"><use href="#i-ok"></use></svg><span class="l">{{ _("Admin server") }}</span><span class="v">{{ _("Connected") }}</span><span class="s">{{ _("Last contact: {lastseen}", lastseen=agent.last_seen|when(now)) }}</span></a>
+  {% else %}
+  <a class="tile n" href="/pcs/{{ agent.id }}/about"><svg class="ic" aria-hidden="true"><use href="#i-server"></use></svg><svg class="ic st" aria-hidden="true"><use href="#i-warn"></use></svg><span class="l">{{ _("Admin server") }}</span><span class="v">{{ _("Not connected") }}</span><span class="s">{{ _("Last contact: {lastseen}", lastseen=agent.last_seen|when(now)) }}</span></a>
+  {% endif %}
+  <a class="tile{% if counts.important %} n{% endif %}" href="/pcs/{{ agent.id }}/hist"><svg class="ic" aria-hidden="true"><use href="#i-hist"></use></svg><svg class="ic st" aria-hidden="true"><use href="#i-{{ 'warn' if counts.important else 'ok' }}"></use></svg><span class="l">{{ _("Detections (last 24 hours)") }}</span><span class="v">{{ _("Important {important}", important=counts.important) }}</span><span class="s">{{ _("Other records {other}", other=counts.other) }}</span></a>
+</div>
+
+<div class="sec" data-live="/pcs/{{ agent.id }}/view/live" data-view="{{ view }}" data-csrf="{{ csrf }}" data-id="{{ v_have.id if v_have else 0 }}" data-at="{{ v_at }}" data-now="{{ v_now }}">
+  {% set live_title = _("Monitoring activity") %}{% include "_live_head.html" %}
+  <div data-live-box>{% include "_pc_live.html" %}</div>
+</div>
+
+<div class="sec">
+  <h3 class="row">{{ _h("Recent detections<a class=\"sp small\" style=\"font-weight:400\" href=\"/pcs/{id}/hist\">See detection history</a>", id=agent.id) }}</h3>
+  {% if items %}
+  <ul class="alist">
+    {% for i in items %}
+    <li><a href="/alerts/{{ i.alert.id }}">
+      <span class="lv {{ i.lv }}">{{ i.lv_word }}</span>
+      <span class="w"><span class="t">{{ i.text.title }}</span>
+        <span class="small muted" style="display:block">{{ i.alert.received_at|when(now) }}{% if i.count > 1 %} {{ _(" · {count} times", count=i.count) }}{% endif %}</span></span>
+      <span class="st {{ 'wait' if i.open else 'ok' }}">{{ _('To handle') if i.open else _('Handled') }}</span>
+      <svg class="ic chev" aria-hidden="true"><use href="#i-chev"></use></svg>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted" style="margin:0">{{ _("There are no notices for this PC.") }}</p>
+  {% endif %}
+</div>
+
+<div class="sec">
+  <h3>{{ _("Disconnect from the network") }}</h3>
+  {% if row.iso == 'on' %}
+    <div class="ask hot"><div><b><span class="st bad">{{ _("This PC is disconnected from the network.") }}</span></b>
+      <span>{{ _("Release it once you have confirmed it is safe. It is back in about a minute.") }}</span></div>
+      {% if can_manage %}
+      <form method="post" action="/pcs/{{ agent.id }}/isolate">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="state" value="off">
+        <button class="btn" type="submit">{{ _("Release the disconnection") }}</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="warnbox small">{{ _h("<b>If it does not come back</b> When the release does not arrive (the PC cannot reach the admin server), it has to be done on the PC. How is under “For specialists” in “Details”. Restarting the PC does not release it.") }}</div>
+  {% elif row.iso == 'releasing' %}
+    <div class="ask"><div><b><span class="st wait">{{ _("The release has been sent. It has not reached the PC yet.") }}</span></b>
+      <span>{{ _("It is back in about a minute. If not, it has to be done on the PC. How is under “For specialists” in “Details”.") }}</span></div></div>
+  {% elif row.iso == 'pending' %}
+    <div class="ask"><div><b><span class="st wait">{{ _("The request to disconnect has been sent. It has not reached the PC yet.") }}</span></b>
+      <span>{{ _("You can cancel before it reaches the PC. After that, undo it with “Release the disconnection”.") }}</span></div>
+      {% if can_manage %}
+      <form method="post" action="/pcs/{{ agent.id }}/isolate">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="state" value="off">
+        <button class="ghost" type="submit">{{ _("Cancel the request to disconnect") }}</button>
+      </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="ask"><div><b>{{ _("Disconnect this PC from the network") }}</b>
+      <span>{{ _("When a virus infection or the like is suspected, this keeps the PC off both the internet and the organization's network, to stop it spreading to other PCs. {isolationnote}", isolationnote=isolation_note) }}</span></div>
+      {% if can_manage %}<a class="danger" href="/pcs/{{ agent.id }}/isolate">{{ _("Disconnect from the network") }}</a>{% endif %}
+    </div>
+    {% if not can_manage %}<p class="small muted" style="margin:8px 0 0">{{ _("Only administrators can do this.") }}</p>{% endif %}
+  {% endif %}
+</div>
+
+{% endblock %}

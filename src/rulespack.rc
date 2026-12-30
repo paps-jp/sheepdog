@@ -1,0 +1,43 @@
+// sheepdog-rules-<version>.dll: the rules file, in a file that can carry the publisher's
+// signature (src\update.c takes rules only from a signed pack). No code: the DLL is built
+// with /NOENTRY and is only ever opened as data.
+// scripts\build-rules-pack.bat compiles this with /d SD_RV_A=.. /d SD_RV_B=.. /d SD_RV_C=..
+// /d SD_RV_D=.. (the four numbers of "# rules-version:") and puts the rules where
+// "rules-payload.bin" is found (/i).
+#include <winver.h>
+#pragma code_page(65001)
+
+#define SD_STR_(x) #x
+#define SD_STR(x)  SD_STR_(x)
+#define SD_RV_STR SD_STR(SD_RV_A) "." SD_STR(SD_RV_B) "." SD_STR(SD_RV_C) "." SD_STR(SD_RV_D)
+
+1 RCDATA "rules-payload.bin"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION    SD_RV_A, SD_RV_B, SD_RV_C, SD_RV_D
+PRODUCTVERSION SD_RV_A, SD_RV_B, SD_RV_C, SD_RV_D
+FILEFLAGSMASK  VS_FFI_FILEFLAGSMASK
+FILEFLAGS      0
+FILEOS         VOS_NT_WINDOWS32
+FILETYPE       VFT_DLL
+FILESUBTYPE    0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041104B0"
+        BEGIN
+            VALUE "CompanyName",      "PAPS, N.P.O."
+            VALUE "FileDescription",  "sheepdog detection definitions"
+            VALUE "FileVersion",      SD_RV_STR
+            VALUE "InternalName",     "sheepdog-rules.dll"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 PAPS, N.P.O."
+            VALUE "OriginalFilename", "sheepdog-rules.dll"
+            VALUE "ProductName",      "sheepdog"
+            VALUE "ProductVersion",   SD_RV_STR
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0411, 0x04B0
+    END
+END

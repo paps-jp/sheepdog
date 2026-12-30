@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set title = _("Sources of the detection definitions") %}
+{% block body %}
+<div class="card">
+  <h2>{{ _("Sources of the detection definitions") }}</h2>
+  <p style="margin:0">{{ _("Some of the detection definitions are based on the published rules “Sigma”. Their wording and content are changed to fit what a sheepdog PC can see.") }}</p>
+  <p class="small muted" style="margin:8px 0 0">{{ _h("Source: <a href=\"https://github.com/SigmaHQ/sigma\" target=\"_blank\" rel=\"noopener noreferrer\">SigmaHQ/sigma</a> · License: <a href=\"{licenseurl}\" target=\"_blank\" rel=\"noopener noreferrer\">Detection Rule License 1.1</a> · {credits} rules", licenseurl=license_url, credits=credits|length) }}</p>
+</div>
+<div class="card">
+  <table>
+    <thead><tr><th>{{ _("Rule") }}</th><th>{{ _("Author") }}</th></tr></thead>
+    <tbody>
+    {% for c in credits %}
+    <tr><td>{% if c.source %}<a href="{{ c.source }}" target="_blank" rel="noopener noreferrer">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</td><td>{{ c.author }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

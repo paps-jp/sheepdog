@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_way.html" import way %}
+{% set title = pc_label(agent) %}
+{% set nav = "pcs" %}
+{% set hide_top = true %}
+{% block body %}
+{% include "_pc_head.html" %}
+<div class="hd"><h2 class="ph">{{ _("Detection history") }}</h2>
+  <button type="button" class="info" aria-label="{{ _('About this screen') }}" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg></button>
+  <div class="pop small"><p>{{ _("What this PC sent to the admin server because it matched the detection definitions, newest first, up to {shownmax}. “Important” ones are also sent by email at once. Open one to record how it was handled or to quarantine a file.", shownmax=shown_max) }}{% if n_quiet %}{{ sp() }}{{ _h("There are also {nquiet} <a href=\"/alerts?show=quiet\">marked “treat as no problem from now on”</a>.", nquiet=n_quiet) }}{% endif %}</p></div>
+</div>
+{% if can_manage and wait.n %}
+<div class="onoff" style="margin:0 0 12px">
+  <span class="st wait">{{ _("{n} notices are waiting", n=wait.n) }}{% if wait.important %} {{ _("({important} of them important)", important=wait.important) }}{% endif %}{{ _(".") }}</span>
+  <a class="ghost" href="/pcs/{{ agent.id }}/hist/all">{{ _("Mark all as handled") }}</a>
+</div>
+{% endif %}
+{% if bulk %}
+<div class="onoff" style="margin:0 0 12px">
+  <span class="small">{{ _("{at}: ", at=bulk.at|exact_time) }}{% if bulk.at_pc %}{{ _("from this PC's own page, ") }}{% endif %}{{ _("{n} were marked as handled together.", n=bulk.n) }}</span>
+  {% if can_manage %}<form method="post" action="/pcs/{{ agent.id }}/hist/all/undo">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="at" value="{{ bulk.stamp }}">
+    <button class="ghost" type="submit">{{ _("Undo") }}</button>
+  </form>{% endif %}
+</div>
+{% endif %}
+{% if rows %}
+<div class="dets">
+{% for d in rows %}{% set i = d.item %}
+<details class="det"{% if loop.first or (i.lv == 'high' and i.open and now - i.alert.received_at < day) %} open{% endif %}>
+  <summary><span class="lv {{ i.lv }}">{{ i.lv_word }}</span><span class="tt">{{ i.text.title }}{% if d.prog %} <span class="muted small" style="font-weight:400">{{ d.prog }}</span>{% endif %}</span>{% if i.actionable %}<span class="st {{ 'wait' if i.open else 'ok' }} small">{{ _('To handle') if i.open else _('Handled') }}</span>{% endif %}<span class="dt">{{ i.alert.received_at|when(now) }}</span></summary>
+  {{ way(d.way, now) }}
+  <dl class="facts small">
+    <dt>{{ _("Time found") }}</dt><dd>{{ i.alert.received_at|exact_time }}</dd>
+    {% if d.image %}<dt>{{ _('Driver') if i.alert.category == 'driver_load' else _('App') }}</dt><dd class="mono">{{ d.image }}</dd>{% endif %}
+    {% if d.parent %}<dt>{{ _("Started by") }}</dt><dd class="mono">{{ d.parent }}</dd>{% endif %}
+    {% if d.target %}<dt>{{ {'file_event': _('File'), 'registry_event': _('Setting location'), 'process_access': _('Target app'), 'create_remote_thread': _('Target app'), 'image_load': _('File loaded'), 'network_device': _('Device found'), 'credential_read': _('File read')}.get(i.alert.category, _('Target')) }}</dt><dd class="mono">{{ d.target }}</dd>{% endif %}
+    <dt>{{ _("Rule matched") }}</dt><dd>{{ i.alert.title or i.alert.rule_id }}{% if i.alert.title %} <span class="muted">({{ i.alert.rule_id }})</span>{% endif %}</dd>
+  </dl>
+  <p style="margin:0;padding:0 12px 14px"><a class="ghost" href="/alerts/{{ i.alert.id }}">{{ _('See and handle it') if i.open and i.actionable else _('See details') }}</a></p>
+</details>
+{% endfor %}
+</div>
+{% else %}
+<div class="none">{{ _("Nothing on this PC has matched the detection definitions.") }}</div>
+{% endif %}
+{% endblock %}

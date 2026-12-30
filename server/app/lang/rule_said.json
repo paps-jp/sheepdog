@@ -1,0 +1,334 @@
+{
+ "PDF を開くソフトが、命令を実行するアプリを起動しました": {
+  "en": "A PDF reader started an app that runs commands",
+  "ko": "PDF를 여는 소프트웨어가 명령을 실행하는 앱을 실행했습니다"
+ },
+ "Windows のウイルス対策に「調べない場所」が足されました": {
+  "en": "A place that is not scanned was added to Windows antivirus",
+  "ko": "Windows 바이러스 백신에 \"검사하지 않는 위치\"가 추가되었습니다"
+ },
+ "Windows のウイルス対策を止める命令が実行されました": {
+  "en": "A command that turns off Windows antivirus was run",
+  "ko": "Windows 바이러스 백신을 끄는 명령이 실행되었습니다"
+ },
+ "Windows のサービスが、スクリプトから登録または変更されました": {
+  "en": "A Windows service was registered or changed by a script",
+  "ko": "Windows 서비스가 스크립트에서 등록 또는 변경되었습니다"
+ },
+ "Windows のバックアップの記録を消す命令が実行されました": {
+  "en": "A command that deletes the Windows backup records was run",
+  "ko": "Windows 백업 기록을 지우는 명령이 실행되었습니다"
+ },
+ "Windows の修復機能を止める命令が実行されました": {
+  "en": "A command that turns off the Windows recovery feature was run",
+  "ko": "Windows 복구 기능을 끄는 명령이 실행되었습니다"
+ },
+ "Windows の管理用の命令 (wmic) で、別のアプリが起動されました": {
+  "en": "Another app was started with a Windows management command (wmic)",
+  "ko": "Windows 관리용 명령(wmic)으로 다른 앱이 실행되었습니다"
+ },
+ "Windows の記録 (イベントログ) を消す命令が実行されました": {
+  "en": "A command that clears the Windows records (event log) was run",
+  "ko": "Windows 기록(이벤트 로그)을 지우는 명령이 실행되었습니다"
+ },
+ "Windows の部品 (bitsadmin) が、ファイルを取ってきました": {
+  "en": "A part of Windows (bitsadmin) fetched a file",
+  "ko": "Windows 구성 요소(bitsadmin)가 파일을 가져왔습니다"
+ },
+ "Windows の部品 (certutil) が、インターネットからファイルを取ってきました": {
+  "en": "A part of Windows (certutil) fetched a file from the internet",
+  "ko": "Windows 구성 요소(certutil)가 인터넷에서 파일을 가져왔습니다"
+ },
+ "Windows の部品 (certutil) が、ファイルの中身を元に戻す操作をしました": {
+  "en": "A part of Windows (certutil) turned the contents of a file back into their original form",
+  "ko": "Windows 구성 요소(certutil)가 파일의 내용을 원래대로 되돌리는 작업을 했습니다"
+ },
+ "Windows の部品 (mshta) が、インターネット上のスクリプトを実行しようとしました": {
+  "en": "A part of Windows (mshta) tried to run a script from the internet",
+  "ko": "Windows 구성 요소(mshta)가 인터넷상의 스크립트를 실행하려 했습니다"
+ },
+ "Windows の部品 (regsvr32) が、インターネット上のスクリプトを読み込もうとしました": {
+  "en": "A part of Windows (regsvr32) tried to load a script from the internet",
+  "ko": "Windows 구성 요소(regsvr32)가 인터넷상의 스크립트를 불러오려 했습니다"
+ },
+ "Windows の部品 (rundll32) が、スクリプトを実行しようとしました": {
+  "en": "A part of Windows (rundll32) tried to run a script",
+  "ko": "Windows 구성 요소(rundll32)가 스크립트를 실행하려 했습니다"
+ },
+ "Windows の部品 (ドライバ) が、ふつうは置かれない場所から読み込まれました": {
+  "en": "A part of Windows (a driver) was loaded from a place where drivers are not normally kept",
+  "ko": "Windows 구성 요소(드라이버)가 보통은 놓이지 않는 위치에서 로드되었습니다"
+ },
+ "Word や Excel などが、Windows の部品 (rundll32) を起動しました": {
+  "en": "Word, Excel or a similar app started a part of Windows (rundll32)",
+  "ko": "Word나 Excel 등이 Windows 구성 요소(rundll32)를 실행했습니다"
+ },
+ "Word や Excel などが、ふだんは使わない Windows の道具を起動しました": {
+  "en": "Word, Excel or a similar app started a Windows tool it does not normally use",
+  "ko": "Word나 Excel 등이 평소에는 쓰지 않는 Windows 도구를 실행했습니다"
+ },
+ "Word や Excel などが、アプリやスクリプトのファイルを書き出しました": {
+  "en": "Word, Excel or a similar app wrote out an app or script file",
+  "ko": "Word나 Excel 등이 앱이나 스크립트 파일을 만들었습니다"
+ },
+ "Word や Excel などが、インターネットからアプリやスクリプトのファイルを受け取りました": {
+  "en": "Word, Excel or a similar app received an app or script file from the internet",
+  "ko": "Word나 Excel 등이 인터넷에서 앱이나 스크립트 파일을 받았습니다"
+ },
+ "Word や Excel などが、一時フォルダやダウンロードにあるアプリを起動しました": {
+  "en": "Word, Excel or a similar app started an app in a temporary folder or in Downloads",
+  "ko": "Word나 Excel 등이 임시 폴더나 다운로드에 있는 앱을 실행했습니다"
+ },
+ "Word や Excel などが、命令を実行するアプリを起動しました": {
+  "en": "Word, Excel or a similar app started an app that runs commands",
+  "ko": "Word나 Excel 등이 명령을 실행하는 앱을 실행했습니다"
+ },
+ "Word や Excel の「信頼できる場所」に、フォルダーが足されました": {
+  "en": "A folder was added to the \"Trusted Locations\" of Word or Excel",
+  "ko": "Word나 Excel의 \"신뢰할 수 있는 위치\"에 폴더가 추가되었습니다"
+ },
+ "Word や Excel の起動のたびに読み込まれる場所に、ファイルが置かれました": {
+  "en": "A file was placed where it is loaded every time Word or Excel starts",
+  "ko": "Word나 Excel이 시작될 때마다 불러오는 위치에 파일이 놓였습니다"
+ },
+ "Word や Excel、Outlook の安全の設定 (マクロや保護ビューなど) が、スクリプトから書き換えられました": {
+  "en": "The safety settings of Word, Excel or Outlook (macros, Protected View and so on) were changed by a script",
+  "ko": "Word, Excel, Outlook의 안전 설정(매크로, 제한된 보기 등)이 스크립트에서 변경되었습니다"
+ },
+ "「起動させない」にしてあるアプリが起動したので、止めました": {
+  "en": "An app set to \"Prevent from starting\" was started, so it was stopped",
+  "ko": "\"실행 차단\"으로 설정한 앱이 실행되어 중지했습니다"
+ },
+ "あるアプリを起動すると別のアプリが動くように、設定が書き換えられました": {
+  "en": "A setting was changed so that starting one app runs another",
+  "ko": "어떤 앱을 실행하면 다른 앱이 실행되도록 설정이 변경되었습니다"
+ },
+ "このパソコンに新しい利用者が作られました": {
+  "en": "A new user was created on this PC",
+  "ko": "이 PC에 새 사용자가 만들어졌습니다"
+ },
+ "このパソコンの見守りの仕組みが、外から止められたようです": {
+  "en": "The monitoring on this PC seems to have been stopped from outside",
+  "ko": "이 PC의 모니터링 기능이 외부에서 중지된 것 같습니다"
+ },
+ "すべてのアプリに部品を読み込ませる設定が書き換えられました": {
+  "en": "A setting that makes every app load a component was changed",
+  "ko": "모든 앱이 구성 요소를 불러오게 하는 설정이 변경되었습니다"
+ },
+ "ふだん通信しない Windows の部品が、外部と通信しました": {
+  "en": "A part of Windows that does not normally use the network connected to the outside",
+  "ko": "평소에는 통신하지 않는 Windows 구성 요소가 외부와 통신했습니다"
+ },
+ "ふつうはアプリを置かない場所から、アプリが起動しました": {
+  "en": "An app started from a place where apps are not normally kept",
+  "ko": "보통은 앱을 두지 않는 위치에서 앱이 실행되었습니다"
+ },
+ "ほかのパソコンへ広がるときに使われる方法が使われました": {
+  "en": "A method used for spreading to other PCs was used",
+  "ko": "다른 PC로 퍼질 때 쓰이는 방법이 사용되었습니다"
+ },
+ "インターネットから取ってきた命令を、その場で実行しようとしました": {
+  "en": "Something tried to run commands fetched from the internet right away",
+  "ko": "인터넷에서 가져온 명령을 그 자리에서 실행하려 했습니다"
+ },
+ "インターネットから受け取って一時的に置かれたスクリプトが、実行されました": {
+  "en": "A script received from the internet and kept temporarily was run",
+  "ko": "인터넷에서 받아 임시로 놓인 스크립트가 실행되었습니다"
+ },
+ "インターネット上のインストーラが、直接実行されました": {
+  "en": "An installer on the internet was run directly",
+  "ko": "인터넷상의 설치 프로그램이 직접 실행되었습니다"
+ },
+ "セキュリティソフトを止めるのに悪用されることで知られた部品 (ドライバ) が、Windows に読み込まれました": {
+  "en": "A component (driver) known to be misused for turning off security software was loaded into Windows",
+  "ko": "보안 소프트웨어를 끄는 데 악용되는 것으로 알려진 구성 요소(드라이버)가 Windows에 로드되었습니다"
+ },
+ "ダウンロードしたフォルダや圧縮ファイルの中のスクリプトが実行されました": {
+  "en": "A script in a downloaded folder or compressed file was run",
+  "ko": "다운로드한 폴더나 압축 파일 안의 스크립트가 실행되었습니다"
+ },
+ "テスト検知です (見守りの動作確認)": {
+  "en": "This is a test detection (a check that monitoring works)",
+  "ko": "테스트 탐지입니다 (모니터링 동작 확인)"
+ },
+ "データを壊したり使えなくしたりするときに使われる命令が実行されました": {
+  "en": "A command used for destroying data or making it unusable was run",
+  "ko": "데이터를 망가뜨리거나 쓸 수 없게 만들 때 쓰이는 명령이 실행되었습니다"
+ },
+ "ネットワークの構成を調べる命令 (nltest) が実行されました": {
+  "en": "A command that looks into how the network is set up (nltest) was run",
+  "ko": "네트워크 구성을 조사하는 명령(nltest)이 실행되었습니다"
+ },
+ "パスワードなどを取り出そうとするときに使われる方法が使われました": {
+  "en": "A method used for taking out passwords and the like was used",
+  "ko": "암호 등을 빼내려 할 때 쓰이는 방법이 사용되었습니다"
+ },
+ "パスワードの情報が入った設定を、ファイルに書き出す操作が行われました": {
+  "en": "Settings that hold password information were written out to a file",
+  "ko": "암호 정보가 들어 있는 설정을 파일로 내보내는 작업이 이루어졌습니다"
+ },
+ "パスワードの情報を取り出す操作が行われました": {
+  "en": "Password information was taken out",
+  "ko": "암호 정보를 빼내는 작업이 이루어졌습니다"
+ },
+ "パスワードを管理する Windows の部品の中で、別のアプリが処理を動かしました": {
+  "en": "Another app ran its own work inside the part of Windows that manages passwords",
+  "ko": "암호를 관리하는 Windows 구성 요소 안에서 다른 앱이 처리를 실행했습니다"
+ },
+ "パスワードを管理する Windows の部品の中身を、別のアプリが読もうとしました": {
+  "en": "Another app tried to read the contents of the part of Windows that manages passwords",
+  "ko": "암호를 관리하는 Windows 구성 요소의 내용을 다른 앱이 읽으려 했습니다"
+ },
+ "パソコンに居座るために使われる方法が使われました": {
+  "en": "A method used for staying on a PC was used",
+  "ko": "PC에 계속 남아 있기 위해 쓰이는 방법이 사용되었습니다"
+ },
+ "パソコンの守りを弱めるときに使われる方法が使われました": {
+  "en": "A method used for weakening the protection of a PC was used",
+  "ko": "PC의 보호를 약하게 만들 때 쓰이는 방법이 사용되었습니다"
+ },
+ "パソコンの起動時に動くアプリが、スクリプトから登録されました": {
+  "en": "An app that runs when the PC starts was registered by a script",
+  "ko": "PC를 시작할 때 실행되는 앱이 스크립트에서 등록되었습니다"
+ },
+ "パソコンやネットワークの中を調べるときに使われる命令が実行されました": {
+  "en": "A command used for looking around a PC or network was run",
+  "ko": "PC나 네트워크 안을 살펴볼 때 쓰이는 명령이 실행되었습니다"
+ },
+ "ファイルが、身代金を要求するウイルスに特有の名前に書き換えられています": {
+  "en": "Files are being renamed to names typical of ransomware",
+  "ko": "파일이 랜섬웨어 특유의 이름으로 바뀌고 있습니다"
+ },
+ "ブラウザから、スクリプトを実行するアプリが起動しました": {
+  "en": "A browser started an app that runs scripts",
+  "ko": "브라우저에서 스크립트를 실행하는 앱이 실행되었습니다"
+ },
+ "ブラウザーがパスワードやログインの情報を置いているファイルが、エクスプローラーで開かれたか、コピーされました": {
+  "en": "The file where a browser keeps passwords and sign-in information was opened or copied in File Explorer",
+  "ko": "브라우저가 암호와 로그인 정보를 보관하는 파일이 파일 탐색기에서 열리거나 복사되었습니다"
+ },
+ "ブラウザーがパスワードやログインの情報を置いているファイルを、ほかのアプリが読みました": {
+  "en": "Another app read the file where a browser keeps passwords and sign-in information",
+  "ko": "브라우저가 암호와 로그인 정보를 보관하는 파일을 다른 앱이 읽었습니다"
+ },
+ "ブラウザーがパスワードやログインの情報を置いているファイルを、署名のあるアプリが読みました": {
+  "en": "A signed app read the file where a browser keeps passwords and sign-in information",
+  "ko": "브라우저가 암호와 로그인 정보를 보관하는 파일을 서명이 있는 앱이 읽었습니다"
+ },
+ "ブラウザーが覚えているパスワードやログインの情報が、ほかのアプリにまとめて読まれました": {
+  "en": "Another app read the passwords and sign-in information saved in browsers, all together",
+  "ko": "브라우저에 저장된 암호와 로그인 정보를 다른 앱이 한꺼번에 읽었습니다"
+ },
+ "ブラウザーが覚えているパスワードやログインの情報を、署名のあるアプリがまとめて読みました": {
+  "en": "A signed app read the passwords and sign-in information saved in browsers, all together",
+  "ko": "브라우저에 저장된 암호와 로그인 정보를 서명이 있는 앱이 한꺼번에 읽었습니다"
+ },
+ "マクロ (自動で動く命令) の入る形式の文書が、メールの添付やダウンロードから開かれました": {
+  "en": "A document in a format that can hold macros (commands that run automatically) was opened from an email attachment or a download",
+  "ko": "매크로(자동으로 실행되는 명령)가 들어갈 수 있는 형식의 문서가 메일 첨부나 다운로드에서 열렸습니다"
+ },
+ "メールの添付が、保存されないままアプリとして起動しました": {
+  "en": "An email attachment was started as an app without being saved",
+  "ko": "메일 첨부 파일이 저장되지 않은 채 앱으로 실행되었습니다"
+ },
+ "メールの添付のスクリプトが、保存されないまま実行されました": {
+  "en": "A script in an email attachment was run without being saved",
+  "ko": "메일 첨부의 스크립트가 저장되지 않은 채 실행되었습니다"
+ },
+ "ログインのたびに動く場所 (スタートアップ) に、アプリが置かれました": {
+  "en": "An app was placed where it runs at every sign-in (Startup)",
+  "ko": "로그인할 때마다 실행되는 위치(시작 프로그램)에 앱이 놓였습니다"
+ },
+ "ログインの直後に動くアプリの設定が書き換えられました": {
+  "en": "The setting for the app that runs right after sign-in was changed",
+  "ko": "로그인 직후에 실행되는 앱의 설정이 변경되었습니다"
+ },
+ "中身を隠した命令が、見えない窓で実行されました": {
+  "en": "A command with hidden contents was run in a window that cannot be seen",
+  "ko": "내용을 숨긴 명령이 보이지 않는 창에서 실행되었습니다"
+ },
+ "中身を隠した命令が実行されました": {
+  "en": "A command with hidden contents was run",
+  "ko": "내용을 숨긴 명령이 실행되었습니다"
+ },
+ "初めて見る機器が、このパソコンと同じネットワークにつながりました": {
+  "en": "A device seen for the first time connected to the same network as this PC",
+  "ko": "처음 보는 기기가 이 PC와 같은 네트워크에 연결되었습니다"
+ },
+ "外から入り込むときに使われる方法が使われました": {
+  "en": "A method used for getting in from outside was used",
+  "ko": "외부에서 침입할 때 쓰이는 방법이 사용되었습니다"
+ },
+ "外から操作を受けるときに使われる方法が使われました": {
+  "en": "A method used for being controlled from outside was used",
+  "ko": "외부에서 조작을 받을 때 쓰이는 방법이 사용되었습니다"
+ },
+ "強い権限を得ようとするときに使われる方法が使われました": {
+  "en": "A method used for gaining stronger permissions was used",
+  "ko": "더 강한 권한을 얻으려 할 때 쓰이는 방법이 사용되었습니다"
+ },
+ "復元用のバックアップ (シャドウコピー) を消す命令が実行されました": {
+  "en": "A command that deletes the backups used for recovery (shadow copies) was run",
+  "ko": "복원용 백업(섀도 복사본)을 지우는 명령이 실행되었습니다"
+ },
+ "情報を外へ持ち出すときに使われる方法が使われました": {
+  "en": "A method used for taking information out was used",
+  "ko": "정보를 외부로 빼낼 때 쓰이는 방법이 사용되었습니다"
+ },
+ "情報を集めるときに使われる方法が使われました": {
+  "en": "A method used for gathering information was used",
+  "ko": "정보를 모을 때 쓰이는 방법이 사용되었습니다"
+ },
+ "担当者が「起動させない」にしているアプリが起動したので、止めました": {
+  "en": "An app your administrator set to \"Prevent from starting\" was started, so it was stopped",
+  "ko": "담당자가 \"실행 차단\"으로 설정한 앱이 실행되어 중지했습니다"
+ },
+ "攻撃でよく使われる方法で、アプリや命令が実行されました": {
+  "en": "An app or command was run in a way often used in attacks",
+  "ko": "공격에서 자주 쓰이는 방법으로 앱이나 명령이 실행되었습니다"
+ },
+ "攻撃で使われることがある動きが見つかりました": {
+  "en": "Activity that is sometimes used in attacks was found",
+  "ko": "공격에 쓰이기도 하는 동작이 발견되었습니다"
+ },
+ "攻撃にも悪用されることがある部品 (ドライバ) が、Windows に読み込まれました": {
+  "en": "A component (driver) that is sometimes misused in attacks was loaded into Windows",
+  "ko": "공격에도 악용될 수 있는 구성 요소(드라이버)가 Windows에 로드되었습니다"
+ },
+ "文書に見せかけた名前のアプリが起動しました": {
+  "en": "An app with a name made to look like a document was started",
+  "ko": "문서처럼 보이게 한 이름의 앱이 실행되었습니다"
+ },
+ "文書の数式の部品 (数式エディター) が、アプリを起動しました": {
+  "en": "The equation component of documents (Equation Editor) started an app",
+  "ko": "문서의 수식 구성 요소(수식 편집기)가 앱을 실행했습니다"
+ },
+ "決まった時刻に動く仕組みに、スクリプトや利用者フォルダのアプリが登録されました": {
+  "en": "A script or an app in a user folder was registered to run at set times",
+  "ko": "정해진 시각에 실행되는 기능에 스크립트나 사용자 폴더의 앱이 등록되었습니다"
+ },
+ "管理者の権限を持つ利用者が足されました": {
+  "en": "A user with administrator permissions was added",
+  "ko": "관리자 권한을 가진 사용자가 추가되었습니다"
+ },
+ "自分の権限を調べる命令 (whoami) が実行されました": {
+  "en": "A command that checks its own permissions (whoami) was run",
+  "ko": "자신의 권한을 조사하는 명령(whoami)이 실행되었습니다"
+ },
+ "見つからないようにするときに使われる方法が使われました": {
+  "en": "A method used for avoiding being found was used",
+  "ko": "들키지 않으려 할 때 쓰이는 방법이 사용되었습니다"
+ },
+ "身代金を要求する文書と同じ名前のファイルが作られました": {
+  "en": "A file with the same name as a ransom note was created",
+  "ko": "몸값을 요구하는 문서와 같은 이름의 파일이 만들어졌습니다"
+ },
+ "遠隔操作のソフトが起動しました": {
+  "en": "Remote control software was started",
+  "ko": "원격 조작 소프트웨어가 실행되었습니다"
+ },
+ "離れたパソコンから命令を実行する道具 (PsExec) が動きました": {
+  "en": "A tool for running commands from another PC (PsExec) ran",
+  "ko": "멀리 있는 PC에서 명령을 실행하는 도구(PsExec)가 실행되었습니다"
+ }
+}

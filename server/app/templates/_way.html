@@ -1,0 +1,8 @@
+{# found -> sent -> judged -> the result, as four steps (app/attention.py steps(); the same picture as ui/app.js) #}
+{% macro way(w, now) %}
+<div class="wayb"><ol class="way">
+{% for s in w.steps %}  <li class="{{ s.st }}"><span class="nd"><svg class="ic" aria-hidden="true"><use href="#i-{{ s.ic }}"></use></svg></span>
+    <b>{{ s.head }}</b>{% if s.by %}<span class="by"><svg class="ic" aria-hidden="true"><use href="#i-{{ s.by[0] }}"></use></svg>{{ s.by[1] }}</span>{% endif %}
+    {% if s.sub %}<small>{{ s.sub }}</small>{% endif %}{% if s.at %}<small>{{ s.at|when(now, false) }}</small>{% endif %}</li>
+{% endfor %}</ol></div>
+{% endmacro %}

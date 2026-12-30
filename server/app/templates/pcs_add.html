@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% set title = _("Add a PC") %}
+{% set nav = "pcs" %}
+{% set fill = true %}
+{% block top %}<a class="ghost" href="/">{{ _("Back to the list") }}</a>{% endblock %}
+{% block body %}
+{% if can_link %}
+<nav class="tabs" aria-label="{{ _('How to add') }}">
+  <a href="/pcs/add"{% if how == 'link' %} class="on" aria-current="true"{% endif %}>{{ _("Send instructions to the person") }}</a>
+  <a href="/pcs/add?how=code"{% if how == 'code' %} class="on" aria-current="true"{% endif %}>{{ _("Install it yourself (registration code)") }}</a>
+</nav>
+{% endif %}
+
+{% if how == 'link' %}
+<div class="card grow">
+  <h2>{{ _("Send instructions to the person") }}</h2>
+  {% if setup_made %}
+  <div class="flash info" role="status" style="margin-bottom:12px">
+    <b>{{ _("Instructions for {inviteename} are ready.", inviteename=setup_made.tok.invitee_name) }}</b>
+    {% if setup_made.tok.mailed_at %}{{ _("The email has been sent.") }}{% else %}{{ _("Send the text below to the person, by email or otherwise.") }}{% endif %}
+    {{ _("This text and link are shown only now (valid for {setupdays} days, for one PC).", setupdays=setup_days) }}
+    <label for="setup-msg" class="small" style="display:block;margin-top:8px">{{ _("Subject: {subject}", subject=setup_made.subject) }}</label>
+    <textarea id="setup-msg" class="msg" rows="6" readonly>{{ setup_made.body }}</textarea>
+    <div class="row" style="margin-top:8px">
+      {% if setup_made.mailto %}<a class="btn" href="{{ setup_made.mailto }}">{{ _("Send with your own mail app") }}</a>{% endif %}
+      <span class="small muted">{{ _("To hand over only the link:") }} <span class="code" style="word-break:break-all">{{ setup_made.link }}</span></span>
+    </div>
+  </div>
+  {% endif %}
+  <p class="small muted" style="margin:0 0 8px">{{ _("Enter a name and a link just for that person is made. When they open the link and follow the steps, the PC is registered without entering a registration code. The link is for one PC and works for {setupdays} days.", setupdays=setup_days) }}</p>
+  <form method="post" action="/pcs/setup-link" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="text" name="name" maxlength="40" placeholder="{{ _('Name (example: Suzuki)') }}" aria-label="{{ _('Name of the person to send instructions to') }}" required style="max-width:200px">
+    <input type="email" name="email" maxlength="255" placeholder="{{ _('Email address (optional)') }}" aria-label="{{ _('Email address of the person to send instructions to') }}" style="max-width:280px">
+    {% if mail_ready %}<label class="small"><input type="checkbox" name="mail" value="1" checked> {{ _("Send it by email from this server") }}</label>{% endif %}
+    <button class="btn" type="submit">{{ _("Make the instructions") }}</button>
+  </form>
+  {% if setup_links %}
+  <h3 class="sub" style="margin-top:16px">{{ _("Instructions made so far") }}</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>{{ _("For") }}</th><th>{{ _("Status") }}</th><th class="hide-s">{{ _("Made on") }}</th><th><span class="hide-s">{{ _("Action") }}</span></th></tr></thead>
+    <tbody>
+      {% for l in setup_links %}
+      <tr>
+        <td>{{ _("{inviteename}", inviteename=l.tok.invitee_name) }}{% if l.tok.invitee_email %}<div class="small muted">{{ l.tok.invitee_email }}</div>{% endif %}</td>
+        <td>{% if l.state == 'used' %}{{ _("Registered") }}{% if l.agent %} (<a href="/pcs/{{ l.agent.id }}">{{ l.agent.hostname }}</a>){% endif %}
+            {% elif l.state == 'open' %}{{ _("Not used yet") }}<div class="small muted">{{ _("until {expiresat}", expiresat=l.tok.expires_at|full_time) }}{% if l.tok.mailed_at %}{{ _("· email sent") }}{% endif %}</div>
+            {% elif l.state == 'revoked' %}{{ _("Revoked") }}{% else %}{{ _("Expired") }}{% endif %}</td>
+        <td class="hide-s muted">{{ l.tok.created_at|when(now) }}</td>
+        <td>{% if l.state == 'open' %}<form method="post" action="/pcs/setup-links/{{ l.tok.id }}/revoke" class="row">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost" type="submit">{{ _("Revoke") }}</button></form>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</div>
+
+{% else %}
+{% set codes = flashes|selectattr('level', 'equalto', 'token')|list %}
+<div class="card grow">
+  <h2>{{ _("Install it yourself (registration code)") }}</h2>
+  <div class="scroll">
+  <ol class="steps">
+    <li>{{ _("Get a registration code.") }}
+      {% if codes %}
+        <div style="margin-top:6px"><span class="code big">{{ codes[0].msg }}</span></div>
+        <div class="small muted">{% if enroll_hours >= 48 %}{{ _("This code is shown only now. It is valid for {n} days, and until then it can be used on any number of PCs.", n=enroll_days) }}{% else %}{{ _("This code is shown only now. It is valid for {n} hours, and until then it can be used on any number of PCs.", n=enroll_hours) }}{% endif %}</div>
+      {% elif can_manage %}
+        <form method="post" action="/pcs/enroll-code" style="margin:6px 0 0">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn" type="submit">{{ _("Issue a registration code") }}</button>
+        </form>
+      {% else %}
+        <span class="muted">{{ _("Only administrators can issue a registration code.") }}</span>
+      {% endif %}
+    </li>
+    {% if installer %}
+    <li>{{ _("On the PC you want to add, get the installer.") }}
+      <div style="margin-top:6px"><a class="btn" href="/download/installer">{{ _("Get the installer") }}</a></div>
+      <div class="small muted">{{ _("{name} ({sizetext}). Open this page on the PC you want to add and get it there, or carry the file over on a USB drive or the like.", name=installer.name, sizetext=installer.size_text) }}</div>
+    </li>
+    {% if installer.one_file %}
+    <li>{{ _("Open the file you got. Check that the “Verified publisher” is PAPS, N.P.O. and press “Yes”.") }}
+      <div class="small muted" style="margin-top:6px">{{ _("If a blue screen says “Windows protected your PC”, press “More info”, check that the publisher is PAPS, N.P.O., and press “Run anyway”. It appears for software that has only recently started to be distributed.") }}</div></li>
+    {% else %}
+    <li>{{ _("Right-click the zip you got, choose “Extract All”, and open setup inside. Check that the “Verified publisher” is PAPS, N.P.O. and press “Yes”.") }}
+      <div class="small muted" style="margin-top:6px">{{ _("If a blue screen says “Windows protected your PC”, press “More info”, check that the publisher is PAPS, N.P.O., and press “Run anyway”. It appears for software that has only recently started to be distributed.") }}</div></li>
+    {% endif %}
+    {% else %}
+    <li>{{ _("On the PC you want to add, run the installer you received from PAPS.") }}</li>
+    {% endif %}
+    <li>{{ _("Enter the registration code in the box that appears.") }}</li>
+    <li>{{ _("In a few minutes it appears in the “PCs” list. When it does, you are done.") }}</li>
+  </ol>
+  {% if installer %}
+  <details>
+    <summary>{{ _("Check that the file you got is genuine") }}</summary>
+    <p class="small" style="margin:8px 0 0">{{ _("Normally it is enough to see that the “Verified publisher” shown when you open {what} is PAPS, N.P.O. To check the file itself, run in PowerShell", what=(_('the file') if installer.one_file else 'setup')) }} <span class="code">Get-FileHash {{ installer.name }}</span> {{ _("and see that the value matches the following (version {version}, SHA-256).", version=installer.version) }}</p>
+    <p class="small"><span class="code" style="word-break:break-all">{{ installer.sha256 }}</span></p>
+    {% if installer.one_file %}<p class="small">{{ _("A file got through an instruction link has that person's characters added at the end of its name, but its contents are the same, so the value is the same.") }}</p>{% endif %}
+  </details>
+  {% endif %}
+  <details>
+    <summary>{{ _("Detailed steps (without the installer)") }}</summary>
+    <p class="small" style="margin:8px 0 0">{{ _("In a Command Prompt opened as administrator, run ") }} <span class="code">sheepdogw setup</span> {{ _(" and enter the registration code. ") }}<span class="code">{{ _("sheepdog enroll --server (this server's address) --token (registration code)") }}</span> {{ _(" also registers it.") }}</p>
+  </details>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

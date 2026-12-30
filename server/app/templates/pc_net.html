@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% set title = pc_label(agent) %}
+{% set nav = "pcs" %}
+{% set hide_top = true %}
+{% block body %}
+{% include "_pc_head.html" %}
+<div class="hd"><h2 class="ph">{{ _("Network devices") }}</h2>
+  <button type="button" class="info" aria-label="{{ _('About this screen') }}" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg></button>
+  <div class="pop small"><p>{{ _("Every few minutes, sheepdog on the PC looks at which devices are on the same network as this PC (whatever is connected to the office or home router). It only looks at “which devices are there”, not at what is in them or what they send. It does not look on networks away from the office (those Windows treats as “Public”). The list is sent from the PC only while an administrator has this page open.") }}</p><p>{{ _("Open a device's line and press “Block” to stop communication between the PC and that device (choose this PC only or all PCs of the organization). Only communication between the PC and that device is stopped, and devices the PC needs to use the network, such as the router, cannot be blocked. Devices the person using the PC blocked from their own page do not appear here (they are not sent to the admin server).") }}</p><p>{{ _("“When an unknown device connects” decides whether devices nobody has checked are blocked automatically. While a setting is chosen here, the devices it blocked and the ones the person at the PC unblocked are shown on this page.") }}</p></div>
+</div>
+<div class="" data-live="/pcs/{{ agent.id }}/view/live" data-view="{{ view }}" data-csrf="{{ csrf }}" data-id="{{ v_have.id if v_have else 0 }}" data-at="{{ v_at }}" data-now="{{ v_now }}">
+  {% set live_title = _("Network devices") %}{% include "_live_head.html" %}
+  <div data-live-box>{% include "_pc_net.html" %}</div>
+</div>
+{% endblock %}

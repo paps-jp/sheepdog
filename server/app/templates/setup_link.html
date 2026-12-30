@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set title = _("Install sheepdog") %}
+{% block auth %}
+<div class="card">
+{% if state == 'open' and installer %}
+<h2>{{ _("Install sheepdog on {invitee}'s PC", invitee=invitee) }}</h2>
+<p style="margin:0">{% if sender %}{{ _("{sender} of “{org}” sent you these instructions. It takes about 5 minutes. There is no code to enter.", sender=sender, org=tenant.name) }}{% else %}{{ _("“{org}” sent you these instructions. It takes about 5 minutes. There is no code to enter.", org=tenant.name) }}{% endif %}</p>
+{% set blue %}<div class="small muted" style="margin-top:6px">{{ _h("If a blue screen says “Windows protected your PC”, press “More info”, check that the publisher is <b>PAPS, N.P.O.</b>, and press “Run anyway”. It appears for software that has only recently started to be distributed. If the publisher is different, or it says “Unknown publisher”, do not open it and tell the person who sent the instructions.") }}</div>{% endset %}
+<ol class="steps">
+  <li>{{ _("On the PC where sheepdog is to be installed, press the button below.") }}
+    <div style="margin-top:8px"><a class="btn" href="/setup/{{ token }}/installer">{{ _("Get the installer") }}</a></div>
+    <div class="small muted">{{ installer.name }} ({{ installer.size_text }})</div>
+  </li>
+  {% if installer.one_file %}
+  <li>{{ _h("Open the file you got. Do not rename it; open it as it is. When asked “Do you want to allow this app to make changes to your device?”, check that the verified publisher is <b>PAPS, N.P.O.</b> and press “Yes”. {blue}", blue=blue) }}</li>
+  {% else %}
+  <li>{{ _("Right-click the zip you got and choose “Extract All”.") }}</li>
+  <li>{{ _h("Open setup in the extracted folder. When asked “Do you want to allow this app to make changes to your device?”, check that the verified publisher is <b>PAPS, N.P.O.</b> and press “Yes”. {blue}", blue=blue) }}</li>
+  {% endif %}
+  <li>{{ _("Read the license agreement and what is to be confirmed in the window, tick them, and go on.") }}</li>
+  <li>{{ _("When it says “Registered”, you are done. A shield icon appears at the bottom right of the screen.") }}</li>
+</ol>
+<p class="small muted" style="margin:12px 0 0">{{ _("This page is for one PC, {invitee}'s. Do not forward it to anyone else. What sheepdog collects is app starts and their commands, addresses connected to, and changes to important settings. It does not collect the contents of documents or emails, the screen, or what you type.", invitee=invitee) }}</p>
+{% elif state == 'open' %}
+<h2>{{ _("Getting ready") }}</h2>
+<p style="margin:0">{{ _("The installer is not ready yet. Wait a little and open this page again. If this continues, tell the person who sent the instructions.") }}</p>
+{% elif state == 'used' %}
+<h2>{{ _("These instructions have already been used") }}</h2>
+<p style="margin:0">{{ _("One PC has been registered with these instructions. If {invitee}'s PC shows the shield icon, there is nothing to do. To install on another PC as well, or if you do not recognize this, tell {who}.", invitee=invitee, who=(_("{name} ##a person, politely, with a space", name=sender) if sender else _("the person who sent the instructions"))) }}</p>
+{% elif state == 'busy' %}
+<h2>{{ _("Wait a little before opening this") }}</h2>
+<p style="margin:0">{{ _("It was opened many times in a short while. Wait about 5 minutes and open it again.") }}</p>
+{% else %}
+<h2>{{ _("These instructions cannot be used") }}</h2>
+<p style="margin:0">{{ _("They have expired or were revoked. Ask the person who sent them for new ones.") }}</p>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+# sheepdog proxy, "direct": this server ends TLS itself (port 443 reachable from outside).
+# Rendered by start.sh; ${SHEEPDOG_HOSTNAME} is filled in from the environment.
+include /etc/nginx/sheepdog/http.inc;
+
+# ---- port 80: the Let's Encrypt challenge and a redirect. Nothing is passed to the app. ----
+server {
+    listen 80 default_server;
+    server_name _;
+    access_log /var/log/nginx/access.log sheepdog if=$sd_loggable;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/acme;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+    # An agent pointed at http:// must fail loudly. A redirect would hide the mistake while
+    # the agent keeps sending its key in clear on every request.
+    location /api/ {
+        default_type text/plain;
+        return 403 "https only\n";
+    }
+    location / {
+        return 301 https://${SHEEPDOG_HOSTNAME}$request_uri;
+    }
+}

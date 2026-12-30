@@ -1,0 +1,35 @@
+/* the page at https://paps-jp.github.io/sheepdog/ (index.html, ja.html): the colours and the thin lines
+   of the pages of sheepdog itself (ui/app.css, server/app/static/app.css) */
+:root{color-scheme:light;--bg:#fff;--soft:#f3f6f6;--fg:#14201f;--mut:#5a6b6a;--line:#dbe4e3;--ink:#007170;--btn:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121a1b;--soft:#1b2526;--fg:#e4ecec;--mut:#8fa3a2;--line:#283637;--ink:#4fd1cf;--btn:#031a1a}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{max-width:1080px;margin:0 auto;padding:0 24px;font:16px/1.75 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);color:var(--fg);overflow-wrap:anywhere}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header,footer,nav,.go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+header{min-height:64px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-size:17px}
+.brand svg{width:28px;height:28px}
+.first{padding:44px 0 56px}
+h1{max-width:20em;margin:0 0 14px;font-size:38px;line-height:1.3;text-wrap:balance}
+h2{margin:0;font-size:19px;line-height:1.5}
+p{margin:0 0 14px}
+.lead{max-width:44em;font-size:17px}
+.btn{padding:9px 24px;background:var(--ink);color:var(--btn);font-weight:700;text-decoration:none}
+figure{margin:32px 0 0}
+img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+figcaption{margin-top:8px;font-size:13px;color:var(--mut)}
+section{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px 40px;padding:40px 0;border-top:1px solid var(--line)}
+dl{margin:0 0 14px}
+dl div{display:grid;grid-template-columns:230px minmax(0,1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
+dl div:first-child{padding-top:0} dl div:last-child{border-bottom:0}
+dt{font-weight:700} dd{margin:0}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--soft);overflow-x:auto;overflow-wrap:normal}
+code{font:14px/1.7 Consolas,"SF Mono",Menlo,monospace}
+footer{justify-content:space-between;padding:24px 0 40px;border-top:1px solid var(--line);font-size:14px}
+@media (max-width:760px){
+  body{padding:0 16px} .first{padding:24px 0 36px} h1{font-size:28px}
+  section{grid-template-columns:minmax(0,1fr);gap:14px;padding:30px 0}
+  dl div{grid-template-columns:minmax(0,1fr)}
+}

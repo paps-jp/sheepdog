@@ -1,0 +1,134 @@
+{# Network devices: the devices on the PC's network (the PC's "view net" answer), and the ones
+   the PC is not to talk with (app/netblock.py). #}
+{% macro unblock(b) %}
+  {% for r in b.rows %}
+    <form method="post" action="/pcs/{{ agent.id }}/net/unblock" class="row" style="margin:6px 0 0"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="row" value="{{ r.id }}">
+      <button class="ghost" type="submit">{{ _('Unblock on all PCs') if r.all else _('Unblock') }}</button></form>
+  {% endfor %}
+{% endmacro %}
+{% macro allow(mac, blocked) %}
+  <form method="post" action="/pcs/{{ agent.id }}/net/allow" class="row" style="margin:6px 0 0"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mac" value="{{ mac }}">
+    <button class="ghost" type="submit" name="scope" value="pc">{{ _('Unblock on this PC') if blocked else _('Allow on this PC') }}</button>
+    <button class="ghost" type="submit" name="scope" value="all">{{ _('Unblock on all PCs') if blocked else _('Allow on all PCs') }}</button></form>
+{% endmacro %}
+{% macro unallow(o) %}
+  {% for r in o.rows %}
+    <form method="post" action="/pcs/{{ agent.id }}/net/unallow" class="row" style="margin:6px 0 0"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="row" value="{{ r.id }}">
+      <button class="ghost" type="submit">{{ _('Stop allowing on all PCs') if r.all else _('Stop allowing') }}</button></form>
+  {% endfor %}
+{% endmacro %}
+{% macro table(rows, gone=false) %}
+  <div class="jscroll">
+  <table class="small stack">
+    <thead><tr><th>{{ _("Device") }}</th><th>{{ _("IP address") }}</th><th>{{ _("Kind / maker") }}</th><th>{{ _('Last seen') if gone else _('First seen') }}</th></tr></thead>
+    <tbody>
+    {% for d in rows %}
+      <tr>
+        <td class="jwhat">
+          <details style="border:0;margin:0;padding:0" data-k="{{ d.mac }}"><summary><b>{{ d.name }}</b>{% if d.self %} <span class="lv info">{{ _("This PC") }}</span>{% endif %}{% if d.router %} <span class="lv info">{{ _("Router") }}</span>{% endif %}{% if d.fresh %} <span class="st wait">{{ _("New") }}</span>{% endif %}{% if d.blk %} <span class="lv {{ 'high' if d.blk.state == 'on' else 'info' }}">{{ d.blk.badge }}</span>{% elif d.auto %} <span class="lv high">{{ _("Blocked") }}</span>{% endif %}{% if d.okay %} <span class="lv info">{{ _("Allowed") }}</span>{% endif %}</summary>
+            <dl class="kv small" style="margin:6px 0 0">
+              <dt>{{ _("Hardware address (MAC)") }}</dt><dd class="mono">{{ d.mac }}</dd>
+              {% if d.model %}<dt>{{ _("Model") }}</dt><dd>{{ d.model }}</dd>{% endif %}
+              <dt>{{ _("Maker") }}</dt><dd>{{ d.vendor }}</dd>
+              {% if d.page %}<dt>{{ _("The device's own admin page") }}</dt><dd class="mono">{{ d.page }} <span class="muted">{{ _("(opens only from the same network as the device)") }}</span></dd>{% endif %}
+              {% if gone and d.first %}<dt>{{ _("First seen") }}</dt><dd>{{ d.first }}</dd>{% endif %}
+            </dl>
+            {% if d.blk %}<div class="small" style="margin:8px 0 0"><span class="st {{ d.blk.dot }} long">{{ d.blk.who }}{{ d.blk.text }}</span></div>
+              {% if can_manage %}{{ unblock(d.blk) }}{% endif %}
+            {% elif d.auto %}<div class="small" style="margin:8px 0 0"><span class="st bad long">{{ _("Blocked automatically by the setting for unknown devices.") }}</span></div>
+              {% if can_manage %}{{ allow(d.mac, true) }}{% endif %}
+            {% elif can_manage and net.can_block and net.block_known and not d.self and not d.router %}
+              <form method="post" action="/pcs/{{ agent.id }}/net/block/ask" style="margin:8px 0 0"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mac" value="{{ d.mac }}">
+                <button class="ghost" type="submit">{{ _("Block") }}</button></form>
+              {% if net.pol.rule not in ('', '0') and not d.okay %}{{ allow(d.mac, false) }}{% endif %}
+            {% endif %}
+            {% if d.okay and can_manage %}{{ unallow(d.okay) }}{% endif %}
+          </details>
+        </td>
+        <td class="mono">{{ d.ip }}</td>
+        <td>{{ d.kind or '' }}{% if d.kind and d.sub %} · {% endif %}<span class="muted">{{ d.sub or ('' if d.kind else d.vendor) }}</span></td>
+        <td class="muted">{{ d.last if gone else d.first }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endmacro %}
+{% set pol = net.pol %}
+{% if pol and (pol.can or pol.rule) %}
+<div class="onoff nrule"><span><small class="muted">{{ _("When an unknown device connects") }}</small><b>{{ pol.name or _("The person at this PC decides") }}</b>
+  <small class="muted">{% if not pol.can %}{{ _("This PC has sheepdog {what}. The setting works from {minversion}, once the new version is installed.", what=agent.version or _('an old version'), minversion=pol.min) }}{% elif pol.wait %}{{ _("Saved. It takes a minute or two to reach the PC.") }}{% elif pol.own %}{{ _("Set for this PC only") }}{% else %}{{ _("The organization's setting") }}{% endif %}{% if pol.rule not in ('', '0') %} · {{ _("the person at the PC can also unblock") if pol.release else _("only administrators can unblock") }}{% endif %}</small></span>
+  {% if can_manage %}<a class="ghost" href="/pcs/{{ agent.id }}/net/policy">{{ _("Change") }}</a>{% endif %}</div>
+{% endif %}
+{% if pol and pol.auto %}
+<div class="sec">
+  <h3>{{ _("Blocked automatically ({n})", n=pol.auto|length) }}</h3>
+  <div class="jscroll">
+  <table class="small stack">
+    <thead><tr><th>{{ _("Device") }}</th><th>{{ _("State now") }}</th>{% if can_manage %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for x in pol.auto %}
+      <tr><td class="jwhat"><b>{{ x.title }}</b><div class="mono muted">{{ x.mac }}{% if x.ip %} · {{ x.ip }}{% endif %}</div></td>
+        <td><span class="st {{ 'bad' if x.on else 'off' }} long">{{ _("Communication with this PC is stopped.") if x.on else _("It is not connected now, so it will be blocked from when it connects.") }}</span></td>
+        {% if can_manage %}<td>{{ allow(x.mac, true) }}</td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+{% if net.blocked %}
+<div class="sec">
+  <h3>{{ _("Blocked devices ({blocked})", blocked=net.blocked|length) }}</h3>
+  <p class="small muted" style="margin:0">{{ _("Devices an administrator keeps from communicating with this PC. Only communication between this PC and the device is stopped.") }}</p>
+  <div class="jscroll">
+  <table class="small stack">
+    <thead><tr><th>{{ _("Device") }}</th><th>{{ _("State now") }}</th><th>{{ _("On which PCs") }}</th>{% if can_manage %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for b in net.blocked %}
+      <tr>
+        <td class="jwhat"><b>{{ b.title }}</b><div class="mono muted">{{ b.mac }}{% if b.ip %} · {{ b.ip }}{% endif %}</div></td>
+        <td><span class="st {{ b.dot }} long">{{ b.text }}</span></td>
+        <td>{% for r in b.rows %}<div>{{ _('All PCs of the organization') if r.all else _('This PC only') }}</div>{% endfor %}{% if not b.rows %}<div class="muted">{{ _("Where it was released") }}</div>{% endif %}</td>
+        {% if can_manage %}<td>{{ unblock(b) }}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+{% if pol and pol.okay and pol.rule not in ('', '0') %}
+<details data-k="okay"><summary>{{ _("Allowed devices ({n})", n=pol.okay|length) }}</summary>
+  <p class="small muted" style="margin:6px 0 0">{{ _("These are not blocked automatically.") }}</p>
+  <table class="small stack"><tbody>
+    {% for o in pol.okay %}<tr><td class="jwhat"><b>{{ o.title }}</b><div class="mono muted">{{ o.mac }}{% if o.ip %} · {{ o.ip }}{% endif %}</div></td>
+      <td>{% if o.person %}{{ _("Unblocked by the person at this PC") }}{% endif %}{% for r in o.rows %}<div>{{ _('All PCs of the organization') if r.all else _('This PC only') }}</div>{% endfor %}</td>
+      {% if can_manage %}<td>{{ unallow(o) }}</td>{% endif %}</tr>{% endfor %}
+  </tbody></table>
+</details>
+{% endif %}
+{% if net.none %}
+  {% if v_have %}<div class="none">{{ net.none }}</div>
+  {% elif v_can %}<div class="none">{% if can_manage %}{{ _("Asking the PC. The answer appears here when it arrives.") }}{% else %}{{ _("Not received yet. It is fetched while an administrator has this page open.") }}{% endif %}</div>{% endif %}
+{% else %}
+<p style="margin:8px 0 0">{{ net.head }} <span class="muted small">{{ net.at }}</span></p>
+{% if net.fresh %}
+<div class="sec">
+  <h3>{{ _("Devices seen for the first time ({fresh})", fresh=net.fresh|length) }}</h3>
+  <p class="small muted" style="margin:0">{{ _("Devices that connected to this network for the first time in the last {days} days. Check that there is none you do not recognize.", days=net.days) }}</p>
+  {{ table(net.fresh) }}
+</div>
+{% endif %}
+<div class="sec">
+  <h3>{{ _("Connected devices ({here})", here=net.here|length) }}</h3>
+  {% if net.here %}{{ table(net.here) }}{% else %}<p class="muted" style="margin:0">{{ _("No devices are answering right now.") }}</p>{% endif %}
+</div>
+{% if net.gone %}
+<details data-k="gone"><summary>{{ _("Devices not here now ({gone})", gone=net.gone|length) }}</summary>
+  <p class="small muted" style="margin:6px 0 0">{{ _("Devices seen in the last {days} days that are not answering now.", days=net.days) }}</p>
+  {{ table(net.gone, true) }}
+</details>
+{% endif %}
+<ul class="plain small muted" style="margin-top:12px">{% for n in net.notes %}<li>{{ n }}</li>{% endfor %}{% if net.gw %}<li>{{ _("The router is {gw}.", gw=net.gw) }}</li>{% endif %}{% if can_manage and not net.can_block %}<li>{{ _("Devices can be blocked on PCs with sheepdog 1.0.2.19 or later.") }}</li>{% endif %}</ul>
+{% endif %}

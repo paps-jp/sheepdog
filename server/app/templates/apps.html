@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% set title = pc_label(agent) %}
+{% set nav = "pcs" %}
+{% set hide_top = true %}
+{% block head %}{% if waiting %}<noscript><meta http-equiv="refresh" content="8"></noscript>{% endif %}{% endblock %}
+{% block body %}
+{% include "_pc_head.html" %}
+<div class="hd"><h2 class="ph">{{ _("Running apps") }}</h2>
+  <button type="button" class="info" aria-label="{{ _('About this screen') }}" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg></button>
+  <div class="pop small">
+    <p>{{ _("While this page is open, the apps running on the PC are fetched about every {liveevery} seconds and shown again. If you find something nobody remembers installing, or with an unknown publisher (the company that made it), you can prevent it from starting here.", liveevery=live_every) }}</p>
+    <ul class="plain">
+      <li>{{ _h("<b>To check</b> lists what is running now with an unknown publisher or first seen in the last {newdays} days. It does not mean they are dangerous. Things launched by the same app are put on one line, “launched by …” (press to open it. This only groups the list; it does not treat them as no problem).", newdays=new_days) }}</li>
+      <li>{{ _h("<b>Prevent from starting</b> stops what is running now and, from then on, stops the app at once whoever starts it. The file is not deleted. <b>Release</b> under “Stopped” undoes it at any time. The person using the PC also sees it as “prevented from starting by an administrator” (they cannot release it).") }}</li>
+      <li>{{ _h("Apps are told apart by where they are. The same app placed somewhere else is not stopped. To make the file itself unable to run, use <b>Quarantine</b>.") }}</li>
+      <li>{{ _("Parts of Windows, sheepdog itself and the browser that shows sheepdog's page on the PC cannot be stopped.") }}</li>
+      <li>{{ _("The “launcher” shown when you open a line is the app Windows recorded as having started this one. For a signed launcher, you can keep what it launches (only things in Program Files and the Windows folder) out of “To check”. This applies to all PCs of this organization and can be released at any time from “Other lists”.") }}</li>
+      <li>{{ _("The list is sent from the PC only while an administrator has this PC's page open. Nothing is sent after the page is closed. What the person using the PC chose to prevent from starting themselves does not appear here.") }}</li>
+    </ul>
+  </div>
+</div>
+<div data-live="/pcs/{{ agent.id }}/apps/live" data-view="full" data-tab="{{ tab }}" data-csrf="{{ csrf }}" data-id="{{ have.id if have else 0 }}" data-at="{{ have_at }}" data-now="{{ now_at }}">
+  <div class="lh">
+    <span class="dot{% if not have %} off{% endif %}" data-live-dot></span>
+    <b data-live-status>{% if have %}{{ _("List as of {answeredat}", answeredat=have.answered_at|when(now)) }}{% elif waiting %}{{ _("Asking the PC") }}{% else %}{{ _("No list yet") }}{% endif %}</b>
+    <span class="muted small" data-live-note>{% if have %}{{ _("Running: {nrunning} kinds", nrunning=n_running) }}{% endif %}</span>
+    {% if can_manage %}
+    <form method="post" action="/pcs/{{ agent.id }}/apps" class="sp" data-live-form><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="ghost" type="submit" {{ 'disabled' if waiting }}>{{ _('Fetch the list again') if have else _('Fetch the list') }}</button></form>
+    {% endif %}
+    <button class="ghost sp" type="button" data-live-more hidden>{{ _("Keep the live view on") }}</button>
+  </div>
+  <div data-live-msg>
+  {% if waiting and not have %}<div class="infobox" style="margin-top:12px">{{ _("Asking the PC. The answer appears on this page when it arrives.") }}{% if offline %}{{ sp() }}{{ _h("<b>This PC does not seem to be connected right now.</b> It will answer the next time it connects.") }}{% endif %}</div>{% endif %}
+  {% if failed_note %}<div class="warnbox" style="margin-top:12px">{{ failed_note }}</div>{% endif %}
+  {% if stale %}<div class="warnbox" style="margin-top:12px">{{ _("No answer came from the PC. Fetch the list again when the PC is connected.") }}</div>{% endif %}
+  {% if not have and not waiting and not failed_note and not stale %}<p class="muted" style="margin:12px 0 0">{{ _("The list has not been fetched yet.") }}{% if not can_manage %}{{ sp() }}{{ _("Administrators can fetch it.") }}{% endif %}{{ sp() }}{{ _("The list is sent from the PC only while this page is open.") }}</p>{% endif %}
+  </div>
+  <div class="afind" hidden data-appfind><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" data-appq placeholder="{{ _('Filter by name, publisher or location') }}" aria-label="{{ _('Filter the list of apps') }}" autocomplete="off"></div>
+  <div data-live-box>{% if have %}{% include "_apps_list.html" %}{% endif %}</div>
+</div>
+<div class="sec" id="stored">
+  <h3>{{ _("Quarantined files") }}</h3>
+  <p class="small muted" style="margin:0">{{ _("A suspicious app's file can be kept on the PC, quarantined in a form that cannot run. If it turns out to be fine, it can be put back where it was.") }}</p>
+  {% if stored %}
+  <table class="small stack" style="margin-top:10px">
+    <thead><tr><th>{{ _("File") }}</th><th>{{ _("When") }}</th><th>{{ _("Status") }}</th><th>{{ _("Action") }}</th></tr></thead>
+    <tbody>
+    {% for s in stored %}
+      <tr>
+        <td class="jwhat"><b>{{ s.file }}</b><div class="mono">{{ s.row.path }}</div>{% if s.row.sha256 %}<div class="mono">{{ _("Fingerprint (SHA-256): {sha}", sha=s.row.sha256) }}</div>{% endif %}</td>
+        <td class="muted">{{ s.row.created_at|when(now) }}{% if s.by %}<div>{{ s.by }}</div>{% endif %}</td>
+        <td><span class="st {{ s.st }}">{{ s.state }}</span>{% if s.pending %}<div class="muted">{{ _("Has not reached the PC yet") }}</div>{% endif %}{% if s.row.state == 'stored' and s.row.stopped %}<div class="muted">{{ _("Stopped {stopped} running apps", stopped=s.row.stopped) }}</div>{% endif %}{% if s.note %}<div title="{{ s.row.note }}">{{ s.note }}</div>{% endif %}</td>
+        <td>{% if s.can_act %}
+          <form method="post" action="/pcs/{{ agent.id }}/vault/{{ s.row.id }}/back"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost" type="submit">{{ _("Put back") }}</button></form>
+          <details><summary class="small">{{ _("Delete") }}</summary>
+            <form method="post" action="/pcs/{{ agent.id }}/vault/{{ s.row.id }}/drop" style="margin-top:6px"><input type="hidden" name="csrf" value="{{ csrf }}">
+              <label class="small"><input type="checkbox" name="sure" value="1" required> {{ _("Deleting cannot be undone") }}</label>
+              <div style="margin-top:6px"><button class="danger" type="submit">{{ _("Delete") }}</button></div></form>
+          </details>
+        {% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if not stored %}<div class="none">{{ _("There are no quarantined files.") }}</div>{% endif %}
+  {% if can_manage %}
+  <details>
+    <summary>{{ _("Quarantine a file by entering where it is") }}</summary>
+    <form method="post" action="/pcs/{{ agent.id }}/vault/ask" style="margin-top:8px">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="fields">
+        <div><label for="vpath">{{ _("Where the file is") }}</label><input id="vpath" name="path" type="text" maxlength="240" required placeholder="{{ _('Example: C:\\Users\\suzuki\\Downloads\\setup_free.exe') }}"></div>
+        <div class="fit"><button class="ghost" type="submit">{{ _("Next") }}</button></div>
+      </div>
+    </form>
+    <p class="small muted" style="margin:6px 0 0">{{ _("From a notice or the results of “Search records”, you can quarantine with a button, without entering the place.") }}</p>
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

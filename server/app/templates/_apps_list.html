@@ -1,0 +1,123 @@
+{# The list of a PC's programs: on its own page (apps.html), and what that page fetches again
+   while it is open (routes/apps.py, apps_live). Laid out as on the PC's own page (ui/): three
+   lists on top - what deserves a look, all that runs, what is stopped - each program a line of
+   its name and who made it, and the rest when the line is opened. #}
+{% set base = '/pcs/' ~ agent.id ~ '/apps' %}
+{% macro pic(e, size) %}{% if e.icon %}<img class="pic" src="{{ base }}/icon/{{ e.ikey }}" width="{{ size }}" height="{{ size }}" alt="" decoding="async">{% else %}<svg class="ic pic" aria-hidden="true"><use href="#i-exe"></use></svg>{% endif %}{% endmacro %}
+{% macro row(e, skip=none) %}
+<details class="prog{% if e.unk %} unk{% endif %}" data-k="{{ e.key }}" data-q="{{ (e.title ~ ' ' ~ e.file ~ ' ' ~ e.pub ~ ' ' ~ e.maker ~ ' ' ~ e.folder ~ (' ' ~ _('launched by {title}', title=e.by[0].title) if e.by else ''))|lower }}">
+  <summary>{{ pic(e, 32) }}
+    <span class="ab">
+      <span class="an"><b>{{ e.title }}</b>{% if e.fresh %}<span class="lv new">{{ _("New") }}</span>{% endif %}{% if e.stop_id %}<span class="lv info">{{ _("Prevented from starting") }}</span>{% elif e.key in stopping %}<span class="lv info">{{ _("Asked to prevent it from starting") }}</span>{% endif %}</span>
+      <span class="am">{% if e.unk %}<svg class="ic" aria-hidden="true"><use href="#i-warn"></use></svg>{% endif %}<span class="pb">{{ e.pub }}</span>{% if e.by %}<span class="fr">{% if e.by|length > 1 %}{{ _("launched by {title} and {n} more", title=e.by[0].title, n=e.by|length - 1) }}{% else %}{{ _("launched by {title}", title=e.by[0].title) }}{% endif %}</span>{% endif %}</span>
+      {% if trouble.get(e.key) %}<span class="am"><span>{{ trouble[e.key] }}</span></span>{% endif %}
+    </span>
+    <span class="ar"><span class="rn{% if not e.count or e.stop_id %} off{% endif %}"><i></i>{% if e.stop_id %}{{ _("Stopped ##kept from starting") }}{% elif e.count > 1 %}{{ _("{count} ##copies running", count=e.count) }}{% elif e.count == 1 %}{{ _("Active") }}{% else %}{{ _("Closed") }}{% endif %}</span></span>
+    <svg class="ic chev" aria-hidden="true"><use href="#i-chev"></use></svg>
+  </summary>
+  <dl class="kv small">
+    <dt>{{ _("Publisher") }}</dt><dd>{{ e.maker }}</dd>
+    <dt>{{ _("Location") }}</dt><dd class="mono">{{ e.folder }}</dd>
+    <dt>{{ _("File") }}</dt><dd class="mono">{{ e.file }}</dd>
+    <dt>{{ _("State now") }}</dt><dd>{% if e.stop_id %}{{ _("Prevented from starting") }}{% elif e.key in stopping %}{{ _("Asked to prevent it from starting") }}{% elif e.count > 1 %}{{ _("{count} running", count=e.count) }}{% elif e.count == 1 %}{{ _("Running") }}{% else %}{{ _("Not running now") }}{% endif %}</dd>
+    <dt>{{ _("First seen") }}</dt><dd>{% if e.before %}{{ _("Before records began") }}{% elif e.first %}{{ e.first|when(now) }}{% else %}{{ _("Unknown") }}{% endif %}</dd>
+    {% if e.by %}<dt>{{ _("Launched by") }}</dt><dd class="bys">{% for w in e.by %}<span class="byrow">{{ pic(w, 24) }}{{ w.title }}{% if w.title != w.file %} <span class="mono muted">{{ w.file }}</span>{% endif %}</span>{% endfor %}
+      {% if e.line %}<span class="muted">{{ _("Traced back: {line}", line=e.line) }}</span>{% endif %}
+      {% if can_manage %}{% for w in e.pick if not (skip and w.key == skip.key) %}<form method="post" action="{{ base }}/from/ask"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="key" value="{{ w.key }}">
+        <button class="ghost" type="submit">{{ _("Keep what “{title}” launches out of “To check”", title=w.title) }}</button></form>{% endfor %}{% endif %}</dd>{% endif %}
+  </dl>
+  {% if can_manage and not (e.stop_id or e.key in stopping) %}<div class="pacts">
+    {% if e.fixed %}<span class="muted small">{{ _("Cannot be stopped") }}</span>
+    {% else %}
+      {% if e.can_stop %}<form method="post" action="{{ base }}/stop/ask"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="key" value="{{ e.key }}">
+        <button class="ghost" type="submit">{{ _("Prevent from starting") }}</button></form>{% endif %}
+      {% if e.can_keep %}<form method="post" action="/pcs/{{ agent.id }}/vault/ask"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="path" value="{{ e.path }}">
+        <button class="ghost" type="submit">{{ _("Quarantine") }}</button></form>{% endif %}
+    {% endif %}</div>{% endif %}
+</details>
+{% endmacro %}
+{% macro rows(list, empty, head='') %}
+  {% if head %}<div class="agh">{{ head }}</div>{% endif %}
+  {% if list %}<div class="progs">{% for e in list %}{{ row(e) }}{% endfor %}</div>
+  {% else %}<div class="none">{{ empty }}</div>{% endif %}
+{% endmacro %}
+<nav class="tabs sub" aria-label="{{ _('Kinds of lists') }}">
+  <a href="{{ base }}"{% if tab == 'check' %} class="on" aria-current="true"{% endif %}><svg class="ic" aria-hidden="true"><use href="#i-unk"></use></svg>{{ _("To check") }}<span class="c{% if n.check %} mid{% endif %}">{{ n.check }}</span></a>
+  <a href="{{ base }}?f=main"{% if tab == 'main' %} class="on" aria-current="true"{% endif %}><svg class="ic" aria-hidden="true"><use href="#i-apps"></use></svg>{{ _("Running now") }}<span class="c">{{ n.main }}</span></a>
+  <a href="{{ base }}?f=stops"{% if tab == 'stops' %} class="on" aria-current="true"{% endif %}><svg class="ic" aria-hidden="true"><use href="#i-stop"></use></svg>{{ _("Stopped items") }}<span class="c">{{ n.stops }}</span></a>
+</nav>
+{% if tab == 'check' %}
+  {% if folded %}
+  <div class="progs">
+  {% for it in folded %}{% if it.rows is defined %}
+    <details class="grp" data-k="grp-{{ it.root.key }}">
+      <summary>{{ pic(it.root, 32) }}
+        <span class="ab">
+          <span class="an">{{ _h("<b>{title}</b><span>launched these</span>", title=it.root.title) }}</span>
+          {% if it.note %}<span class="am"><svg class="ic" aria-hidden="true"><use href="#i-warn"></use></svg><span class="pb">{{ it.note }}</span></span>{% endif %}
+        </span>
+        <span class="ar"><span class="gc">{{ _("{rows} kinds", rows=it.rows|length) }}</span></span>
+        <svg class="ic chev" aria-hidden="true"><use href="#i-chev"></use></svg>
+      </summary>
+      <div class="gb">
+        {% if can_manage and it.pick %}<form class="gpick" method="post" action="{{ base }}/from/ask"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="key" value="{{ it.pick.key }}">
+          <button class="ghost" type="submit">{{ _("Keep what “{title}” launches out of “To check”", title=it.pick.title) }}</button></form>{% endif %}
+        {% for e in it.rows %}{{ row(e, it.pick) }}{% endfor %}
+      </div>
+    </details>
+  {% else %}{{ row(it) }}{% endif %}{% endfor %}
+  </div>
+  {% else %}<div class="none">{{ _("Nothing to check. Only long-standing apps with known publishers are running.") }}</div>{% endif %}
+{% elif tab == 'main' %}
+  {{ rows(lists.main, _('No apps are running other than parts of Windows.')) }}
+{% elif tab == 'stops' %}
+  {% if stops %}
+  <table class="small stack" id="stops" style="margin-top:10px">
+    <thead><tr><th>{{ _("App") }}</th><th>{{ _("Since") }}</th><th>{{ _("Times stopped") }}</th>{% if can_manage %}<th>{{ _("Action") }}</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for s in stops %}
+      <tr>
+        <td class="jwhat"><span class="swho">{{ pic(s, 32) }}<span><b>{{ s.file }}</b><span class="mono muted">{{ s.path }}</span></span></span></td>
+        <td>{% if s.since %}{{ s.since|when(now) }}{% endif %}</td>
+        <td>{% if s.count %}{{ _("{count} times", count=s.count) }}{% if s.last %} <span class="muted">{{ _("(last: {last})", last=s.last|when(now)) }}</span>{% endif %}{% else %}<span class="muted">{{ _("Has not started yet") }}</span>{% endif %}
+            {% if trouble.get(s.id) %}<div class="muted">{{ trouble[s.id] }}</div>{% endif %}</td>
+        {% if can_manage %}<td>{% if s.id in unstopping %}<span class="st wait">{{ _("Asked to release it") }}</span>{% else %}
+          <form method="post" action="{{ base }}/unstop/{{ s.id }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="ghost" type="submit">{{ _("Release") }}</button></form>{% endif %}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="none">{{ _("There is nothing an administrator is preventing from starting.") }}</div>{% endif %}
+{% elif tab == 'win' %}
+  {{ rows(lists.win, _('Parts of Windows are not in the list.'), _('Part of Windows')) }}
+{% elif tab == 'fresh' %}
+  {{ rows(lists.fresh, _('No apps were seen for the first time in the last {n} days.', n=new_days), _('First seen in the last {n} days (including ones not running now)', n=new_days)) }}
+{% elif tab == 'unk' %}
+  {{ rows(lists.unk, _('No apps with an unknown publisher were found.'), _('Unknown publisher (including ones not running now)')) }}
+{% elif tab == 'named' %}
+  <div class="agh">{{ _("Launchers kept out of “To check”") }}</div>
+  {% if named %}
+  <table class="small stack" style="margin-top:10px">
+    <thead><tr><th>{{ _("App") }}</th><th>{{ _("Signature") }}</th><th>{{ _("Since") }}</th>{% if can_manage %}<th>{{ _("Action") }}</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for l in named %}
+      <tr><td><b>{{ l.title or l.name }}</b> <span class="mono muted">{{ l.name }}</span></td><td>{{ l.signer }}</td><td>{{ l.created_at|when(now) }}</td>
+        {% if can_manage %}<td><form method="post" action="{{ base }}/from/{{ l.id }}/off"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="ghost" type="submit">{{ _("Release") }}</button></form></td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% for g in groups %}
+  <div class="agh">{{ _("Launched by {name} ({rows})", name=g.launcher.title or g.launcher.name, rows=g.rows|length) }}</div>
+  <div class="progs">{% for e in g.rows %}{{ row(e) }}{% endfor %}</div>
+  {% endfor %}
+  {% else %}<div class="none">{{ _("No launchers are kept out of “To check”.") }}</div>{% endif %}
+{% endif %}
+<div class="none" data-appnone hidden>{{ _("Nothing matches the words you typed.") }}</div>
+<nav class="others" aria-label="{{ _('Other lists') }}"><span>{{ _("Other lists") }}</span>
+  <a href="{{ base }}?f=win"{% if tab == 'win' %} class="on" aria-current="true"{% endif %}>{{ _("Parts of Windows ({win})", win=n.win) }}</a>
+  <a href="{{ base }}?f=fresh"{% if tab == 'fresh' %} class="on" aria-current="true"{% endif %}>{{ _("First seen in the last {newdays} days ({fresh})", newdays=new_days, fresh=n.fresh) }}</a>
+  <a href="{{ base }}?f=unk"{% if tab == 'unk' %} class="on" aria-current="true"{% endif %}>{{ _("Unknown publisher ({unk})", unk=n.unk) }}</a>
+  {% if n.named or tab == 'named' %}<a href="{{ base }}?f=named"{% if tab == 'named' %} class="on" aria-current="true"{% endif %}>{{ _("Launchers kept out of “To check” ({named})", named=n.named) }}</a>{% endif %}
+</nav>

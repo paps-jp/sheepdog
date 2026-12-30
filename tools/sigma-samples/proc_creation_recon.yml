@@ -1,0 +1,34 @@
+title: Local Group Reconnaissance Via Net.EXE
+id: d95de845-b83c-4a9a-8a6a-4fc802ebf6c0
+# shortened from a rule of SigmaHQ:
+#   https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_net_groups_and_accounts_recon.yml
+author: Florian Roth (Nextron Systems), omkar72, @svch0st, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1   # https://github.com/SigmaHQ/Detection-Rule-License/blob/main/LICENSE.Detection.Rules.md
+status: test
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith:
+      - '\net.exe'
+      - '\net1.exe'
+  selection_cli:
+    CommandLine|contains:
+      - ' localgroup'
+      - ' group '
+  condition: all of selection_*
+level: low
+---
+title: Whoami or Net Utility Execution
+id: 4b1b0a3f-0000-4000-8000-000000000001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_whoami:
+    Image|endswith: '\whoami.exe'
+  selection_net:
+    Image|endswith: '\net.exe'
+  condition: 1 of selection_*
+level: low

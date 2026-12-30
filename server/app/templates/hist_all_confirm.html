@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set title = _("PCs") %}
+{% set nav = "pcs" %}
+{% block body %}
+<div class="card" style="max-width:640px">
+  <h2 style="font-size:18px">{{ _("Mark everything waiting on {agent} as handled?", agent=pc_label(agent)) }}</h2>
+  <dl class="kv" style="margin:0 0 12px">
+    <dt>{{ _("To handle") }}</dt><dd>{{ _("{n} total", n=wait.n) }}</dd>
+    {% if wait.important %}<dt>{{ _("Important ##of them") }}</dt><dd>{{ _h("<b>{important}</b> (the ones this PC shows as “Suspicious activity was found”)", important=wait.important) }}</dd>{% endif %}
+    {% if wait.check %}<dt>{{ _("Check ##of them") }}</dt><dd>{{ _("{check}", check=wait.check) }}</dd>{% endif %}
+  </dl>
+  <ul class="plain small" style="margin:0 0 4px">
+    <li>{{ _("Notices are not deleted. They only move to “Handled”.") }}</li>
+    <li>{{ _("If it was a mistake, you can move them all back for 24 hours with “Undo” in Detection history.") }}</li>
+    <li>{{ _("If there are any you have not looked at, check them one by one first.") }}</li>
+  </ul>
+  <form method="post" action="/pcs/{{ agent.id }}/hist/all" style="margin-top:14px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="small" style="padding:0;margin-bottom:4px">{{ _("How to record it") }}</legend>
+      <label style="display:block;margin:0"><input type="radio" name="resolution" value="benign" checked> {{ _("It was an ordinary operation") }}</label>
+      <label style="display:block;margin:4px 0 0"><input type="radio" name="resolution" value="handled"> {{ _("Dealt with (looked into it and acted)") }}</label>
+    </fieldset>
+    <div class="row acts" style="margin-top:16px">
+      <button class="btn" type="submit">{{ _("Mark all as handled") }}</button>
+      <a class="ghost" href="/pcs/{{ agent.id }}/hist">{{ _("Cancel") }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

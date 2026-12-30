@@ -1,0 +1,25 @@
+{# The left side of the first page and of every page of a PC: the PCs, the ones that need a look
+   first (routes/console.py, _pc_rows), a line each. `side` = the rows, `sel` = the PC that is open
+   (none on the first page). With many PCs the box above narrows the list as one types
+   (static/app.js); choosing another PC keeps the part of the page that is open. #}
+{% set part = '/' ~ ptab if ptab is defined and ptab in ('log', 'hist', 'apps', 'net', 'guard', 'about') else '' %}
+{% set n_look = side|rejectattr('ok')|list|length %}
+<aside class="list{% if sel %} has-sel{% endif %}" data-pclist>
+  <div class="lhd"><b>{{ _("PCs") }}</b><span class="muted small" data-pccount>{{ _("{side} total", side=side|length) }}</span>{% if can_manage or side %}<a class="ghost sp" href="/pcs/add">{{ _("Add") }}</a>{% endif %}</div>
+  {% if side|length > 7 %}
+  <div class="find" hidden data-pcfind><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" data-pcq placeholder="{{ _('Filter by name or PC name') }}" aria-label="{{ _('Filter the list of PCs') }}" autocomplete="off" spellcheck="false"></div>
+  {% if n_look %}
+  <div class="chips" hidden data-pcf><button type="button" data-f="" aria-pressed="true">{{ _("All {side}", side=side|length) }}</button><button type="button" data-f="look" aria-pressed="false">{{ _("Need a look {nlook}", nlook=n_look) }}</button></div>
+  {% endif %}
+  {% endif %}
+  <nav class="rows" aria-label="{{ _('List of PCs') }}">
+    <a class="pc all{% if not sel %} on{% endif %}" href="/"{% if not sel %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg><span class="w"><b>{{ _("Overview") }}</b><small>{% if side %}{{ _("{sidea} of {side} PCs are protected", side=side|length, sidea=side|length - n_look) }}{% else %}{{ _("No PCs yet") }}{% endif %}</small></span></a>
+    {% for r in side %}
+    <a class="pc{% if sel == r.agent.id %} on{% endif %}" href="/pcs/{{ r.agent.id }}{{ part }}" data-q="{{ (r.agent.display_name ~ ' ' ~ r.agent.hostname)|lower }}" data-ok="{{ 1 if r.ok else 0 }}"{% if sel == r.agent.id %} aria-current="page"{% endif %}>
+      <span class="st {{ r.st }}" aria-hidden="true"></span>
+      <span class="w"><b>{{ r.agent.display_name or r.agent.hostname }}</b><small>{{ r.text }}{% if r.shared %} {{ _("· also in use on another PC") }}{% endif %}{% if r.agent.display_name %} · {{ r.agent.hostname }}{% endif %}</small></span>
+    </a>
+    {% endfor %}
+    <p class="muted small" data-pcnone hidden style="padding:12px 16px;margin:0">{{ _("No PCs match.") }}</p>
+  </nav>
+</aside>

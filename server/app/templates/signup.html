@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set title = _("Register") %}
+{% block auth %}
+<div class="card">
+{% if start %}
+{# opened by the setup window (routes/start.py): one person, or a new organization; this PC, no code #}
+<h2>{{ _("Register to use it alone") if use == 'solo' else _("Register your organization") }}</h2>
+{% if use != 'solo' %}<p class="muted small" style="margin:0 0 6px">{{ _("Monitoring is free. The person who registers becomes the main administrator, and this PC is the first one.") }}</p>{% endif %}
+<p class="muted small" style="margin:0">{{ _("Make a login for the admin page, where you see what was found. When you register, the installation goes on by itself. No code is needed.") }}</p>
+{% include "_start_number.html" %}
+{% else %}
+<h2>{{ _("Register") }}</h2>
+<p class="muted small" style="margin:0">{{ _("The person who registers becomes the main administrator.") }}</p>
+{% endif %}
+<form method="post" action="/signup">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if start %}
+  <input type="hidden" name="start" value="{{ start }}"><input type="hidden" name="use" value="{{ use }}">
+  <label for="org">{% if use == 'solo' %}{{ _("Your name") }} <span class="muted small">{{ _("(a nickname is fine)") }}</span>{% else %}{{ _("Organization name") }}{% endif %}</label><input id="org" name="org" type="text" maxlength="120" required>
+  {% else %}
+  <fieldset class="pick">
+    <legend>{{ _("How it is used") }}</legend>
+    <label><input type="radio" name="use" value="org" checked> {{ _("Use as an organization") }} <span class="muted small">{{ _("(an administrator looks after the office's PCs)") }}</span></label>
+    <label><input type="radio" name="use" value="solo"> {{ _("Use alone") }} <span class="muted small">{{ _("(you look after your own PC)") }}</span></label>
+  </fieldset>
+  <label for="org">{{ _("Organization name") }} <span class="muted small">{{ _("(your own name if you use it alone)") }}</span></label><input id="org" name="org" type="text" maxlength="120" required>
+  {% endif %}
+  <label for="email">{{ _("Email address") }}</label><input id="email" name="email" type="email" autocomplete="username" required>
+  <label for="password">{{ _("Password (10 characters or more)") }}</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required>
+  <p class="muted small" style="margin:14px 0 0">{{ _h("By registering, you agree to the <a href=\"/terms\" target=\"_blank\" rel=\"noopener\">Terms of use</a> (in Japanese).") }}</p>
+  <button class="btn" type="submit">{{ _("Register") }}</button>
+</form>
+<p class="muted small" style="margin:14px 0 0">{{ _h("Already registered? <a href=\"/login\">Log in</a>") }}</p>
+</div>
+{% endblock %}

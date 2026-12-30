@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% set title = _("Overview") %}
+{% set nav = "home" %}
+{% block body %}
+{% if important %}
+<div class="hero warn"><svg class="ic" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div>
+    <div class="big">{{ _("{important} things need handling", important=important|length) }}</div>
+    <div>{% set i = important[0] %}{{ pc_label(i.agent) if i.agent else _('A PC') }}: {{ i.text.title }}{{ _(".") }}{% if important|length > 1 %}{{ sp() }}{{ _("And {important} more.", important=important|length - 1) }}{% endif %}</div>
+  </div>
+  <div class="sp"><a class="btn" href="/alerts/{{ important[0].alert.id }}">{{ _("See and handle it") }}</a></div>
+</div>
+{% elif n_pcs == 0 %}
+<div class="hero ok"><svg class="ic" aria-hidden="true"><use href="#i-pc"></use></svg>
+  <div>
+    <div class="big">{{ _("No PCs are registered yet") }}</div>
+    <div>{{ _("Add a PC to monitor, and its current state is shown here.") }}</div>
+  </div>
+  <div class="sp"><a class="btn" href="/pcs/add">{{ _("Add a PC") }}</a></div>
+</div>
+{% else %}
+<div class="hero ok"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg>
+  <div>
+    <div class="big">{{ _("No problems found") }}</div>
+    <div>{% if n_ok == n_pcs %}{{ _("All {npcs} PCs are protected.", npcs=n_pcs) }}{% else %}{{ _("{nok} of {npcs} PCs are protected. For the other {noka}, see “To do” below.", npcs=n_pcs, nok=n_ok, noka=n_pcs - n_ok) }}{% endif %}{% if last_seen %}{{ sp() }}{{ _("Last contact: {lastseen}.", lastseen=last_seen|when(now)) }}{% endif %}</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="tiles">
+  <div class="tile"><div class="l">{{ _("Protected PCs") }}</div><div class="v">{{ _("{nok} / {npcs}", nok=n_ok, npcs=n_pcs) }}</div>
+    <div class="meter" role="progressbar" aria-valuenow="{{ n_ok }}" aria-valuemin="0" aria-valuemax="{{ n_pcs }}" aria-label="{{ _('{nok} of {npcs} PCs are protected', npcs=n_pcs, nok=n_ok) }}"><i style="width:{{ (100 * n_ok / n_pcs)|round(1) if n_pcs else 0 }}%"></i></div>
+    <div class="s">{% if n_pcs == 0 %}{{ _("None registered yet") }}{% elif n_ok == n_pcs %}{{ _("All protected") }}{% else %}{{ _("{nok} need a look", nok=n_pcs - n_ok) }}{% endif %}</div></div>
+  <div class="tile"><div class="l">{{ _("Notices this month") }}</div><div class="v">{{ _("{total}", total=month.total) }}</div><div class="s">{{ _("Handled {done} · open {open}", done=month.done, open=month.open) }}</div></div>
+  <div class="tile"><div class="l">{{ _("Last contact from a PC") }}</div><div class="v">{{ last_seen|when(now) if last_seen else _('Not yet') }}</div><div class="s">{{ _("A running PC makes contact about once a minute") }}</div></div>
+</div>
+
+<div class="card">
+  <h2>{{ _("To do") }}</h2>
+  {% if todo %}
+  <ul class="todo">
+    {% for t in todo %}
+    <li><span class="lv {{ t.lv }}">{{ t.word }}</span><div class="w"><b>{{ t.title }}</b><div class="small muted">{{ t.sub }}</div></div><a class="{{ 'btn' if t.primary else 'ghost' }}" href="{{ t.href }}">{{ t.btn }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted" style="margin:0">{{ _("Nothing needs handling right now.") }}</p>
+  {% endif %}
+</div>
+
+{% if ai_invite %}
+<div class="card invite">
+  <h2>{{ _("AI analysis is not available right now") }} <span class="small muted">{{ _("(Free plan)") }}</span></h2>
+  {% if n_wait %}
+  <p>{{ _("{nwait} notices are waiting. With the Standard plan, the AI analyzes them and marks ordinary operations as handled automatically.", nwait=n_wait) }}</p>
+  {% else %}
+  <p>{% if tenant.solo %}{{ _("You are on the Free plan. When suspicious activity is found, you check whether it is dangerous yourself, one by one. With the Standard plan, the AI analyzes it and marks ordinary operations as handled automatically.") }}{% else %}{{ _("You are on the Free plan. When suspicious activity is found, the administrators check whether it is dangerous, one by one. With the Standard plan, the AI analyzes it and marks ordinary operations as handled automatically.") }}{% endif %}</p>
+  {% endif %}
+  {% if user.role == 'owner' %}<a class="{{ 'btn' if n_wait else 'ghost' }}" href="/settings?s=plan">{{ _("See the Standard plan") }}</a>
+  {% else %}<p class="small muted">{{ _("The main administrator can sign up.") }}</p>{% endif %}
+</div>
+{% endif %}
+
+<div class="two">
+  <div class="card">
+    <h2>{{ _("Recent events") }}</h2>
+    {% if events %}
+    <ul class="tl">
+      {% for at, text, st, href in events %}
+      <li><time>{{ at|when(now) }}</time><div><a href="{{ href }}">{{ text }}</a>{% if st %} <span class="st {{ st[0] }}">{{ st[1] }}</span>{% endif %}</div></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted" style="margin:0">{{ _("No records yet.") }}</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>{{ _("Summary for {label}", label=month.label) }}</h2>
+    <dl class="kv">
+      <dt>{{ _("PCs being monitored") }}</dt><dd>{{ _("{npcs}", npcs=n_pcs) }}</dd>
+      <dt>{{ _("Notices") }}</dt><dd>{{ _("{total} (Important {important}, Check {check})", total=month.total, important=month.important, check=month.check) }}</dd>
+      <dt>{{ _("Handled") }}</dt><dd>{{ _("{done}", done=month.done) }}</dd>
+    </dl>
+    {% if support_chat %}
+    <p class="small muted" style="margin:12px 0 0">{{ _h("Need help? <a href=\"/support\">Contact sheepdog support</a>") }}</p>
+    {% elif support_email %}
+    <p class="small muted" style="margin:12px 0 0">{{ _h("Need help? <a href=\"mailto:{supportemail}\">Ask sheepdog support</a> ({supportemail})", supportemail=support_email) }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

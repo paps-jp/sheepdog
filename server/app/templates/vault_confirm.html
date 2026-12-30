@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set title = _("PCs") %}
+{% set nav = "pcs" %}
+{% block body %}
+<div class="card" style="max-width:680px">
+  <h2 style="font-size:18px">{{ _("Quarantine “{file}” on {agent}?", agent=pc_label(agent), file=file) }}</h2>
+  <p class="mono" style="margin:0 0 10px">{{ path }}</p>
+  <p style="margin:0">{{ _("The file is taken out of its place, put into a form that cannot run, and kept in sheepdog's storage on the PC. If any apps are running from this file, they are stopped first.") }}</p>
+  <ul class="plain small" style="margin-top:12px">
+    <li>{{ _h("<b>It can be put back.</b> If the file turns out to be fine, it can be put back where it was from “Quarantined files” on this PC's page.") }}</li>
+    <li>{{ _("The file does not leave the PC. It is not sent to the admin server either.") }}</li>
+    <li>{{ _("Only apps and scripts can be quarantined. For documents, images, parts of Windows and sheepdog's own files, the PC refuses even if asked.") }}</li>
+    <li>{{ _("If it is software the person is working in, it will close. Anything not saved is lost.") }}</li>
+  </ul>
+  <form method="post" action="/pcs/{{ agent.id }}/vault" class="row acts" style="margin-top:16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="path" value="{{ path }}">{% if alert_id %}<input type="hidden" name="alert" value="{{ alert_id }}">{% endif %}
+    <button class="danger" type="submit">{{ _("Quarantine") }}</button>
+    <a class="ghost" href="{{ back }}">{{ _("Cancel") }}</a>
+  </form>
+</div>
+{% endblock %}

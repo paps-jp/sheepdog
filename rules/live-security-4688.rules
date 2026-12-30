@@ -1,0 +1,17 @@
+# Live-test rules for the Windows Security channel (EventID 4688 = process creation).
+# 4688 EventData uses the same <Data Name=..> schema as Sysmon, but different field
+# names: NewProcessName / CommandLine / ParentProcessName.
+# No 'category' line => matches any event category (4688 maps to "other").
+
+[rule]
+title    = LIVE whoami (Security 4688)
+id       = live_whoami
+level    = low
+match    = NewProcessName|endswith \whoami.exe
+
+[rule]
+title    = LIVE PowerShell EncodedCommand (Security 4688)
+id       = live_ps_enc
+level    = high
+match    = NewProcessName|endswith \powershell.exe
+match    = CommandLine|contains -enc

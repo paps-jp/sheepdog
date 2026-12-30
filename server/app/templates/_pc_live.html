@@ -1,0 +1,14 @@
+{# Monitoring activity: what the PC is checking right now, in numbers (the PC's "view state" answer). #}
+{% if lv %}
+{# the number sits over the top left of the graph (as on the PC's own page, ui/app.css .gr) #}
+<div class="gr">
+  <div class="bars" role="img" aria-label="{{ _('Number checked in the last hour (per minute)') }}">{% for b in lv.bars %}<i style="height:{{ b.pct }}%" title="{{ b.title }}"></i>{% endfor %}</div>
+  <p class="tot">{{ _h("<b>{seen}</b> <span class=\"muted small\">actions checked</span>", seen=lv.seen) }} <span class="muted small sub">{% if lv.started %} {{ _("(since {started})", started=lv.started|when(now, false)) }}{% endif %} {{ _("· last activity checked: {age}", age=lv.age) }}</span></p>
+</div>
+<div class="ax muted"><span>{{ _("60 minutes ago") }}</span><span>{{ _("Now") }}</span></div>
+{% if lv.groups %}<table class="grp"><tbody>{% for g in lv.groups %}<tr><td>{{ g.label }}</td><td>{{ g.n }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% elif pc_stopped %}
+<div class="none">{{ _("Monitoring of this PC has stopped, so nothing is being counted.") }}</div>
+{% elif v_can %}
+<div class="none">{% if can_manage %}{{ _("Asking the PC. The answer appears here when it arrives.") }}{% else %}{{ _("Not received yet. It is fetched while an administrator has this page open.") }}{% endif %}</div>
+{% endif %}

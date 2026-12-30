@@ -1,0 +1,33 @@
+// Version information for the stand-in files of update_test (tests\run-agent-tests.bat):
+//   /d FX_SETUP          OriginalFilename "sheepdog-setup.exe" (else "sheepdog.exe")
+//   /d FX_A=.. /d FX_B=.. /d FX_C=..   the version
+#include <winver.h>
+#define FX_STR_(x) #x
+#define FX_STR(x)  FX_STR_(x)
+#ifdef FX_SETUP
+#define FX_NAME "sheepdog-setup.exe"
+#else
+#define FX_NAME "sheepdog.exe"
+#endif
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION    FX_A, FX_B, FX_C, 0
+PRODUCTVERSION FX_A, FX_B, FX_C, 0
+FILEFLAGSMASK  VS_FFI_FILEFLAGSMASK
+FILEFLAGS      0
+FILEOS         VOS_NT_WINDOWS32
+FILETYPE       VFT_APP
+FILESUBTYPE    0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041104B0"
+        BEGIN
+            VALUE "OriginalFilename", FX_NAME
+            VALUE "ProductVersion",   FX_STR(FX_A) "." FX_STR(FX_B) "." FX_STR(FX_C)
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0411, 0x04B0
+    END
+END

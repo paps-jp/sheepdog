@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% set title = _("Search records") %}
+{% set nav = "search" %}
+{% block head %}{% if refresh %}<meta http-equiv="refresh" content="6">{% endif %}{% endblock %}
+{% block body %}
+<p style="margin:0 0 12px">{% if alert %}<a href="/alerts/{{ alert.id }}">{{ _("← Back to the notice") }}</a>{% else %}<a href="/search">{{ _("← Back to Search records") }}</a>{% endif %}</p>
+<div class="card">
+  <h2 style="font-size:17px">{{ heading }}</h2>
+  <dl class="kv small">
+    <dt>{{ _("Range searched") }}</dt><dd>{{ _("from {tfrom} to", tfrom=first.t_from|full_time) }} {% if alert %}{{ first.t_to|full_time }}{% else %}{{ first.created_at|full_time }}{% endif %} {{ _(" ##until, after the time") }}</dd>
+    <dt>{{ _("Requested at") }}</dt><dd>{{ first.created_at|when(now) }}</dd>
+    <dt>{{ _("Result") }}</dt><dd>{% if waiting %}<span class="st wait">{{ _("Waiting for answers from {waiting} PCs", waiting=waiting) }}{% if refresh %} {{ _("(this page refreshes by itself)") }}{% endif %}</span>{% elif found %}<span class="st bad">{{ _("{found} lines arrived", found=found) }}</span>{% else %}<span class="st ok">{{ _("No matching records") }}</span>{% endif %}</dd>
+  </dl>
+  {% if alert %}<p class="small muted" style="margin:10px 0 0">{{ _("What happened on this PC from 10 minutes before the notice to 5 minutes after. The colored lines are what was found as suspicious activity.") }}</p>{% endif %}
+</div>
+
+{% for a in answers %}
+<div class="card" id="pc{{ a.look.agent_id }}">
+  <div class="row"><h2 style="margin:0">{% if a.agent %}<a href="/pcs/{{ a.agent.id }}">{{ pc_label(a.agent) }}</a>{% else %}{{ _("A PC removed from the list") }}{% endif %}</h2>
+    {% if a.state == 'waiting' %}<span class="st wait">{{ _("The request has not arrived yet") }}</span>
+    {% elif a.state == 'looking' %}<span class="st wait">{{ _("The PC is searching") }}</span>
+    {% elif a.state == 'failed' %}<span class="st off">{{ _("No answer") }}</span>
+    {% elif a.lines %}<span class="st bad">{{ _("{lines} lines", lines=a.lines|length) }}</span>
+    {% else %}<span class="st ok">{{ _("No matching records ##short") }}</span>{% endif %}
+  </div>
+  {% if a.state == 'waiting' %}<p class="small muted" style="margin:8px 0 0">{{ _("If it is turned on and connected to the internet, it arrives in about a minute. If not, it arrives the next time it connects.") }}</p>{% endif %}
+  {% if a.state == 'failed' %}<p class="small" style="margin:8px 0 0">{{ a.note }}</p>{% endif %}
+  {% if a.state == 'done' %}
+    <p class="small muted" style="margin:6px 0 0">{{ _("{scanned} lines were looked at.", scanned=a.look.scanned) }}{% if a.look.oldest %}{{ sp() }}{{ _("This PC's records go back to {oldest}.", oldest=a.look.oldest|full_time) }}{% else %}{{ _("This PC has no records yet.") }}{% endif %}{% if a.more %} {{ _("{more} more lines match, but only the newest arrived. Add words or shorten the period to narrow it down.", more=a.more) }}{% endif %}</p>
+    {% if a.lines %}
+    <div class="jscroll">
+    <table class="small jlines">
+      <thead><tr><th>{{ _("Time") }}</th><th>{{ _("What happened") }}</th><th>{{ _("Details ##more") }}</th></tr></thead>
+      <tbody>
+      {% for l in a.lines %}
+        <tr{% if l.hit %} class="hit"{% endif %}>
+          <td class="muted nowrap">{{ l.at|exact_time }}</td>
+          <td>{{ l.kind_word }}{% if l.hit %}<div><span class="lv mid">{{ _("Suspicious activity") }}</span></div>{% endif %}</td>
+          <td class="jwhat">
+            {% if l.kind == 'process_creation' %}<b>{{ l.what or _('(no name)') }}</b>{% if l.who %} <span class="muted">{{ _("← launched by {who}", who=l.who) }}</span>{% endif %}
+            {% elif l.who and l.what %}<b>{{ l.who }}</b> <span class="muted">→</span> {{ l.what }}
+            {% else %}<b>{{ l.what or l.who or '-' }}</b>{% endif %}
+            {% if l.note %}<div class="mono">{{ l.note }}</div>{% endif %}
+            <details>
+              <summary class="muted">{{ _("All fields") }}</summary>
+              <dl class="chain">
+                {% for k, v in l.fields %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}
+                {% if l.sha256 %}<dt>{{ _("Fingerprint (SHA-256)") }}</dt><dd>{{ l.sha256 }} {% if can_manage %}<a href="/search?q={{ l.sha256 }}">{{ _("Search all PCs for this fingerprint") }}</a>{% endif %}</dd>{% endif %}
+              </dl>
+              {% if can_manage and a.agent and l.place %}
+              <form method="post" action="/pcs/{{ a.agent.id }}/vault/ask" style="margin:6px 0 0">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="path" value="{{ l.place }}">
+                <button class="ghost" type="submit">{{ _("Quarantine this file (so it cannot run)") }}</button>
+              </form>
+              {% endif %}
+            </details>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

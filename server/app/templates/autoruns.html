@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% set title = pc_label(agent) %}
+{% set nav = "pcs" %}
+{% set hide_top = true %}
+{% block head %}{% if waiting %}<meta http-equiv="refresh" content="8">{% endif %}{% endblock %}
+{% block body %}
+{% include "_pc_head.html" %}
+<a class="back" href="/pcs/{{ agent.id }}/guard" style="margin-top:4px"><svg class="ic chev" aria-hidden="true"><use href="#i-chev"></use></svg>{{ _("Back to PC protection") }}</a>
+<div class="card">
+  <div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div>
+      <h2 style="margin-bottom:4px">{{ _("Startup items") }}</h2>
+      <p style="margin:0">{{ _("Apps that start by themselves when the PC is turned on or someone signs in. An app that wants to stay on a PC usually registers itself here. Windows' own items are not listed.") }}</p>
+    </div>
+    {% if can_manage %}
+    <form method="post" action="/pcs/{{ agent.id }}/autoruns" style="flex:none"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="{{ 'ghost' if have else '' }}" type="submit" {{ 'disabled' if waiting }}>{{ _('Fetch the list again') if have else _('Fetch the list') }}</button></form>
+    {% endif %}
+  </div>
+  {% if waiting %}<div class="infobox" style="margin-top:12px">{{ _("Asking the PC. The answer appears on this page when it arrives (the page refreshes by itself).") }}{% if offline %}{{ sp() }}{{ _h("<b>This PC does not seem to be connected right now.</b> It will answer the next time it connects.") }}{% endif %}</div>{% endif %}
+  {% if failed_note %}<div class="warnbox" style="margin-top:12px">{{ failed_note }}</div>{% endif %}
+  {% if stale %}<div class="warnbox" style="margin-top:12px">{{ _("No answer came from the PC. Fetch the list again when the PC is connected.") }}</div>{% endif %}
+  {% if not have and not waiting %}<p class="muted" style="margin:12px 0 0">{{ _("The list has not been fetched yet.") }}{% if not can_manage %}{{ sp() }}{{ _("Administrators can fetch it.") }}{% endif %}{{ sp() }}{{ _("The list is sent from the PC only when it is fetched.") }}</p>{% endif %}
+</div>
+
+{% if have %}
+<div class="card">
+  <p class="small muted" style="margin:0 0 8px">{% if n_other %}{{ _("The list as of {at} ({items} items, {nother} of them with a maker that could not be checked).", at=have.answered_at|when(now), items=items|length, nother=n_other) }}{% else %}{{ _("The list as of {at} ({items} items).", at=have.answered_at|when(now), items=items|length) }}{% endif %}</p>
+  {% if items %}
+  <div class="jscroll">
+  <table class="small stack">
+    <thead><tr><th>{{ _("Name") }}</th><th>{{ _("App that starts") }}</th><th>{{ _("Made by") }}</th><th>{{ _("State now") }}</th>{% if can_manage %}<th>{{ _("Action") }}</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for e in items %}
+      <tr>
+        <td class="jwhat"><b>{{ e.title }}</b><div class="muted">{{ e.kind_word }}{% if e.user %} {{ _("({user} only)", user=e.user) }}{% endif %}</div></td>
+        <td class="jwhat">
+          <details><summary>{{ e.program.split('\\')[-1] if e.program else _('(not an app)') }}</summary>
+            <dl class="kv small" style="margin:6px 0 0">
+              {% if e.program %}<dt>{{ _("Location") }}</dt><dd class="mono">{{ e.program }}</dd>{% endif %}
+              <dt>{{ _("How it starts") }}</dt><dd class="mono">{{ e.command }}</dd>
+              <dt>{{ _("Where it is registered") }}</dt><dd class="mono">{{ e.where }}{% if e.where %} / {% endif %}{{ e.name }}</dd>
+            </dl>
+          </details>
+        </td>
+        <td>{% if e.mark %}<span class="st long {{ {'ok': 'ok', 'warn': 'wait', 'bad': 'bad'}[e.mark] }}">{{ e.maker }}</span>{% elif e.maker %}<span class="muted">{{ e.maker }}</span>{% endif %}</td>
+        <td>{% if pending.get(e.id) %}<span class="st wait">{{ _('Asked to turn it off') if pending[e.id] == 'off' else _('Asked to turn it back on') }}</span>
+            {% elif e.enabled %}{{ _("Starts") }}{% else %}<span class="st off">{{ _("Turned off") }}</span>{% endif %}
+            {% if trouble.get(e.id) %}<div class="muted">{{ trouble[e.id] }}</div>{% endif %}</td>
+        {% if can_manage %}<td>{% if e.can_switch and not pending.get(e.id) %}
+          <form method="post" action="/pcs/{{ agent.id }}/autoruns/{{ e.id }}/{{ 'off' if e.enabled else 'on' }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="ghost" type="submit">{{ _('Turn off') if e.enabled else _('Turn back on') }}</button></form>
+        {% elif not e.can_switch %}<span class="muted">{{ _("Cannot be turned off") }}</span>{% endif %}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="muted" style="margin:0">{{ _("Nothing starts automatically other than Windows' own items.") }}</p>{% endif %}
+  <ul class="plain small muted" style="margin-top:12px">
+    <li>{{ _h("<b>Turn off</b> keeps it from starting automatically from the next time. The app and its registration are not deleted, so <b>Turn back on</b> undoes it at any time. An app that is running now is not stopped (only ones that keep running in the background are stopped on the spot).") }}</li>
+    <li>{{ _("sheepdog's own items and those of Windows' antivirus (Microsoft Defender) cannot be turned off here.") }}</li>
+    <li>{{ _("Items registered per person appear only while that person is signed in.") }}</li>
+    <li>{{ _("Antivirus, backup and printer software appear here too. Even if you do not know a name, when its maker is known, look the company up before turning it off.") }}</li>
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

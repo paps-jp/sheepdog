@@ -1,0 +1,53 @@
+{# Records received: each event the PCs sent, one line each, as it arrived (routes/received.py). The same
+   template shows one of them alone (`one`), with nothing left out. #}
+{% extends "base.html" %}
+{% set title = _("Records received") %}
+{% set nav = "alerts" %}
+{% block body %}
+<a class="back show" href="{{ '/received' if one else '/alerts' }}"><svg class="ic chev" aria-hidden="true"><use href="#i-chev"></use></svg>{{ _("Records received") if one else _("Notices") }}</a>
+{% if not one %}
+<div class="hd"><h2 class="ph">{{ _("What the PCs sent, one by one") }}</h2>
+  <button type="button" class="info" aria-label="{{ _('About this screen') }}" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg></button>
+  <div class="pop small"><p>{{ _("Everything the PCs sent because it matched the detection definitions, newest first, as it arrived. In “Notices”, the same activity on one PC is put together. Names of people and files are shown as they are. The search looks at what was sent, not inside content that was hidden.") }}</p></div>
+</div>
+<form method="get" action="/received" class="rcf">
+  <div class="fields">
+    <div style="flex:2"><label for="q">{{ _("Words to search for") }}</label><input id="q" name="q" type="text" maxlength="100" value="{{ asked.q or '' }}" placeholder="{{ _('Part of a command, a file or a place') }}"></div>
+    <div><label for="pc">{{ _("Which PC") }}</label><select id="pc" name="pc"><option value="">{{ _("All") }}</option>{% for a in agents %}<option value="{{ a.id }}"{% if asked.pc == a.id|string %} selected{% endif %}>{{ pc_label(a) }}{% if a.removed_at %} {{ _("(removed)") }}{% endif %}</option>{% endfor %}</select></div>
+    <div><label for="rule">{{ _("What was found") }}</label><select id="rule" name="rule"><option value="">{{ _("All") }}</option>{% for r in rules %}<option value="{{ r.id }}"{% if asked.rule == r.id %} selected{% endif %}>{{ r.title }}{% if r.same %} [{{ r.id }}]{% endif %} ({{ r.n }})</option>{% endfor %}</select></div>
+    <div style="flex:none;min-width:110px"><label for="kind">{{ _("Importance") }}</label><select id="kind" name="kind"><option value="">{{ _("All") }}</option>{% for k, w in kinds %}<option value="{{ k }}"{% if asked.kind == k %} selected{% endif %}>{{ w }}</option>{% endfor %}</select></div>
+    <div class="fit"><button class="btn" type="submit">{{ _("Search") }}</button></div>
+  </div>
+</form>
+<div class="rcn"><b>{{ _("{total} records", total='{:,}'.format(total)) }}</b>{% if asked %}<a href="/received">{{ _("Show all") }}</a>{% endif %}
+  {% if lines %}<button type="button" class="ghost" data-openall data-close="{{ _('Close all') }}">{{ _("Open all") }}</button>{% endif %}</div>
+{% endif %}
+{% if lines %}
+<div class="dets rcd"{% if not one %} id="received"{% endif %}>
+{% for d in lines %}{% set a = d.alert %}{% set c = d.way.letter %}{% set r = d.way.steps[3] %}
+<details class="det"{% if one %} open{% endif %}>
+  <summary><span class="lv {{ d.lv }}">{{ d.lv_word }}</span>
+    <span class="tt">{{ d.title }}{% if d.app %} <span class="muted small">{{ d.app }}</span>{% endif %}{% if d.says %}<span class="says mono">{{ d.says }}</span>{% endif %}</span>
+    <span class="rcm"><span class="dt">{{ a.received_at|exact_time }}</span><span class="dt">{{ d.pc }}</span><span class="st small {{ 'wait' if c in 'rcw' else ('off' if c == 'n' else 'ok') }}">{{ r.head }}</span></span></summary>
+  <dl class="kv small shownc">
+    <dt>{{ _("Rule matched") }}</dt><dd>{{ a.title or a.rule_id }}{% if a.title and a.rule_id %} <span class="mono muted">{{ a.rule_id }}</span>{% endif %}</dd>
+    {% for word, name, text, left in d.fields %}<dt>{% if word %}{{ word }}<span class="mono fn">{{ name }}</span>{% else %}<span class="mono">{{ name }}</span>{% endif %}</dt><dd class="mono">{{ text }}{% if left %} … <a href="/received/{{ a.id }}">{{ _("{left} more characters", left='{:,}'.format(left)) }}</a>{% endif %}</dd>
+    {% endfor %}
+    {% for name, u in d.decoded %}{% for l in u.layers %}<dt>{{ _("Unpacked") }}</dt><dd><span class="muted">{{ _(l.how) }}</span><div class="mono">{{ l.text }}{% if l.cut %} <span class="muted">{{ _("(cut here)") }}</span>{% endif %}</div></dd>
+    {% endfor %}{% if u.unreadable %}<dt>{{ _("Hidden content") }}</dt><dd>{{ _("A part remains that could not be turned back.") }}</dd>{% endif %}{% endfor %}
+    <dt>{{ _("Time on the PC") }}</dt><dd class="mono">{{ a.ts or '-' }}</dd>
+  </dl>
+  <p class="rca"><a class="ghost" href="/alerts/{{ a.id }}">{{ _("Open the notice") }}</a></p>
+</details>
+{% endfor %}
+</div>
+{% else %}
+<div class="none">{% if asked %}{{ _("Nothing matches.") }}{% elif older %}{{ _("There is nothing older.") }}{% else %}{{ _("Nothing has arrived yet.") }}{% endif %}</div>
+{% endif %}
+{% if not one and (older or next_id) %}
+<nav class="rcp" aria-label="{{ _('Pages') }}">
+  {% if older %}<a class="ghost" href="/received{% if asked %}?{{ asked|urlencode }}{% endif %}">{{ _("Back to the newest") }}</a>{% endif %}
+  {% if next_id %}<a class="ghost" href="/received?{{ dict(asked, before=next_id)|urlencode }}">{{ _("The {n} before these", n=per_page) }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

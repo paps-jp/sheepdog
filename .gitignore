@@ -1,0 +1,37 @@
+/build/
+/driver/build/
+/driver/vmtest-kit/
+*.obj
+*.exe
+*.sys
+*.pdb
+*.ilk
+*.zip
+alerts.jsonl
+spool.jsonl
+
+# server (Python)
+__pycache__/
+*.pyc
+server/.env
+*.db
+server/deploy/certs/*
+!server/deploy/certs/.gitkeep
+
+status.json
+status.json.tmp
+/dist/
+
+# signing material and Partner Center submissions stay local
+/certs/
+/ms-attestation/
+/driver/package/
+
+# notes for the people who work on it, kept on their own PC
+CLAUDE.md
+CLAUDE.local.md
+
+# kept apart from this repository: never add these here
+/extra/
+/server/app/extra.json
+/rules/oui.bin

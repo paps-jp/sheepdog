@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sheepdog: a small, open source EDR for Windows</title>
+<meta name="description" content="A lightweight EDR for Windows, for non-profits and small organizations with no full-time IT staff. Open source under the MIT License, made by PAPS, N.P.O.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="sheepdog: a small, open source EDR for Windows">
+<meta property="og:description" content="A lightweight EDR for Windows, for non-profits and small organizations with no full-time IT staff. Open source under the MIT License, made by PAPS, N.P.O.">
+<meta property="og:image" content="https://paps-jp.github.io/sheepdog/images/home-en.webp">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#009B9A" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m10.5 15.5 4 4 7-8"/></svg><b>sheepdog</b></a>
+  <nav><a href="ja.html" lang="ja">日本語</a><a href="https://github.com/paps-jp/sheepdog">GitHub</a></nav>
+</header>
+<main>
+<div class="first">
+  <h1>A small, open source EDR for Windows</h1>
+  <p class="lead">sheepdog finds suspicious activity on a PC, records it, and tells the people who look after that PC in everyday words. It is made for non-profits and small organizations that have no full-time IT staff.</p>
+  <p class="go"><a class="btn" href="https://github.com/paps-jp/sheepdog">Read the source</a><a href="https://sheepdog.paps.jp/">Use it: sheepdog.paps.jp</a></p>
+  <figure><img src="images/home-en.webp" width="1740" height="830" alt="The status page of a PC: a green band says that the PC is protected, and a chart shows the activity checked in the last 30 minutes."><figcaption>The status page of each PC. The numbers are examples.</figcaption></figure>
+</div>
+<section>
+  <h2>Three parts</h2>
+  <div>
+  <dl>
+    <div><dt>The driver</dt><dd>A small kernel sensor. It collects events, and ends a process when it is told to. It decides nothing.</dd></div>
+    <div><dt>The agent</dt><dd>C and plain Win32, with no outside libraries. It reads the events, matches them against the detection definitions, and shows the status page.</dd></div>
+    <div><dt>The server</dt><dd>FastAPI. It keeps the admin page of many organizations apart, and takes what the PCs send.</dd></div>
+  </dl>
+  </div>
+</section>
+<section>
+  <h2>What we decided</h2>
+  <div>
+  <dl>
+    <div><dt>A person can act on it</dt><dd>Every notice says what happened, why it needs attention, what sheepdog did, and what to do.</dd></div>
+    <div><dt>Send as little as possible</dt><dd>The record of ordinary activity stays on the PC for 7 days. A search sends only the lines that match.</dd></div>
+    <div><dt>Cutting a PC off can be undone</dt><dd>The way to the management server stays open, and an administrator of that PC can undo it on the spot.</dd></div>
+    <div><dt>The AI gives advice</dt><dd>It never stops or disconnects anything, and detection works without it.</dd></div>
+  </dl>
+  <p><a href="https://github.com/paps-jp/sheepdog/blob/main/docs/design-ideas.md">The ideas behind sheepdog</a></p>
+  </div>
+</section>
+<section>
+  <h2>Detection definitions</h2>
+  <div>
+  <p>The repository holds 1,099 definitions in a small text format: 75 of our own, and 1,024 converted from <a href="https://github.com/SigmaHQ/sigma">Sigma</a> with their authors named. The definitions that PAPS delivers to the PCs hold a few more that are not in the repository.</p>
+  <p><a href="https://github.com/paps-jp/sheepdog/blob/main/rules/sheepdog.rules">The definitions</a></p>
+  </div>
+</section>
+<section>
+  <h2>Try the page without installing</h2>
+  <div>
+  <p>The status page opens in a browser with sample data. It needs only Python.</p>
+  <pre><code>git clone https://github.com/paps-jp/sheepdog
+cd sheepdog
+python tools/ui_preview.py</code></pre>
+  <p>How to build the agent and run the server is in the <a href="https://github.com/paps-jp/sheepdog#readme">README</a>.</p>
+  </div>
+</section>
+<section>
+  <h2>License</h2>
+  <div>
+  <p>The source code is under the MIT License. The definitions converted from Sigma are under the Detection Rule License 1.1. <a href="https://github.com/paps-jp/sheepdog/blob/main/NOTICE">NOTICE</a> lists the work of others.</p>
+  <p>sheepdog cannot find or stop every attack. Use it together with antivirus software, Windows updates and backups.</p>
+  </div>
+</section>
+</main>
+<footer><a href="https://www.paps.jp/">PAPS, N.P.O.</a><a href="https://github.com/paps-jp/sheepdog/blob/main/LICENSE">MIT License</a></footer>
+</body>
+</html>

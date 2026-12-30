@@ -1,0 +1,12 @@
+{# The four things a PC can do about a device nobody has vouched for, each with what it would block now
+   (app/netpolicy.py effect). `e` = the effect, `cur` = the rule that is chosen ("" = none of the four). #}
+{% macro net_opts(e, cur) %}
+  {% for o in e.opts %}
+  <label class="nopt"><input type="radio" name="rule" value="{{ o.key }}"{% if cur == o.key %} checked{% endif %}>
+    <span><b>{{ o.name }}</b>{% if o.best %} <span class="lv info">{{ _("Recommended") }}</span>{% endif %}<small>{{ o.text }}</small>
+      {% if o.key != '0' and e.known %}
+      {% if o.n %}<em>{{ _("With this setting, {n} are blocked now.", n=o.n) }}</em><span class="nods">{% for d in o.devs %}<i>{{ d }}</i>{% endfor %}{% if o.more %}<i>{{ _("and {n} more", n=o.more) }}</i>{% endif %}</span>
+      {% else %}<em>{{ _("With this setting, no device is blocked now.") }}</em>{% endif %}
+      {% endif %}</span></label>
+  {% endfor %}
+{% endmacro %}

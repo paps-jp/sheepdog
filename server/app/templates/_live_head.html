@@ -1,0 +1,9 @@
+{# The line above something a page fetches again while it is open (static/app.js, live):
+   live_title = what it is. Needs v_have / v_can (routes/pcview.py, shown). #}
+<div class="lh">
+  <span class="dot off" data-live-dot></span>
+  <h3 style="margin:0">{{ live_title }}</h3>
+  <span class="muted small" data-live-status>{% if v_have %}{{ _("As of {answeredat}", answeredat=v_have.answered_at|when(now)) }}{% elif v_can %}{{ _("Not received yet") }}{% endif %}</span>
+  <button class="ghost sp" type="button" data-live-more hidden>{{ _("Keep the live view on") }}</button>
+</div>
+<div data-live-msg>{% if not v_can %}<div class="infobox small" style="margin-top:8px">{{ _h("<b>This is available for PCs with sheepdog {minversion} or later</b> This PC has sheepdog {what}. It will appear here once the new version is installed.", minversion=min_version, what=agent.version or _('an old version')) }}</div>{% endif %}</div>

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set title = "特定商取引法に基づく表記" %}
+{% set nav = "settings" %}
+{% set wide = true %}
+{% macro table() %}
+<dl class="kv legal">
+  <dt>販売事業者</dt><dd>特定非営利活動法人ぱっぷす</dd>
+  <dt>運営責任者</dt><dd>金尻カズナ</dd>
+  <dt>所在地</dt><dd>東京都文京区向丘 2 丁目 27 番 6 号</dd>
+  <dt>電話番号</dt><dd>050-3186-4119</dd>
+  {% if support_email %}<dt>メールアドレス</dt><dd>{{ support_email }}</dd>{% endif %}
+  <dt>販売するもの</dt><dd>パソコンの見守りサービス「sheepdog」の標準プラン、AI による分析の回数の買い足し</dd>
+  <dt>販売価格</dt><dd>{% if pc %}標準プラン: パソコン 1 台につき 月 {{ pc }}{% else %}標準プラン: 申し込みの画面に表示します{% endif %}{% if pack %}<br>AI の回数の買い足し: {{ per_pack }} 回 {{ pack }}{% endif %}<br><span class="small muted">無料で使える範囲に、料金はかかりません。</span></dd>
+  <dt>消費税と領収書</dt><dd>表示の金額が、お支払いいただく総額です。当法人は消費税の免税事業者のため、適格請求書 (インボイス) は発行できません。領収書は Stripe のページから受け取れます。</dd>
+  <dt>代金以外に必要な費用</dt><dd>インターネットに接続するための通信料金 (お客様のご負担です)</dd>
+  <dt>支払い方法</dt><dd>クレジットカード (決済会社 Stripe のページで入力します)</dd>
+  <dt>支払いの時期</dt><dd>標準プラン: 申し込んだときに最初の 1 か月分、そのあとは毎月同じ日に自動で支払います。<br>月の途中で台数を変えたとき: 増やした分は、残りの期間の分を次回の請求に加えます。減らした分は、残りの期間の分を次回の請求から差し引きます (返金はしません)。<br>AI の回数の買い足し: 買ったときに支払います。</dd>
+  <dt>使い始められる時期</dt><dd>支払いが済むと、すぐに使えます。</dd>
+  <dt>解約</dt><dd>管理画面の「設定 → 料金プラン → 支払い方法・領収書・解約」から、いつでも解約できます。解約しても、支払い済みの期間の終わりまで使えます。そのあとは自動で無料に戻り、請求はありません。</dd>
+  <dt>返金</dt><dd>サービスの性質上、支払い済みの料金は返金しません (月の途中で解約したときの日割りの返金もありません)。二重に請求されたなど、こちらの誤りによるものは返金します。</dd>
+  <dt>動作環境</dt><dd>Windows 10 / Windows 11 (64 ビット) のパソコン</dd>
+  <dt>利用の約束</dt><dd><a href="/terms">利用規約</a></dd>
+</dl>
+{% endmacro %}
+{% block body %}
+<div class="card" style="max-width:760px">{{ table() }}</div>
+{% endblock %}
+{% block auth %}
+<div class="card">
+  <h2 style="font-size:17px;margin:0 0 10px">特定商取引法に基づく表記</h2>
+  {{ table() }}
+  <p class="small" style="margin:14px 0 0"><a href="/login">ログインの画面へ</a></p>
+</div>
+{% endblock %}

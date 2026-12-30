@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+gunicorn
+sqlalchemy>=2.0
+pymysql
+argon2-cffi
+jinja2
+itsdangerous
+python-multipart
+email-validator
+anthropic

@@ -1,0 +1,603 @@
+{
+  "sig": "sample",
+  "now": 1800000000,
+  "v": "1.0.2.9",
+  "kind": "attention",
+  "host": "PC-TANAKA",
+  "server": "https://sheepdog.example.test",
+  "server_ok": 1799999960,
+  "auth_rejected": 0,
+  "delivering": 1,
+  "held": 1,
+  "solo": 0,
+ "local": 0,
+ "rules_now": 1,
+  "ai_invite": 0,
+  "sensor": "kernel",
+  "contact_name": "佐藤",
+  "contact_phone": "03-0000-0000",
+  "notice": "1 月 15 日の午後、点検のためにパソコンをお借りします。",
+  "notice_at": 1799996400,
+  "rules_ver": "2026.12.26.3",
+  "rules_at": 1799913600,
+  "drv_ver": "1.1.0.0",
+  "drv_dropped": 0,
+  "check_at": 1799999970,
+  "check_bad": 0,
+  "diag_at": 1799992800,
+  "share": "0",
+  "share_at": 0,
+  "share_bad": 0,
+  "diag_failed": 0,
+  "limits": {
+    "feed": 100,
+    "recent": 100,
+    "check_stale": 300
+  },
+  "posture": {
+    "at": 1799999400,
+    "av": 1,
+    "fw": 1,
+    "wu_days": 6,
+    "enc": 1,
+    "on": {
+      "av": 0,
+      "fw": 0,
+      "wu": 0,
+      "reboot": 0,
+      "enc": 0,
+      "rdp": 0,
+      "smb1": 0,
+      "uac": 0,
+      "autologon": 0,
+      "wdigest": 0
+    }
+  },
+  "recent": [
+    {
+      "t": 1799999980,
+      "act": 0,
+      "test": 0,
+      "level": "medium",
+      "id": "ps_encoded",
+      "cat": "process_creation",
+      "ja": "中身を隠した命令が実行されました",
+      "title": "PowerShell: encoded command",
+      "image": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "parent": "C:\\Users\\tanaka\\AppData\\Local\\Claude\\claude.exe",
+      "target": "",
+      "way": 1
+    },
+    {
+      "t": 1799999850,
+      "act": 0,
+      "test": 0,
+      "level": "critical",
+      "id": "sd-lsass-access",
+      "cat": "process_access",
+      "ja": "パスワードを覚えている場所が、ほかのアプリに読まれました",
+      "title": "LSASS memory read",
+      "image": "C:\\Users\\tanaka\\AppData\\Local\\Temp\\d.exe",
+      "parent": "",
+      "target": "C:\\Windows\\System32\\lsass.exe",
+      "res": "r",
+      "got": 1799999853,
+      "judged": 0
+    },
+    {
+      "t": 1799999600,
+      "act": 0,
+      "test": 0,
+      "level": "medium",
+      "id": "ps_encoded",
+      "cat": "process_creation",
+      "ja": "中身を隠した命令が実行されました",
+      "title": "PowerShell: encoded command",
+      "image": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "parent": "C:\\Users\\tanaka\\AppData\\Local\\Claude\\claude.exe",
+      "target": "",
+      "res": "o",
+      "got": 1799999603,
+      "judged": 1799999603
+    },
+    {
+      "t": 1799999300,
+      "act": 0,
+      "test": 0,
+      "level": "critical",
+      "id": "sd-lsass-access",
+      "cat": "process_access",
+      "ja": "パスワードを覚えている場所が、ほかのアプリに読まれました",
+      "title": "LSASS memory read",
+      "image": "C:\\Users\\tanaka\\AppData\\Local\\Temp\\d.exe",
+      "parent": "",
+      "target": "C:\\Windows\\System32\\lsass.exe",
+      "res": "i",
+      "got": 1799999303,
+      "judged": 1799999351
+    },
+    {
+      "t": 1799998500,
+      "act": 0,
+      "test": 0,
+      "level": "medium",
+      "id": "sd-startup-file",
+      "cat": "file_event",
+      "ja": "起動時に自動で動く場所に、ファイルが置かれました",
+      "title": "File written to a Startup folder",
+      "image": "C:\\Users\\tanaka\\Downloads\\setup.exe",
+      "parent": "",
+      "target": "C:\\Users\\tanaka\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\upd.lnk",
+      "res": "p",
+      "got": 1799998503,
+      "judged": 1799998503
+    },
+    {
+      "t": 1799997400,
+      "act": 0,
+      "test": 0,
+      "level": "medium",
+      "id": "ps_encoded",
+      "cat": "process_creation",
+      "ja": "中身を隠した命令が実行されました",
+      "title": "PowerShell: encoded command",
+      "image": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "parent": "C:\\Users\\tanaka\\AppData\\Local\\Claude\\claude.exe",
+      "target": "",
+      "res": "m",
+      "got": 1799997403,
+      "judged": 1799997403
+    },
+    {
+      "t": 1799994600,
+      "act": 0,
+      "test": 0,
+      "level": "medium",
+      "id": "sd-startup-file",
+      "cat": "file_event",
+      "ja": "起動時に自動で動く場所に、ファイルが置かれました",
+      "title": "File written to a Startup folder",
+      "image": "C:\\Users\\tanaka\\Downloads\\setup.exe",
+      "parent": "",
+      "target": "C:\\Users\\tanaka\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\upd.lnk",
+      "res": "b",
+      "got": 1799994603,
+      "judged": 1799996100
+    },
+    {
+      "t": 1799992700,
+      "act": 0,
+      "test": 0,
+      "level": "high",
+      "id": "sd-lsass-access",
+      "cat": "process_access",
+      "ja": "パスワードを覚えている場所が、ほかのアプリに読まれました",
+      "title": "LSASS memory read",
+      "image": "C:\\Users\\tanaka\\AppData\\Local\\Temp\\d.exe",
+      "parent": "",
+      "target": "C:\\Windows\\System32\\lsass.exe",
+      "res": "c",
+      "got": 1799992703,
+      "judged": 1799992740
+    },
+    {
+      "t": 1799991000,
+      "act": 0,
+      "test": 0,
+      "level": "medium",
+      "id": "sd-startup-file",
+      "cat": "file_event",
+      "ja": "起動時に自動で動く場所に、ファイルが置かれました",
+      "title": "File written to a Startup folder",
+      "image": "C:\\Users\\tanaka\\Downloads\\setup.exe",
+      "parent": "",
+      "target": "C:\\Users\\tanaka\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\upd.lnk",
+      "res": "w",
+      "got": 1799991003,
+      "judged": 0
+    },
+    {
+      "t": 1799988000,
+      "act": 0,
+      "test": 0,
+      "level": "low",
+      "id": "sigma_x",
+      "cat": "process_creation",
+      "ja": "外から操作を受けるときに使われる方法が使われました",
+      "title": "Tor Client/Browser Execution",
+      "image": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "parent": "C:\\Users\\tanaka\\AppData\\Local\\Claude\\claude.exe",
+      "target": "",
+      "author": "frack113",
+      "res": "n",
+      "got": 1799988003,
+      "judged": 0
+    },
+    {
+      "t": 1799910000,
+      "act": 0,
+      "test": 0,
+      "level": "critical",
+      "id": "sd-lsass-access",
+      "cat": "process_access",
+      "ja": "パスワードを覚えている場所が、ほかのアプリに読まれました",
+      "title": "LSASS memory read",
+      "image": "C:\\Users\\tanaka\\AppData\\Local\\Temp\\d.exe",
+      "parent": "",
+      "target": "C:\\Windows\\System32\\lsass.exe",
+      "res": "h",
+      "got": 1799910003,
+      "judged": 1799915000
+    }
+  ],
+  "live": {
+    "seen": 48213,
+    "rules": 56,
+    "started_at": 1799982000,
+    "last_at": 1799999997,
+    "g": [
+      30122,
+      410,
+      2260,
+      9100,
+      331,
+      5990,
+      0
+    ],
+    "m": [
+      40,
+      14,
+      5,
+      19,
+      10,
+      1,
+      15,
+      46,
+      20,
+      11,
+      2,
+      16,
+      7,
+      21,
+      52,
+      3,
+      17,
+      8,
+      22,
+      13,
+      4,
+      58,
+      9,
+      0,
+      14,
+      5,
+      19,
+      10,
+      41,
+      15
+    ],
+    "f": [
+      {
+        "t": 1799999997,
+        "g": 0,
+        "h": 0,
+        "n": 1,
+        "who": "chrome.exe",
+        "what": "explorer.exe"
+      },
+      {
+        "t": 1799999988,
+        "g": 2,
+        "h": 0,
+        "n": 4,
+        "who": "svchost.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999979,
+        "g": 1,
+        "h": 1,
+        "n": 1,
+        "who": "d.exe",
+        "what": "lsass.exe"
+      },
+      {
+        "t": 1799999970,
+        "g": 3,
+        "h": 0,
+        "n": 1,
+        "who": "OneDrive.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999961,
+        "g": 5,
+        "h": 0,
+        "n": 1,
+        "who": "msedge.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999952,
+        "g": 0,
+        "h": 0,
+        "n": 4,
+        "who": "WINWORD.EXE",
+        "what": "explorer.exe"
+      },
+      {
+        "t": 1799999943,
+        "g": 5,
+        "h": 0,
+        "n": 1,
+        "who": "Teams.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999934,
+        "g": 3,
+        "h": 0,
+        "n": 1,
+        "who": "SearchIndexer.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999925,
+        "g": 4,
+        "h": 0,
+        "n": 1,
+        "who": "sysmon.sys",
+        "what": ""
+      },
+      {
+        "t": 1799999916,
+        "g": 0,
+        "h": 0,
+        "n": 4,
+        "who": "powershell.exe",
+        "what": "WINWORD.EXE"
+      },
+      {
+        "t": 1799999907,
+        "g": 0,
+        "h": 0,
+        "n": 1,
+        "who": "chrome.exe",
+        "what": "explorer.exe"
+      },
+      {
+        "t": 1799999898,
+        "g": 2,
+        "h": 0,
+        "n": 1,
+        "who": "svchost.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999889,
+        "g": 1,
+        "h": 0,
+        "n": 1,
+        "who": "d.exe",
+        "what": "lsass.exe"
+      },
+      {
+        "t": 1799999880,
+        "g": 3,
+        "h": 0,
+        "n": 4,
+        "who": "OneDrive.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999871,
+        "g": 5,
+        "h": 0,
+        "n": 1,
+        "who": "msedge.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999862,
+        "g": 0,
+        "h": 0,
+        "n": 1,
+        "who": "WINWORD.EXE",
+        "what": "explorer.exe"
+      },
+      {
+        "t": 1799999853,
+        "g": 5,
+        "h": 0,
+        "n": 1,
+        "who": "Teams.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999844,
+        "g": 3,
+        "h": 0,
+        "n": 4,
+        "who": "SearchIndexer.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999835,
+        "g": 4,
+        "h": 0,
+        "n": 1,
+        "who": "sysmon.sys",
+        "what": ""
+      },
+      {
+        "t": 1799999826,
+        "g": 0,
+        "h": 0,
+        "n": 1,
+        "who": "powershell.exe",
+        "what": "WINWORD.EXE"
+      },
+      {
+        "t": 1799999817,
+        "g": 0,
+        "h": 0,
+        "n": 1,
+        "who": "chrome.exe",
+        "what": "explorer.exe"
+      },
+      {
+        "t": 1799999808,
+        "g": 2,
+        "h": 0,
+        "n": 4,
+        "who": "svchost.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999799,
+        "g": 1,
+        "h": 0,
+        "n": 1,
+        "who": "d.exe",
+        "what": "lsass.exe"
+      },
+      {
+        "t": 1799999790,
+        "g": 3,
+        "h": 0,
+        "n": 1,
+        "who": "OneDrive.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999781,
+        "g": 5,
+        "h": 0,
+        "n": 1,
+        "who": "msedge.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999772,
+        "g": 0,
+        "h": 0,
+        "n": 4,
+        "who": "WINWORD.EXE",
+        "what": "explorer.exe"
+      },
+      {
+        "t": 1799999763,
+        "g": 5,
+        "h": 0,
+        "n": 1,
+        "who": "Teams.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999754,
+        "g": 3,
+        "h": 0,
+        "n": 1,
+        "who": "SearchIndexer.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999745,
+        "g": 4,
+        "h": 0,
+        "n": 1,
+        "who": "sysmon.sys",
+        "what": ""
+      },
+      {
+        "t": 1799999736,
+        "g": 0,
+        "h": 0,
+        "n": 4,
+        "who": "powershell.exe",
+        "what": "WINWORD.EXE"
+      },
+      {
+        "t": 1799999727,
+        "g": 0,
+        "h": 0,
+        "n": 1,
+        "who": "chrome.exe",
+        "what": "explorer.exe"
+      },
+      {
+        "t": 1799999718,
+        "g": 2,
+        "h": 0,
+        "n": 1,
+        "who": "svchost.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999709,
+        "g": 1,
+        "h": 0,
+        "n": 1,
+        "who": "d.exe",
+        "what": "lsass.exe"
+      },
+      {
+        "t": 1799999700,
+        "g": 3,
+        "h": 0,
+        "n": 4,
+        "who": "OneDrive.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999691,
+        "g": 5,
+        "h": 0,
+        "n": 1,
+        "who": "msedge.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999682,
+        "g": 0,
+        "h": 0,
+        "n": 1,
+        "who": "WINWORD.EXE",
+        "what": "explorer.exe"
+      },
+      {
+        "t": 1799999673,
+        "g": 5,
+        "h": 0,
+        "n": 1,
+        "who": "Teams.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999664,
+        "g": 3,
+        "h": 0,
+        "n": 4,
+        "who": "SearchIndexer.exe",
+        "what": ""
+      },
+      {
+        "t": 1799999655,
+        "g": 4,
+        "h": 0,
+        "n": 1,
+        "who": "sysmon.sys",
+        "what": ""
+      },
+      {
+        "t": 1799999646,
+        "g": 0,
+        "h": 0,
+        "n": 1,
+        "who": "powershell.exe",
+        "what": "WINWORD.EXE"
+      }
+    ]
+  },
+  "_about": "見つけたものが管理画面でどうなったか。送信中・AI が確認中・確認待ち・記録のみ・問題なし (自動・AI・担当者)・対応済み。検出履歴の行を開くと 4 段階で出る"
+}

@@ -1,0 +1,59 @@
+sheepdog License Agreement
+
+This is a translation for your convenience. If it differs from the Japanese text, the Japanese text applies.
+
+This agreement is between the organization or person who uses the PC monitoring app "sheepdog" (the "Software"; the "User") and PAPS, N.P.O. ("PAPS").
+By ticking "I agree to the license agreement" and going on, you agree to what is written here. If you do not agree, press "Cancel". The Software is then not installed.
+On a PC of an organization, go on only if you can agree for the organization, or were told to by somebody who can.
+
+1. What you may do
+- The User may use the Software on the User's own PCs and on PCs the User has been put in charge of.
+- Prices, payment and the use of the management server are as in the "Terms of use" on the admin page. Where this agreement and the Terms of use differ, the Terms of use apply to prices and to the management server.
+
+2. PCs it must not be installed on
+- Do not install it on a PC that you have no right to use, or whose owner has not agreed.
+- Do not use it to watch a family member, a partner or anybody else without their knowledge.
+- With an organization or work account, tell the people who use the PC beforehand that the Software is installed and what the administrators can see on the admin page.
+
+3. What the Software does
+- It watches the starting of apps and their commands, the addresses they connect to, and changes to important settings. The parts needed for this (a Windows service and a driver) are installed with it.
+- It reads from the records of Windows which apps used the camera and the microphone, and when. It does not see the picture or hear the sound.
+- It keeps a record of what it watches on the PC.
+- The Software, and the detection definitions by which it recognizes suspicious activity, are updated automatically.
+- From the admin page, apps can be ended, files can be quarantined, apps that start by themselves can be turned off, and the PC can be disconnected from the network. With an organization or work account its administrators can do this; for personal use, only that person.
+
+4. Data that is sent
+- When it is used without registering: only a number given to the PC for updates, and the versions of the Software and its detection definitions, to receive updates. What was found is not sent. What follows is about registered PCs.
+- When registering: the device name, and a number that tells the PC from others. For a PC of an organization the Windows user name is sent as well, to tell whose PC it is. Passwords are not sent.
+- While monitoring: the version of the Software, and whether the monitoring is working.
+- When there was suspicious activity: the minimum of data that is needed (the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, when it used the camera or the microphone).
+- When somebody looks on the admin page: what the admin page asks for, such as the running apps, the apps that start by themselves, and the monitoring record.
+- The contents of documents and mail, the screen, the picture of the camera, the sound of the microphone and typed text are not collected. A name written in a command or a file name may be included, however.
+- "AI analysis" works only if it was turned on on the admin page. The data of the suspicious activity is then sent to the AI of Anthropic, a company in the United States. Names and email addresses are replaced with other text before that.
+- "Help improve detection" is optional. If you help, the records of suspicious activity are used to respond to new attacks. Names are made anonymous as far as possible before sheepdog support looks. The same protection reaches you if you do not help. You can stop at any time.
+
+5. What you must not do
+- Give or sell copies of the Software as PAPS hands it out (the signed apps and driver) to others without permission from PAPS.
+- Make or hand out anything that could be mistaken for the real one by using the name or logo of the Software or of PAPS.
+- Use it for an unlawful purpose, such as attacking other people's PCs or servers.
+
+6. Rights
+- The copyright of the Software belongs to PAPS. What the User receives by this agreement is the right to use it.
+- Parts made by others (such as the published detection definitions "Sigma") are under their own licenses.
+- Where PAPS has published something under another license, that license comes first. The published source code of the Software is under the MIT License: it may be used, changed, given to others and sold.
+
+7. Warranty and liability
+- The Software does not guarantee that every attack or malicious app is found or stopped. Use it together with other measures, such as antivirus software, Windows updates and backups.
+- The liability of PAPS is as in the section on warranty and liability in the Terms of use. Liability that the law does not allow to be limited is not limited by this agreement either.
+
+8. When it ends
+- When you remove the Software under "Apps" in the Windows settings, the monitoring of this PC ends.
+- The registration and the data on the management server are deleted when you ask for it.
+- If 2 or 5 is broken, PAPS may stop the use after giving notice.
+
+9. Changes, law and court
+- If this agreement changes, what changes and from when is announced beforehand on the admin page or by email.
+- This agreement is governed by the law of Japan. The Tokyo District Court has exclusive jurisdiction in the first instance over any dispute.
+
+Established December 30, 2026, revised December 31, 2026 (version: 2026-12-31)
+PAPS, N.P.O.

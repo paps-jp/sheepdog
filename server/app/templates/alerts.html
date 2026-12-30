@@ -1,0 +1,317 @@
+{# Notices: the list on the left (a line each, the newest and gravest first), the one that is open
+   on the right - as the pages of the PCs. With none chosen the first of the list is shown on the
+   right (`auto`); on a narrow screen the list comes first and one notice takes its place when it
+   is opened (a link leads back). 「問題なしにしたもの」 has its settings as a table on the right. #}
+{% extends "base.html" %}
+{% from "_way.html" import way %}
+{% set title = _("Notices") %}
+{% set nav = "alerts" %}
+{% set own_side = true %}
+{% set hide_top = true %}
+{% set fill = show == 'quiet' and not detail %}
+{% set cur = detail.item.alert.id if detail else 0 %}
+{% block side %}
+<aside class="list alside{% if show == 'quiet' %} quiet{% endif %}{% if detail and not auto %} has-sel{% endif %}" data-keep>
+  <div class="lhd"><b>{{ _("Notices") }}</b><a class="ghost" style="margin-left:auto" href="/received">{{ _("Records received") }}</a></div>
+  <nav class="tabs" aria-label="{{ _('Filter notices') }}">
+    <a href="/alerts"{% if show == 'open' %} class="on" aria-current="true"{% endif %}>{{ _("To handle") }}{% if n_open %}<span class="n">{{ n_open }}</span>{% endif %}</a>
+    <a href="/alerts?show=done"{% if show == 'done' %} class="on" aria-current="true"{% endif %}>{{ _("Handled") }}</a>
+    <a href="/alerts?show=quiet"{% if show == 'quiet' %} class="on" aria-current="true"{% endif %}>{{ _("Marked as no problem") }}{% if n_quiet %}<span class="n" style="background:var(--mut)">{{ n_quiet }}</span>{% endif %}</a>
+    <a href="/alerts?show=ref"{% if show == 'ref' %} class="on" aria-current="true"{% endif %}>{{ _("Records for reference") }}</a>
+  </nav>
+  <nav class="rows" aria-label="{{ _('List of notices') }}">
+    {% if show == 'quiet' %}
+      {% for r in quiets %}{% set q = r.q %}
+      <{% if r.newest %}a href="/alerts/{{ r.newest }}"{% else %}div{% endif %} class="pc al{% if r.newest and r.newest == cur %} on{% endif %}">
+        <span class="w"><b>{{ r.title }}</b><small>{{ q.actor_name }} · {{ r.pc }}</small></span>
+        <span class="dt">{% if r.n %}{{ _("{n} total", n=r.n) }}{% else %}{{ _("Not yet") }}{% endif %}</span>
+      </{{ 'a' if r.newest else 'div' }}>
+      {% else %}
+      <p class="muted small" style="padding:12px 16px;margin:0">{{ _("None yet.") }}</p>
+      {% endfor %}
+    {% else %}
+      {% if show == 'ref' %}<p class="muted small" style="padding:10px 16px;margin:0;border-bottom:1px solid var(--line)">{{ _("Records of activity that does not need handling. They help when you look into other notices.") }}</p>{% endif %}
+      {% for i in items %}
+      <a class="pc al{% if i.alert.id == cur %} on{% endif %}" href="/alerts/{{ i.alert.id }}"{% if i.alert.id == cur %} aria-current="true"{% endif %}>
+        <span class="lv {{ i.lv }}">{{ i.lv_word }}</span>
+        <span class="w"><b>{{ i.text.title }}</b><small>{{ pc_label(i.agent) if i.agent else _('A PC') }}{% if i.count > 1 %} {{ _(" · {count} times", count=i.count) }}{% endif %}{% if i.alert.resolution == 'ai' %} {{ _(" · handled on the AI's assessment") }}{% elif i.alert.resolution == 'known' %} {{ _(" · handled: same shape as before") }}{% endif %}</small></span>
+        <span class="dt">{{ i.alert.received_at|when(now) }}</span>
+      </a>
+      {% else %}
+      <p class="muted small" style="padding:12px 16px;margin:0">
+        {% if show == 'open' %}{{ _("There are no notices to handle.") }}
+        {% elif show == 'done' %}{{ _("There are no handled notices yet.") }}
+        {% else %}{{ _("There are no records for reference yet.") }}{% endif %}
+      </p>
+      {% endfor %}
+    {% endif %}
+  </nav>
+</aside>
+{% endblock %}
+{% block body %}
+{% if not detail and show == 'quiet' %}
+{# ---- 「今後も問題なしにする」 that stand: what each is, and taking one back ---- #}
+<p class="small muted" style="margin:0 0 8px">{{ _("Activity you decided to “treat as no problem from now on”. The same activity by the same app is recorded as no problem when it arrives and does not appear under “To handle”. Apps are told apart by file name and signature (who made them).") }}</p>
+{% if not quiets %}
+<div class="none">{{ _("None yet. Open a “Check” notice to choose “Treat as no problem from now on”.") }}</div>
+{% else %}
+<div class="grow scroll">
+  <table class="small stack">
+    <thead><tr><th>{{ _("Activity treated as no problem") }}</th><th>{{ _("App") }}</th><th>{{ _("Applies to") }}</th><th>{{ _("Times recorded") }}</th><th>{{ _("Decided by") }}</th>{% if can_manage %}<th>{{ _("Action") }}</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for r in quiets %}{% set q = r.q %}
+      <tr>
+        <td class="jwhat"><b>{{ r.title }}</b>{% if q.note %}<div class="muted">{{ _("Note: {note}", note=q.note) }}</div>{% endif %}</td>
+        <td class="jwhat">{% if q.starter_name %}{{ _h("<span class=\"mono\">{name}</span> <span class=\"muted\">({signer})</span> launched", name=q.starter_name, signer=q.starter_signer) }}<br>{% endif %}<span class="mono">{{ q.actor_name }}</span> <span class="muted">({{ q.actor_signer }})</span></td>
+        <td>{{ r.pc }}</td>
+        <td>{% if r.n %}{% if r.newest %}<a href="/alerts/{{ r.newest }}">{{ _("{n} total", n=r.n) }}</a>{% else %}{{ _("{n} total", n=r.n) }}{% endif %} <span class="muted">{{ _("(last: {at})", at=r.at|when(now)) }}</span>{% else %}<span class="muted">{{ _("Not yet") }}</span>{% endif %}</td>
+        <td>{{ r.by or _('an administrator') }}<div class="muted">{{ q.created_at|when(now) }}</div></td>
+        {% if can_manage %}<td><form method="post" action="/quiet/{{ q.id }}/revoke"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="ghost" type="submit">{{ _("Revoke") }}</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted" style="margin:10px 0 0">{{ _("After you revoke it, the same notices appear under “To handle” again. What was recorded until then stays under “Handled” as “It was an ordinary operation”.") }}</p>
+</div>
+{% endif %}
+{% elif not detail %}
+<div class="none autopick">
+  {% if show == 'open' %}{{ _("There are no notices to handle.") }}
+  {% elif show == 'done' %}{{ _("There are no handled notices yet.") }}
+  {% else %}{{ _("There are no records for reference yet.") }}{% endif %}
+</div>
+{% else %}
+{# ---- one notice: how it stands (the band), what happened, what can be done ---- #}
+{% set i = detail.item %}
+{% set a = i.alert %}
+<div class="adetail{% if auto %} autopick{% endif %}">
+  <a class="back" href="/alerts{% if show != 'open' %}?show={{ show }}{% endif %}"><svg class="ic chev" aria-hidden="true"><use href="#i-chev"></use></svg>{{ _("Back to the list") }}</a>
+
+  <div class="hero {% if not i.actionable %}off{% elif not i.open %}ok{% elif i.lv == 'high' %}warn{% else %}mid{% endif %}">
+    <svg class="ic" aria-hidden="true"><use href="#i-{{ 'shield' if i.actionable and not i.open else 'alert' }}"></use></svg>
+    <div>
+      <div class="big">{{ i.text.title }}</div>
+      <div><span class="mk">{{ i.lv_word }}</span>{% if i.actionable %}<span class="mk">{{ _('To handle') if i.open else (_('Marked as no problem') if a.resolution == 'quiet' else (_('Handled on the AI\'s assessment') if a.resolution == 'ai' else (_('Handled: same shape as before') if a.resolution == 'known' else _('Handled')))) }}</span>{% endif %}{% if i.agent and i.agent.removed_at %}{{ _("{agent} (a PC removed from the list)", agent=pc_label(i.agent)) }}{% elif i.agent %}<a href="/pcs/{{ i.agent.id }}">{{ pc_label(i.agent) }}</a>{% if i.agent.display_name %} ({{ i.agent.hostname }}){% endif %}{% else %}{{ _("PCs") }}{% endif %} · {{ a.received_at|when(now, false) }}{% if i.count > 1 %} {{ _(" · the same activity happened {count} times (first: {firstat})", count=i.count, firstat=i.first_at|when(now, false)) }}{% endif %}</div>
+    </div>
+  </div>
+
+  {{ way(detail.way, now) }}
+
+  {% if i.text.private and i.open %}
+  <div class="warnbox" id="private"><b>{{ i.text.note.head }}</b>
+    <ol>
+      {% for line in i.text.note.first %}<li>{{ line }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% endif %}
+
+  <dl class="facts">
+    <dt>{{ _("What happened ##on the notice") }}</dt><dd>{{ i.text.what }}</dd>
+    {% if i.text.private %}{% set f = dict(detail.fields) %}
+    {% if f.Image %}<dt>{{ _("App that was found") }}</dt><dd class="mono">{{ f.Image }}</dd>
+    <dt>{{ _("Company that signed it") }}</dt><dd>{{ f.Signer or _("No signature that Windows accepts") }}</dd>{% endif %}
+    {% if f.Names %}<dt>{{ _("What it calls itself") }}</dt><dd>{{ f.Names }}</dd>{% endif %}
+    {% if f.StartName %}<dt>{{ _("Name it starts by itself with") }}</dt><dd>{{ f.StartName }}</dd>{% endif %}
+    {% endif %}
+    <dt>{{ _("Why it needs attention") }}</dt><dd>{{ i.text.why }}</dd>
+    <dt>{{ _("What sheepdog did") }}</dt><dd>{{ _("Recorded this activity.") }}{% if detail.blocked %}{{ sp() }}{{ _("This device was blocked automatically by the setting for unknown devices.") }}{% endif %}{% if detail.mail_state == 'sent' %}{{ sp() }}{{ _("Told the administrators by email.") }}{% elif detail.mail_state == 'logged' %}{{ sp() }}{{ _("No email was sent (sending email is not set up on this server yet).") }}{% elif detail.mail_state == 'failed' %}{{ sp() }}{{ _("Tried to send an email, but it could not be sent.") }}{% elif detail.mail_state == 'held' %}{{ sp() }}{{ _("Notices came in quick succession, so no email was sent.") }}{% endif %}</dd>
+    {% if not (i.actionable and not i.open) %}<dt>{{ _("Recommended action") }}</dt><dd>{{ i.text.todo }}</dd>{% endif %}
+    {% if i.text.credit %}<dt>{{ _("Where the rule comes from") }}</dt><dd>{{ _("Based on a published rule (Sigma). Author: {author}.", author=i.text.credit.author) }}<span class="small">{% if i.text.credit.source %}{{ _h("<a href=\"{source}\" target=\"_blank\" rel=\"noopener noreferrer\">The original rule</a> ·", source=i.text.credit.source) }} {% endif %}<a href="/credits">{{ _("List of sources") }}</a></span></dd>{% endif %}
+    {% if detail.decoded %}<dt>{{ _("Hidden content") }}</dt><dd>{% if detail.decoded|selectattr('1.layers')|list %}{{ _("Part of the command was written in a form that cannot be read as it is. It was turned back into a readable form and is shown under “Details” below.") }}{% else %}{{ _("Part of the command was written in a form that cannot be read, and it could not be turned back.") }}{% endif %}</dd>{% endif %}
+  </dl>
+
+  {% set ai = detail.ai %}
+  {% if ai and (ai.on or can_manage) %}
+  <section class="aibox" id="ai">
+    <h3>{{ _("What the AI read") }} <span class="small muted">{{ _("(for reference; it can be wrong)") }}</span></h3>
+    {% if not ai.on %}
+    <p class="small muted">{{ _h("This organization does not use AI analysis. If you turn it on in <a href=\"/settings?s=ai\">Settings</a>, an AI reads the command and explains what it does.") }}</p>
+    {% elif ai.state == 'pending' %}
+    <p><span class="st wait">{{ _("The AI is reading it.") }}</span> {{ _h("It can take about a minute. <a href=\"/alerts/{id}#ai\">Open this page again</a> to see the result.", id=a.id) }}</p>
+    {% else %}
+      {% if ai.state == 'done' %}
+      <p class="v"><span class="st {{ 'ok' if ai.css == 'ok' else ('bad' if ai.css == 'high' else 'wait') }}">{{ ai.words }}</span></p>
+      {% if ai.followed %}<p class="small">{{ _("Marked as handled on this assessment. If you disagree, use “Move back to “To handle”” below.") }}</p>
+      {% elif ai.unfollowed == 'kept' %}<p class="small">{{ _("Not marked as handled on this assessment (an administrator moved it back to “To handle”). Check with the person using the PC before closing it.") }}</p>
+      {% elif ai.unfollowed == 'partial' %}<p class="small">{{ _("Not marked as handled on this assessment (only part of the command could be read). Check with the person using the PC before closing it.") }}</p>
+      {% elif ai.unfollowed == 'private' %}<p class="small">{{ i.text.note.ai }}</p>
+      {% elif ai.unfollowed %}<p class="small">{{ _("Not marked as handled on this assessment yet. When the AI reads the newest activity, that assessment decides.") }}</p>{% endif %}
+      {% if ai.earlier %}<p class="small muted">{{ _("This is the result of reading earlier activity of the same notice ({createdat}). The newest activity has not been read yet.", createdat=ai.row.created_at|when(now, false)) }}</p>{% endif %}
+      <p>{{ ai.summary }}</p>
+      {% if ai.reasons %}<div class="small muted">{{ _("Why it thinks so") }}</div><ul>{% for r in ai.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+      {% if ai.steps %}<div class="small muted">{{ _("What the AI suggests") }}</div><ol>{% for s in ai.steps %}<li>{{ s }}</li>{% endfor %}</ol>{% endif %}
+      {% if ai.partial %}<p class="small">{{ _("Not all of the command could be read (the record is cut off, or part of it could not be turned back).") }}</p>{% endif %}
+      <p class="small muted">{{ _("Read {doneat}. Notices the AI sees as “an ordinary operation” are marked as handled automatically. Other decisions, and actions on the PC, are for the administrators. The AI does not operate anything.", doneat=ai.row.done_at|when(now, false)) }}</p>
+      {% elif ai.state %}
+      <p><span class="st bad long">{{ ai.why }}</span></p>
+      {% else %}
+      <p class="small muted">{{ _("The AI has not read this activity yet.") }}</p>
+      {% endif %}
+      {% if can_manage and (ai.state != 'done' or ai.earlier) %}
+        {% if ai.left > 0 %}
+        <form method="post" action="/alerts/{{ a.id }}/ai" class="row">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="ghost" type="submit">{{ _('Have the AI read the newest activity') if ai.earlier else (_('Have the AI read it again') if ai.state else _('Have the AI read it')) }}</button>
+          <span class="small muted">{{ _("{left} left this month", left=ai.left) }}</span>
+        </form>
+        {% else %}
+        <p class="small muted">{{ _("This month's AI readings are used up ({included} a month).", included=ai.included) }}</p>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  </section>
+  {% endif %}
+  {% if detail.ai_invite %}
+  <section class="aibox invite" id="ai">
+    <h3>{{ _("AI analysis is not available right now") }} <span class="small muted">{{ _("(Free plan)") }}</span></h3>
+    <p>{{ _("With the Standard plan, the AI analyzes this activity and marks it as handled automatically when it is an ordinary operation.") }}</p>
+    {% if user.role == 'owner' %}<a class="ghost" href="/settings?s=plan">{{ _("See the Standard plan") }}</a>
+    {% else %}<p class="small muted">{{ _("The main administrator can sign up.") }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if i.actionable and i.open %}
+  <div class="sec"><h3>{{ _("Handle it") }}</h3>
+    {% if can_manage %}
+    {% if detail.iso == 'on' %}<p><span class="st bad">{{ _("This PC is disconnected from the network.") }}</span></p>
+    {% elif detail.iso == 'releasing' %}<p><span class="st wait">{{ _("The release is being sent.") }}</span></p>
+    {% elif detail.iso == 'pending' %}<p><span class="st wait">{{ _("The request to disconnect is being sent.") }}</span></p>
+    {% elif i.agent %}
+    <div class="ask{% if not i.text.private %} hot{% endif %}"><div><b>{{ _("Disconnect this PC from the network") }}</b><span>{% if i.text.private %}{{ i.text.note.cut }}{{ sp() }}{% endif %}{{ _("{isolationnote} If unsure, first call the person using the PC.", isolationnote=isolation_note) }}</span></div>
+      <a class="{{ 'ghost' if i.text.private else 'danger' }}" href="/pcs/{{ i.agent.id }}/isolate">{{ _("Disconnect") }}</a></div>
+    {% endif %}
+    <form method="post" action="/alerts/{{ a.id }}/resolve" style="margin:14px 0 0">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="note" style="margin:0">{{ _("When you have checked or dealt with it, record the result. The note is optional (for example: it was the accounting software being installed)") }}</label>
+      <div class="close">
+        <input id="note" name="note" type="text" maxlength="200">
+        <button class="ghost" type="submit" name="resolution" value="benign">{{ _("It was an ordinary operation") }}</button>
+        <button class="ghost" type="submit" name="resolution" value="handled">{{ _("It has been dealt with") }}</button>
+      </div>
+    </form>
+    {% if can_manage and detail.quiet_ok %}
+    <div class="quiet" id="quiet">
+      <b>{{ _("Treat as no problem from now on") }}</b>
+      <p class="small muted" style="margin:2px 0 6px">{{ _("If this happens in everyday work, the same activity by the same app can be recorded as no problem from now on and kept out of “To handle”. You can revoke this later.") }}{% if detail.by_who[0]|length > 1 %}{{ sp() }}{{ _("This notice holds activity by {bywho} different apps.", bywho=detail.by_who[0]|length) }}{% endif %}</p>
+      <ul class="bywho">
+      {% for g in detail.by_who[0] %}
+        <li><span class="w">{% if not g.who.actor_name %}<span class="muted">{{ _("Apps with no known name") }}</span>{% else %}{% if g.who.starter_name %}{{ _("“{name}” ({signer}), launched by “{startername}” ({startersigner})", name=g.who.actor_name, signer=g.who.actor_signer or _('not signed'), startername=g.who.starter_name, startersigner=g.who.starter_signer or _('not signed')) }}{% else %}{{ _("“{name}” ({signer})", name=g.who.actor_name, signer=g.who.actor_signer or _('not signed')) }}{% endif %}{% endif %} <span class="muted">{{ _(" · {n} times", n=g.n) }}</span>{% if g.why_not %}<span class="small muted" style="display:block">{{ g.why_not }}</span>{% endif %}</span>
+          {% if not g.why_not %}<a class="ghost" href="/alerts/{{ g.id }}/quiet">{{ _("Review") }}</a>{% endif %}</li>
+      {% endfor %}
+      </ul>
+      {% if detail.by_who[1] %}<p class="small muted" style="margin:6px 0 0">{{ _("There are {bywho} more by other apps.", bywho=detail.by_who[1]) }}</p>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="small muted">{{ _("Your role is “View only”. Ask an administrator to handle it.") }}</p>
+    {% endif %}
+    {% if support_email and not support_chat %}<p class="small muted" style="margin:10px 0 0">{{ _h("If you are unsure, <a href=\"mailto:{supportemail}\">ask sheepdog support</a> ({supportemail})", supportemail=support_email) }}</p>{% endif %}
+  </div>
+  {% elif i.actionable and a.resolution == 'quiet' %}
+  <div class="sec"><h3>{{ _("Marked as no problem") }}</h3>
+    <div class="done">
+      <div>{{ _("A “treat as no problem from now on” setting exists, so this was recorded as no problem when it arrived.") }}</div>
+      {% if detail.under %}{% set q = detail.under.q %}
+      <div class="small muted">{{ _("Setting:") }} {% if q.starter_name %}{{ _("the same activity by “{actorname}” ({actorsigner}) when launched by “{startername}” ({startersigner})", actorname=q.actor_name, actorsigner=q.actor_signer, startername=q.starter_name, startersigner=q.starter_signer) }}{% else %}{{ _("the same activity by “{actorname}” ({actorsigner})", actorname=q.actor_name, actorsigner=q.actor_signer) }}{% endif %} {{ _("· applies to {pc} · decided by {who}, {createdat}", pc=detail.under.pc, who=(_("{name} ##a person, politely", name=detail.under.by) if detail.under.by else _('an administrator')), createdat=q.created_at|when(now, false)) }}{% if q.note %} {{ _("· Note: {note}", note=q.note) }}{% endif %}</div>
+      {% endif %}
+      <div class="small" style="margin-top:6px">{{ _h("<a href=\"/alerts?show=quiet\">See the list of settings</a> (you can also revoke them there)") }}</div>
+    </div>
+  </div>
+  {% elif i.actionable %}
+  <div class="sec"><h3>{{ _("Handled") }}</h3>
+    <div class="done">
+      {% if a.resolution == 'ai' %}<div>{{ _("The AI saw this as “an ordinary operation” ({resolvedat}), so it was marked as handled. No person has checked it.", resolvedat=a.resolved_at|when(now, false)) }}</div>
+      {% elif a.resolution == 'known' %}<div>{{ _("Marked as handled automatically when it arrived ({resolvedat}). {resolvenote}. Neither a person nor the AI has checked it.", resolvedat=a.resolved_at|when(now, false), resolvenote=a.resolve_note|stored) }}</div>
+      <div class="small muted">{{ _("If the activity was a problem, move it back to “To handle”. The same shape will not be marked as handled automatically after that.") }}</div>
+      {% else %}<div>{{ _("{who} checked this, {resolvedat}:", who=(_("{name} ##a person, politely", name=detail.resolver) if detail.resolver else _('an administrator')), resolvedat=a.resolved_at|when(now, false)) }} {% if a.resolution == 'benign' %}{{ _("Recorded as “It was an ordinary operation”.") }}{% else %}{{ _("Recorded as dealt with.") }}{% endif %}</div>{% endif %}
+      {% if a.resolve_note and a.resolution != 'known' %}<div class="small muted">{{ _("Note: {resolvenote}", resolvenote=a.resolve_note|stored) }}</div>{% endif %}
+      {% if can_manage %}
+      <form method="post" action="/alerts/{{ a.id }}/reopen" style="margin:6px 0 0">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="link small" type="submit">{{ _("Move back to “To handle”") }}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if can_manage and detail.quiet_ok %}
+    <div class="quiet" id="quiet" style="margin-top:12px">
+      <b>{{ _("Treat as no problem from now on") }}</b>
+      <p class="small muted" style="margin:2px 0 6px">{{ _("If this happens in everyday work, the same activity by the same app can be recorded as no problem from now on and kept out of “To handle”. You can revoke this later.") }}{% if detail.by_who[0]|length > 1 %}{{ sp() }}{{ _("This notice holds activity by {bywho} different apps.", bywho=detail.by_who[0]|length) }}{% endif %}</p>
+      <ul class="bywho">
+      {% for g in detail.by_who[0] %}
+        <li><span class="w">{% if not g.who.actor_name %}<span class="muted">{{ _("Apps with no known name") }}</span>{% else %}{% if g.who.starter_name %}{{ _("“{name}” ({signer}), launched by “{startername}” ({startersigner})", name=g.who.actor_name, signer=g.who.actor_signer or _('not signed'), startername=g.who.starter_name, startersigner=g.who.starter_signer or _('not signed')) }}{% else %}{{ _("“{name}” ({signer})", name=g.who.actor_name, signer=g.who.actor_signer or _('not signed')) }}{% endif %}{% endif %} <span class="muted">{{ _(" · {n} times", n=g.n) }}</span>{% if g.why_not %}<span class="small muted" style="display:block">{{ g.why_not }}</span>{% endif %}</span>
+          {% if not g.why_not %}<a class="ghost" href="/alerts/{{ g.id }}/quiet">{{ _("Review") }}</a>{% endif %}</li>
+      {% endfor %}
+      </ul>
+      {% if detail.by_who[1] %}<p class="small muted" style="margin:6px 0 0">{{ _("There are {bywho} more by other apps.", bywho=detail.by_who[1]) }}</p>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% if support_chat and can_manage and i.actionable %}<p class="small" style="margin:12px 0"><a href="/support/new?alert={{ a.id }}">{{ _("Contact sheepdog support about this") }}</a></p>{% endif %}
+
+  {% if i.agent %}
+  <div class="sec"><h3>{{ _("Look into it") }}</h3>
+    <div class="ask"><div><b>{{ _("What happened on this PC around this time") }}</b>
+        <span>{{ _("Fetches, from the records kept on the PC (7 days), the stretch from 10 minutes before this notice to 5 minutes after. It shows what it started from and what ran afterwards.") }}</span>
+        {% if detail.around %}<span>{{ _h("<a href=\"/search/{batch}\">See the fetched records</a> (fetched {createdat})", batch=detail.around.batch, createdat=detail.around.created_at|when(now)) }}</span>{% endif %}</div>
+      {% if can_manage %}
+      <form method="post" action="/alerts/{{ a.id }}/around">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="ghost" type="submit">{{ _('Fetch again') if detail.around else _('Fetch the records around it') }}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if can_manage and detail.places %}
+    {% for p, f in detail.places %}
+    <div class="ask"><div><b>{{ _("Quarantine “{f}”", f=f) }}</b><span class="mono">{{ p }}</span></div>
+      <form method="post" action="/pcs/{{ i.agent.id }}/vault/ask">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="path" value="{{ p }}"><input type="hidden" name="alert" value="{{ a.id }}">
+        <button class="ghost" type="submit">{{ _("Quarantine") }}</button>
+      </form>
+    </div>
+    {% endfor %}
+    <p class="small muted" style="margin:6px 0 0">{{ _("Even after an app is stopped, it can start again while its file remains. Quarantining takes the file out of its place and keeps it on the PC in a form that cannot run. It can be put back later.") }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if i.count > 1 %}<p class="small" style="margin:12px 0"><a href="/received?pc={{ a.agent_id }}&amp;rule={{ a.rule_id|urlencode }}">{{ _("See the content of the same activity, one by one") }}</a></p>{% endif %}
+  <details>
+    <summary>{{ _("Details (for when you consult a specialist)") }}</summary>
+    <div class="small muted" style="margin-top:8px">{{ _("Detection rule: {title}", title=a.title) }}{% if a.rule_id %} · {{ a.rule_id }}{% endif %}{% if a.category %} · {{ a.category }}{% endif %} {{ _("· severity {what}", what=a.level or '-') }}</div>
+    <div class="small muted">{{ _("Time on the PC: {what} · PC name: {whatb}", what=a.ts or '-', whatb=a.host or '-') }}</div>
+    {% if detail.fields %}
+    <dl class="chain">
+      {% for k, v in detail.fields %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}
+    </dl>
+    {% endif %}
+    {% if detail.decoded %}
+    <h3 class="sub">{{ _("Hidden content (turned back into a readable form)") }}</h3>
+    <p class="small muted" style="margin:0">{{ _("Parts made unreadable with Base64, compression and the like, turned back by a fixed procedure. No AI was used, and the command was not run.") }}</p>
+    {% for name, d in detail.decoded %}
+      {% for l in d.layers %}
+      <div class="small muted" style="margin-top:10px">{{ name }}{% if l.depth > 1 %} {{ _("(layer {depth})", depth=l.depth) }}{% endif %}: {{ _(l.how) }}{% if l.cut %}{{ _(". The PC's record is cut off, so the end is missing") }}{% endif %}</div>
+      <pre class="chain unp">{{ l.text }}</pre>
+      {% endfor %}
+      {% if d.unreadable %}<p class="small" style="margin:10px 0 0">{{ _("{name}: a part remains that could not be turned back. It is either really encrypted with a key or built when it runs. Ordinary business software almost never uses commands like this.", name=name) }}</p>{% endif %}
+    {% endfor %}
+    {% endif %}
+    {% if detail.ai_sent %}
+    <h3 class="sub">{{ _("What was sent to the AI") }}</h3>
+    <p class="small muted" style="margin:0">{{ _("Names of users, PCs and the organization, and email addresses, are replaced with other text before sending.") }}</p>
+    <pre class="chain unp">{{ detail.ai_sent }}</pre>
+    {% if ai and ai.row and ai.row.model %}<p class="small muted" style="margin:6px 0 0">{{ _("AI model that read it: {model} (chosen by what is in the notice)", model=ai.row.model) }}</p>{% endif %}
+    {% endif %}
+    {% if can_manage and detail.pid and i.agent and i.open %}
+    <form method="post" action="/pcs/{{ i.agent.id }}/kill" class="row" style="margin-top:12px">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="pid" value="{{ detail.pid }}">
+      <button class="ghost" type="submit">{{ _("Stop this app (number {pid})", pid=detail.pid) }}</button>
+    </form>
+    <p class="small muted" style="margin:6px 0 0">{{ _("After a while, the same number may be in use by a different app. Use this only right after it was found.") }}</p>
+    {% endif %}
+  </details>
+</div>
+{% endif %}
+{% endblock %}

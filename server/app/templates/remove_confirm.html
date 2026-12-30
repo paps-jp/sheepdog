@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set title = _("PCs") %}
+{% set nav = "pcs" %}
+{% block body %}
+<div class="card" style="max-width:640px">
+  <h2 style="font-size:18px">{{ _("Remove {agent} from the list?", agent=pc_label(agent)) }}</h2>
+  <dl class="kv" style="margin:0 0 12px">
+    <dt>{{ _("PC name") }}</dt><dd>{{ agent.hostname }}</dd>
+    <dt>{{ _("Last contact") }}</dt><dd>{{ agent.last_seen|when(now) }}</dd>
+  </dl>
+  <p style="margin:0">{{ _("Removes from the list a PC that is no longer used, or the older line when one PC ended up as two lines.") }}</p>
+  <ul class="plain small" style="margin-top:10px">
+    <li>{{ _("Contact from this PC will no longer be accepted.") }}{% if n_open %}{{ sp() }}{{ _("Waiting notices ({nopen}) become handled.", nopen=n_open) }}{% endif %}</li>
+    <li>{{ _("Earlier notices are not deleted.") }}</li>
+    <li>{{ _("If you remove a PC that is still in use, install sheepdog on it again and it returns to the list with its records.") }}</li>
+  </ul>
+  <form method="post" action="/pcs/{{ agent.id }}/remove" class="row acts" style="margin-top:16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sure" value="1">
+    <button class="danger" type="submit">{{ _("Remove") }}</button>
+    <a class="ghost" href="/pcs/{{ agent.id }}/about">{{ _("Cancel") }}</a>
+  </form>
+</div>
+{% endblock %}

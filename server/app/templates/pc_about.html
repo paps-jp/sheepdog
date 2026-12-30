@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% set title = pc_label(agent) %}
+{% set nav = "pcs" %}
+{% set hide_top = true %}
+{% block body %}
+{% include "_pc_head.html" %}
+<h2 class="ph">{{ _("Details") }}</h2>
+<dl class="kv small">
+  <dt>{{ _("PC name") }}</dt><dd>{{ agent.hostname }}</dd>
+  <dt>{{ _("Last contact") }}</dt><dd>{{ agent.last_seen|when(now) }}</dd>
+  <dt>{{ _("Monitoring method") }}</dt><dd>{{ SENSOR_DETAIL.get(agent.sensor, agent.sensor) }}</dd>
+  <dt>{{ _("Added on") }}</dt><dd>{{ agent.enrolled_at|when(now, false) }}</dd>
+  <dt>Windows</dt><dd>{{ agent.os or '-' }}</dd>
+  <dt>{{ _("sheepdog version") }}</dt><dd>{{ agent.version or '-' }}</dd>
+  <dt>{{ _("Version of the detection definitions") }}</dt><dd>{{ agent.rules_version or '-' }}</dd>
+  <dt>{{ _("Receiving new versions") }}</dt><dd>{% if not tenant.auto_update %}{{ _h("Not received automatically (<a href=\"/settings#update\">Settings</a>)") }}{% elif agent.update_first %}{{ sp() }}{{ _("Receive before other PCs") }}{% else %}{{ _("Receive at the same time as other PCs") }}{% endif %}</dd>
+  <dt>{{ _("License agreement") }}</dt><dd>{% if agent.terms_at %}{{ _("Agreed to version {ver} ({at})", ver=agent.terms_ver, at=agent.terms_at|when(now, false)) }}{% else %}{{ _("No record (installed before it was asked, or without a window)") }}{% endif %}</dd>
+  <dt>{{ _("Management number") }}</dt><dd>{{ agent.id }}</dd>
+</dl>
+
+<div class="sec" data-live="/pcs/{{ agent.id }}/view/live" data-view="{{ view }}" data-csrf="{{ csrf }}" data-id="{{ v_have.id if v_have else 0 }}" data-at="{{ v_at }}" data-now="{{ v_now }}">
+  {% set live_title = _("Health of the monitoring") %}{% include "_live_head.html" %}
+  <div data-live-box style="margin-top:8px">{% include "_pc_health.html" %}</div>
+</div>
+
+<div class="sec"><h3>{{ _("How it checks, and what it collects") }}</h3>
+  <p class="small muted">{{ _("Each thing an app does is compared against the detection definitions. It does not scan the contents of files from end to end (the scan antivirus software does). That is the job of Windows' antivirus (Microsoft Defender and the like), which is used together with sheepdog.") }}</p>
+  <p class="small muted" style="margin-top:6px">{{ _("Only what matched the detection definitions reaches the admin server. Monitoring records, running apps, network devices and PC protection are sent from the PC, as they are at that moment, only while an administrator has this PC's page open (otherwise they are not sent). The contents of documents and emails, the screen and what is typed are not collected.") }}</p>
+</div>
+
+{% if can_manage %}
+<div class="sec" id="name">
+  <h3>{{ _("Person using it") }}</h3>
+  <form method="post" action="/pcs/{{ agent.id }}/name">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="close" style="margin-top:0">
+      <input id="display_name" name="display_name" type="text" maxlength="80" value="{{ agent.display_name }}" placeholder="{{ _('Example: Suzuki') }}" aria-label="{{ _('Person using it') }}">
+      <button class="ghost" type="submit">{{ _("Save the name") }}</button>
+    </div>
+    <p class="small muted" style="margin:6px 0 0">{{ _("Notices and emails show it as “{agent}”. A shared PC can be written like “Shared (office)”.", agent=pc_label(agent)) }}</p>
+  </form>
+</div>
+{% if tenant.auto_update %}
+<div class="sec" id="first">
+  <h3>{{ _("Receiving new versions") }}</h3>
+  <form method="post" action="/pcs/{{ agent.id }}/update-first">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label style="margin:0;color:var(--fg);font-size:15px"><input type="checkbox" name="first" value="1"{% if agent.update_first %} checked{% endif %}> {{ _("Receive new versions before other PCs") }}</label>
+    <button class="ghost" type="submit" style="margin-top:8px">{{ _("Save") }}</button>
+    <p class="small muted" style="margin:6px 0 0">{{ _("Turn this on for one or two PCs, such as the administrator's own, and a problem with a new version is noticed before it spreads to the other PCs.") }}</p>
+  </form>
+</div>
+{% endif %}
+{% else %}
+<p class="muted" style="margin:0">{{ _("Only administrators can change settings.") }}</p>
+{% endif %}
+
+<div class="sec">
+  <h3>{{ _("For specialists") }}</h3>
+  <details style="margin-top:0;border-top:0;padding-top:0">
+    <summary>{{ _("How to release a disconnection, stopping an app, the list of requests sent") }}</summary>
+    <p class="small" style="margin:8px 0 0">{{ _h("<b>Release it on the PC:</b> on that PC, in a Command Prompt opened as administrator, run") }} <span class="code">sheepdog isolate off</span> {{ _("(restarting the PC does not release it)") }}</p>
+    {% if can_manage %}
+    <form method="post" action="/pcs/{{ agent.id }}/isolate" class="row" style="margin-top:12px">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="state" value="off">
+      <button class="ghost" type="submit">{{ _("Send the release") }}</button>
+    </form>
+    <p class="small muted" style="margin:6px 0 0">{{ _("If the PC is connected to the admin server, it arrives in about a minute. If not, it arrives the next time the PC connects.") }}</p>
+    <form method="post" action="/pcs/{{ agent.id }}/kill" style="margin-top:14px">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="fields">
+        <div><label for="pid">{{ _("Stop an app (for specialists): the app's number (PID)") }}</label><input id="pid" name="pid" type="number" min="8" required></div>
+        <div class="fit"><button class="ghost" type="submit">{{ _("Send the request to stop it") }}</button></div>
+      </div>
+    </form>
+    {% endif %}
+    {% if commands %}
+    <h3 class="small muted" style="margin:16px 0 4px">{{ _("Requests sent from this page") }}</h3>
+    <table class="small">
+      <thead><tr><th>{{ _("When") }}</th><th>{{ _("Request") }}</th><th>{{ _("Result") }}</th></tr></thead>
+      <tbody>
+      {% for c, what, state, note in commands %}
+        <tr><td class="muted">{{ c.created_at|when(now) }}</td><td>{{ what }}</td><td{% if c.result %} title="{{ c.result }}"{% endif %}>{{ state }}{% if note %} <span class="muted">({{ note }})</span>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </details>
+</div>
+
+{% if agent.diag_at %}
+<div class="sec" id="diag">
+  <h3>{{ _("Diagnostics") }}</h3>
+  <p class="small muted" style="margin:0 0 6px">{{ _("Sent by the person using this PC with “Send diagnostics” on sheepdog's page ({diagat}). It holds sheepdog's own state and the last part of sheepdog's log. Pass it to support when something does not work. A newer one replaces it.", diagat=agent.diag_at|when(now)) }}</p>
+  <details style="margin-top:0;border-top:0;padding-top:0">
+    <summary class="small">{{ _("See the contents") }}</summary>
+    <pre class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0">{{ agent.diag }}</pre>
+  </details>
+</div>
+{% endif %}
+
+{% if can_manage %}
+<div class="sec" id="remove">
+  <h3>{{ _("Remove this PC from the list") }}</h3>
+  <p style="margin:0">{{ _("Removes from the list a PC that is no longer used, or the older line when one PC ended up as two lines.") }}</p>
+  <details style="margin-top:8px;border-top:0;padding-top:0">
+    <summary>{{ _("Remove ##from the list") }}</summary>
+    <p class="small" style="margin:8px 0 0">{{ _("After removal, contact from this PC is no longer accepted and its waiting notices become handled. Earlier notices are not deleted. If you remove a PC that is still in use, install sheepdog on it again and it returns to the list with its records.") }}</p>
+    <form method="post" action="/pcs/{{ agent.id }}/remove" style="margin-top:10px">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="small"><input type="checkbox" name="sure" value="1" required> {{ _("“{agent}” ({hostname}, last contact: {lastseen}) may be removed", agent=pc_label(agent), hostname=agent.hostname, lastseen=agent.last_seen|when(now)) }}</label>
+      <p style="margin:10px 0 0"><button class="danger" type="submit">{{ _("Remove from the list ##set aside") }}</button></p>
+    </form>
+  </details>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{# what support sees of the notice a conversation is about, and the button that allows it or takes it back #}
+{% extends "base.html" %}
+{% set title = _("Support") %}
+{% set nav = "support" %}
+{% block body %}
+<a class="back" href="/support/{{ thread.id }}"><svg class="ic chev" aria-hidden="true"><use href="#i-chev"></use></svg>{{ thread.subject }}</a>
+<div class="card" style="max-width:860px">
+  <h2 style="font-size:18px">{{ _("Support can see this") if shown else _("Let support see the contents of the notice?") }}</h2>
+  <p style="margin:0 0 6px">{{ _("Only what is below is shown, and only for this notice. It ends when the question is closed, or when you stop it.") }}</p>
+  <p class="small muted" style="margin:0 0 12px">{{ _("Names of people, PCs and the organization are replaced where they can be recognized. Check that nothing is left that you do not want to show.") }}</p>
+  {% include "_notice_content.html" %}
+  {% if can_manage and (shown or not thread.done_at) %}
+  <form method="post" action="/support/{{ thread.id }}/notice" class="row acts" style="margin-top:16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if shown %}<button class="ghost" type="submit" name="show" value="0">{{ _("Stop showing it") }}</button>
+    {% else %}<button class="btn" type="submit" name="show" value="1">{{ _("Show it") }}</button>{% endif %}
+    <a class="ghost" href="/support/{{ thread.id }}">{{ _("Cancel") }}</a>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

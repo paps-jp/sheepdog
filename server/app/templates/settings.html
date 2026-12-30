@@ -1,0 +1,556 @@
+{# The settings: a list of their parts on the left, each with what is set now, and the one part
+   that is open on the right (?s=, routes/members.py). Laid out like the pages of the PCs: the
+   list stays, the right side changes. A form comes back to the part it is on. #}
+{% extends "base.html" %}
+{% set title = _("Settings") %}
+{% set nav = "settings" %}
+{% set own_side = true %}
+{% set hide_top = true %}
+{% set n_people = members|rejectattr('disabled')|list|length %}
+{% set parts = [
+  ('notify', 'i-mail', _('Email notices'), (mail_to|join(_(', ')) if mail_to else _('No recipients')) if mail_ready else _('No email is sent yet')),
+  ('staff', 'i-say', _('How it is used') if tenant.solo else _('What staff see on their PCs'), _('Used by one person') if tenant.solo else ((tenant.contact_name or _('No contact registered')) ~ (_(' · a notice is posted') if tenant.notice else ''))),
+  ('update', 'i-update', _('sheepdog automatic updates'), _('Each PC updates automatically') if tenant.auto_update else _('Turned off ##automatic updates')),
+  ('net', 'i-net', _('Network devices'), net_name or _('Each PC decides')),
+  ('people', 'i-people', _('People who can use this page'), _('{n} people', n=n_people) ~ (_(' · {n} invited', n=invites|length) if invites else '')),
+  ('me', 'i-me', _('You'), user.name or user.email),
+  ('about', 'i-about', _('What is collected, and who to ask'), _('What is and is not collected')),
+] %}
+{% if ai_offered %}{% set parts = parts[:3] + [('ai', 'i-eye', _('AI analysis'), _('In use') if tenant.ai_on else _('Off'))] + parts[3:] %}{% endif %}
+{% if plan %}{% set parts = parts[:3] + [('plan', 'i-card', _('Plan'), _('Standard plan · {n} PCs', n=plan.seats) if plan.on else _('Free plan'))] + parts[3:] %}{% endif %}
+{% if support_chat %}{% set parts = parts[:-1] + [('share', 'i-say', _('Help improve detection'), _('Helping') if tenant.share_at else _('Not helping'))] + parts[-1:] %}{% endif %}
+{% if reset_offered and can_manage %}{% set parts = parts + [('reset', 'i-update', _('Reset for testing'), _('Delete records and start over'))] %}{% endif %}
+{% block side %}
+<aside class="list setlist">
+  <div class="lhd"><b>{{ _("Settings") }}</b></div>
+  <nav class="rows" aria-label="{{ _('Settings sections') }}">
+    {% for key, ic, name, now_is in parts %}
+    <a class="pc all{% if sec == key %} on{% endif %}" href="/settings?s={{ key }}"{% if sec == key %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true"><use href="#{{ ic }}"></use></svg><span class="w"><b>{{ name }}</b><small>{{ now_is }}</small></span></a>
+    {% endfor %}
+  </nav>
+</aside>
+{% endblock %}
+{% block body %}
+{% if not can_manage %}<p class="small muted" style="margin:0 0 12px">{{ _("Your role is “View only”. Ask an administrator to change settings.") }}</p>{% endif %}
+
+{% if sec == 'notify' %}
+<section class="setp" id="notify">
+  <h2>{{ _("Email notices") }}</h2>
+  <p class="lead">{{ _("When an important notice comes in, you are told by email at once.") }}</p>
+  {% if not mail_ready %}
+  <div class="warnbox small">{{ _h("<b>No email is sent yet</b> Sending email is not set up on this server. Check with sheepdog support.") }}</div>
+  {% endif %}
+  <dl class="kv">
+    <dt>{{ _("Current recipients") }}</dt>
+    <dd>{% if mail_to %}{{ mail_to|join(_(', ')) }}{% else %}{{ _("(no recipients)") }}{% endif %}{% if not mail_custom %} <span class="muted small">{{ _("(the main administrator)") }}</span>{% endif %}</dd>
+  </dl>
+  {% if can_manage %}
+  <form method="post" action="/settings/notify" class="setf">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="emails">{{ _("Recipients' email addresses") }}</label>
+    <input id="emails" name="emails" type="text" maxlength="600" value="{{ tenant.notify_email }}" placeholder="sato@example.org, suzuki@example.org" autocomplete="off">
+    <p class="hint">{{ _("Up to {maxrecipients}, separated with “,”. Leave empty to send to the main administrator.", maxrecipients=max_recipients) }}</p>
+    <p class="acts"><button class="btn" type="submit">{{ _("Save") }}</button></p>
+  </form>
+  {% endif %}
+  <ul class="notes">
+    <li>{{ _("The same activity on the same PC is put into one email for {windowmin} minutes.", windowmin=window_min) }}</li>
+    <li>{{ _("An email carries only the gist and a link to this page. App names and command contents are not included.") }}</li>
+  </ul>
+</section>
+
+{% elif sec == 'staff' %}
+<section class="setp" id="use">
+  <h2>{{ _("How it is used") }}</h2>
+  <p class="lead">{% if tenant.solo %}{{ _("Used by one person. The PC's page points to the “admin page” instead of an “administrator”.") }}{% else %}{{ _("Used by an organization. The PC's page points people to “your administrator” when they need help.") }}{% endif %}</p>
+  {% if can_manage %}
+  <form method="post" action="/settings/use" class="setf">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <fieldset class="pick">
+      <label><input type="radio" name="use" value="org"{% if not tenant.solo %} checked{% endif %}> {{ _("Use as an organization") }} <span class="muted small">{{ _("(an administrator looks after the office's PCs)") }}</span></label>
+      <label><input type="radio" name="use" value="solo"{% if tenant.solo %} checked{% endif %}> {{ _("Use alone") }} <span class="muted small">{{ _("(you look after your own PC)") }}</span></label>
+    </fieldset>
+    <p class="acts"><button class="btn" type="submit">{{ _("Save") }}</button></p>
+  </form>
+  {% endif %}
+</section>
+{% if not tenant.solo %}
+<section class="setp" id="contact">
+  <h2>{{ _("Administrator's contact") }}</h2>
+  <p class="lead">{{ _("Shown on staff PCs as “who to contact for help”.") }}</p>
+  {% if can_manage %}
+  <form method="post" action="/settings/contact" class="setf">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="fields">
+      <div><label for="cname">{{ _("Name") }}</label><input id="cname" name="name" type="text" maxlength="80" value="{{ tenant.contact_name }}" placeholder="{{ _('Sato') }}"></div>
+      <div><label for="cphone">{{ _("Phone number") }}</label><input id="cphone" name="phone" type="tel" maxlength="40" value="{{ tenant.contact_phone }}" placeholder="03-0000-0000"></div>
+    </div>
+    <p class="acts"><button class="btn" type="submit">{{ _("Save") }}</button></p>
+  </form>
+  {% else %}
+  <dl class="kv"><dt>{{ _("Name") }}</dt><dd>{{ tenant.contact_name or _('(not registered)') }}</dd><dt>{{ _("Phone number") }}</dt><dd>{{ tenant.contact_phone or _('(not registered)') }}</dd></dl>
+  {% endif %}
+</section>
+<section class="setp" id="notice">
+  <h2>{{ _("Notice to staff") }}</h2>
+  <p class="lead">{{ _("Shown on sheepdog's page on each PC. One at a time (up to 120 characters).") }}</p>
+  {% if tenant.notice %}
+  <div class="infobox small" style="margin:0 0 10px">{{ _h("<b>Notice shown now</b> {notice}", notice=tenant.notice) }}{% if tenant.notice_at %} <span class="muted">({{ tenant.notice_at|when(now) }})</span>{% endif %}</div>
+  {% elif not can_manage %}
+  <p class="muted" style="margin:0">{{ _("No notice is shown right now.") }}</p>
+  {% endif %}
+  {% if can_manage %}
+  <form method="post" action="/settings/notice" class="setf">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="ntext">{{ _("Notice text") }}</label>
+    <textarea class="msg" id="ntext" name="text" rows="2" maxlength="120" placeholder="{{ _('Example: The PCs will be inspected on the afternoon of January 15. Please leave them turned on when you go home.') }}">{{ tenant.notice }}</textarea>
+    <p class="acts"><button class="btn" type="submit">{{ _("Save and show") }}</button>
+    {% if tenant.notice %}<button class="ghost" type="submit" name="clear" value="1">{{ _("Remove the notice") }}</button>{% endif %}</p>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% elif sec == 'update' %}
+<section class="setp" id="update">
+  <h2>{{ _("sheepdog automatic updates") }}</h2>
+  <p class="lead">{{ _("Each PC automatically receives new versions and the detection definitions. The people using them do not need to do anything.") }}</p>
+  <div class="onoff">
+    <span class="st {{ 'ok' if tenant.auto_update else 'wait' }}">{% if tenant.auto_update %}{{ _("Each PC updates automatically.") }}{% else %}{{ _("Automatic updates are turned off.") }}{% endif %}</span>
+    {% if can_manage %}
+    <form method="post" action="/settings/update">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="auto" value="{{ '0' if tenant.auto_update else '1' }}">
+      <button class="{{ 'ghost' if tenant.auto_update else 'btn' }}" type="submit">{{ _('Turn automatic updates off') if tenant.auto_update else _('Turn automatic updates on') }}</button>
+    </form>
+    {% endif %}
+  </div>
+  <ul class="notes">
+    <li>{{ _("Only what carries the verified signature of the publisher (PAPS, N.P.O.) is installed.") }}</li>
+    {% if not tenant.auto_update %}<li>{{ _h("While it is off, get new versions from “<a href=\"/pcs/add?how=code\">Add a PC</a>” and install them one PC at a time. The detection definitions also stay old.") }}</li>{% endif %}
+  </ul>
+</section>
+
+{% elif sec == 'net' %}
+{% from "_net_opts.html" import net_opts with context %}
+<section class="setp" id="net">
+  <h2>{{ _("When an unknown device connects") }}</h2>
+  <p class="lead">{{ _("Choose what the PCs do when a device nobody has checked is on the same network.") }}</p>
+  {% if can_manage %}
+  <form method="post" action="/settings/net/ask" class="nask small"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <span class="muted">{% if net.effect.known %}{{ _("The numbers of devices come from the lists of {known} of {of} PCs (the oldest is from {at}).", known=net.effect.known, of=net.effect.of, at=net.effect.at|when(now, False)) }}{% else %}{{ _("Get the current lists to see how many devices each setting would block.") }}{% endif %}</span>
+    <button class="ghost" type="submit">{{ _("Get the current lists") }}</button></form>
+  {% endif %}
+  <form method="post" action="/settings/net" class="setf">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <fieldset class="nopts" aria-label="{{ _('When an unknown device connects') }}"{% if not can_manage %} disabled{% endif %}>
+      <label class="nopt"><input type="radio" name="rule" value=""{% if not tenant.net_policy %} checked{% endif %}>
+        <span><b>{{ _("Each PC decides") }}</b><small>{{ _("The person at each PC chooses on the PC's own page. At first a PC only tells and blocks nothing.") }}</small></span></label>
+      {{ net_opts(net.effect, tenant.net_policy) }}
+    </fieldset>
+    {% if can_manage %}
+    <div class="pick"><label><input type="checkbox" name="release" value="1"{% if tenant.net_release %} checked{% endif %}> {{ _("The person at the PC can also unblock a device that was blocked") }}</label></div>
+    <p class="acts"><button class="btn" type="submit">{{ _("Save") }}</button></p>
+    {% endif %}
+  </form>
+  <ul class="notes">
+    <li>{{ _("What a PC needs to use the network, such as the router, is never blocked.") }}</li>
+    <li>{{ _("Only communication between PCs with sheepdog and the device is stopped.") }}</li>
+    <li>{{ _("It can take about 10 minutes until a new device is noticed. A smartphone that changes its number may be blocked again as another device.") }}</li>
+    {% if net.old %}<li>{{ _("{n} PCs have an older sheepdog. The setting works there from {minversion}.", n=net.old, minversion=net.min) }}</li>{% endif %}
+  </ul>
+</section>
+{% if net.own %}
+<section class="setp" id="net-own">
+  <h2>{{ _("PCs with a setting of their own") }}</h2>
+  <table class="buys"><tbody>{% for a, what in net.own %}<tr><td><a href="/pcs/{{ a.id }}/net">{{ pc_label(a) }}</a></td><td>{{ what }}</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endif %}
+<section class="setp" id="net-allowed">
+  <h2>{{ _("Allowed devices ({n})", n=net.allowed|length) }}</h2>
+  {% if net.allowed %}
+  <table class="buys"><tbody>
+    {% for r, a in net.allowed %}<tr><td><b>{{ r.name or _("A device with no known name") }}</b><small class="mono">{{ r.mac }}</small></td><td>{{ pc_label(a) if a else _("All PCs of the organization") }}</td>
+      <td>{% if can_manage %}<form method="post" action="/settings/net/unallow" style="margin:0"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="row" value="{{ r.id }}"><button class="ghost" type="submit">{{ _("Stop allowing") }}</button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="lead">{{ _("None yet. A device you unblock on a PC's “Network devices” page is added here and is not blocked automatically from then on.") }}</p>{% endif %}
+</section>
+
+{% elif sec == 'people' %}
+<section class="setp" id="members">
+  <h2>{{ _("People who can use this page") }}</h2>
+  <p class="lead">{{ _("“Administrators” can handle notices and change settings. “View only” people can only see how things are.") }}{% if user.role != 'owner' %}{{ sp() }}{{ _("Only the main administrator can add people and change roles.") }}{% endif %}</p>
+  {% for f in flashes if f.level == 'link' %}
+  <div class="flash info" role="status">
+    {{ _h("<b>The invitation link is ready.</b> Hand it to the person. It is valid for {invitedays} days and can be used once. The link is shown only now.", invitedays=invite_days) }}
+    <div style="margin-top:6px"><span class="code">{{ f.msg }}</span></div>
+  </div>
+  {% endfor %}
+  {% if user.role == 'owner' %}
+  <form method="post" action="/settings/members/invite" class="setf invite">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <b class="ft">{{ _("Add a person") }}</b>
+    <div class="fields">
+      <div><label for="iemail">{{ _("Email address") }}</label><input id="iemail" name="email" type="email" maxlength="255" required autocomplete="off"></div>
+      <div class="fit"><label for="irole">{{ _("Role") }}</label><select id="irole" name="role"><option value="viewer">{{ _("View only") }}</option><option value="admin">{{ _("Administrator") }}</option></select></div>
+      <div class="fit"><button class="btn" type="submit">{{ _("Make an invitation link") }}</button></div>
+    </div>
+    <p class="hint">{{ _("The link appears on this page; hand it to the person (sheepdog does not send an email).") }}</p>
+  </form>
+  {% endif %}
+  <table class="stack">
+    <thead><tr><th>{{ _("Name") }}</th><th class="hide-s">{{ _("Email address") }}</th><th>{{ _("Role") }}</th>{% if user.role == 'owner' %}<th><span class="hide-s">{{ _("Change") }}</span></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for m in members %}
+      <tr>
+        <td>{{ m.name or m.email }}{% if m.id == user.id %} <span class="muted small" style="white-space:nowrap">{{ _("(you)") }}</span>{% endif %}{% if m.name %}<div class="small muted show-s">{{ m.email }}</div>{% endif %}</td>
+        <td class="hide-s muted">{{ m.email }}</td>
+        <td>{% if m.disabled %}<span class="st off">{{ _("Cannot use") }}</span>{% else %}{{ ROLE_WORDS.get(m.role, m.role) }}{% endif %}</td>
+        {% if user.role == 'owner' %}
+        <td>
+          {% if m.role != 'owner' %}
+          <div class="row">
+            {% if not m.disabled %}
+            <form method="post" action="/settings/members/{{ m.id }}/role" class="row">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input type="hidden" name="role" value="{{ 'viewer' if m.role == 'admin' else 'admin' }}">
+              <button class="ghost small" type="submit">{{ _('Make “View only”') if m.role == 'admin' else _('Make “Administrator”') }}</button>
+            </form>
+            {% endif %}
+            <form method="post" action="/settings/members/{{ m.id }}/access" class="row">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input type="hidden" name="state" value="{{ 'on' if m.disabled else 'off' }}">
+              <button class="ghost small" type="submit">{{ _('Allow use again') if m.disabled else _('Stop from using') }}</button>
+            </form>
+          </div>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+      {% for inv in invites %}
+      <tr>
+        <td class="muted">{{ _("(invited)") }}</td>
+        <td class="hide-s muted">{{ inv.email }}</td>
+        <td><span class="st wait">{{ _("Invited as {role}", role=ROLE_WORDS.get(inv.role, inv.role)) }}</span><div class="small muted"><span class="show-s">{{ inv.email }} · </span>{{ _("Expires {expiresat}", expiresat=inv.expires_at|when(now, false)) }}</div></td>
+        {% if user.role == 'owner' %}
+        <td><form method="post" action="/settings/invites/{{ inv.id }}/revoke" class="row">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="ghost small" type="submit">{{ _("Revoke the invitation") }}</button>
+        </form></td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% elif sec == 'reset' and reset_offered %}
+<section class="setp" id="reset">
+  <h2>{{ _("Reset for testing") }}</h2>
+  <p class="lead">{{ _("For trying things out. The records chosen below are deleted, for this organization only. Deleted records cannot be restored.") }}</p>
+  {% if can_manage %}
+  <form method="post" action="/settings/reset" class="setf">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="pick"><label><input type="checkbox" name="what" value="alerts"> {{ _("All notices ({n})", n=reset_n.alerts) }}</label>
+      <small>{{ _("The detection history of every PC, including what is already handled.") }}</small></div>
+    <div class="pick"><label><input type="checkbox" name="what" value="quiet"> {{ _("“Treat as no problem from now on” settings ({n})", n=reset_n.quiet) }}</label></div>
+    <div class="pick"><label><input type="checkbox" name="what" value="known"> {{ _("What was judged as no problem before ({n})", n=reset_n.known) }}</label>
+      <small>{{ _("The same activity is then no longer recorded as no problem automatically. What is in the sheepdog DB still is.") }}</small></div>
+    <p class="acts" style="align-items:center;gap:14px"><label class="small" style="margin:0"><input type="checkbox" name="sure" value="1" required> {{ _("Deleting cannot be undone") }}</label>
+      <button class="danger" type="submit">{{ _("Delete the chosen records") }}</button></p>
+  </form>
+  {% endif %}
+  <ul class="notes">
+    <li>{{ _("The list on each PC’s own screen is kept on that PC and is not deleted.") }}</li>
+    <li>{{ _("The count of AI readings used this month does not change.") }}</li>
+  </ul>
+</section>
+
+{% elif sec == 'me' %}
+<section class="setp" id="me">
+  <h2>{{ _("You") }}</h2>
+  <dl class="kv"><dt>{{ _("Email address") }}</dt><dd>{{ user.email }}</dd><dt>{{ _("Role") }}</dt><dd>{{ ROLE_WORDS.get(user.role, user.role) }}</dd></dl>
+  <form method="post" action="/settings/me" class="setf">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="myname">{{ _("Name shown on the page") }}</label>
+    <input id="myname" name="name" type="text" maxlength="80" value="{{ user.name }}" placeholder="{{ _('Sato') }}" autocomplete="name">
+    <p class="acts"><button class="btn" type="submit">{{ _("Save") }}</button></p>
+  </form>
+</section>
+<section class="setp">
+  <h2>{{ _("Log out") }}</h2>
+  <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost" type="submit">{{ _("Log out") }}</button></form>
+</section>
+
+{% elif sec == 'plan' and plan %}
+{% set owner = user.role == 'owner' %}
+{# its tabs (?t=): the plan now, buying readings, a voucher, what was bought #}
+<nav class="tabs" aria-label="{{ _('Parts of the plan page') }}">
+  <a href="/settings?s=plan"{% if not plan_tab %} class="on" aria-current="true"{% endif %}>{{ _("Current plan") }}</a>
+  {% if plan.points %}<a href="/settings?s=plan&amp;t=points"{% if plan_tab == 'points' %} class="on" aria-current="true"{% endif %}>{{ _("Extra AI readings") }}</a>{% endif %}
+  <a href="/settings?s=plan&amp;t=ticket"{% if plan_tab == 'ticket' %} class="on" aria-current="true"{% endif %}>{{ _("Voucher") }}</a>
+  <a href="/settings?s=plan&amp;t=hist"{% if plan_tab == 'hist' %} class="on" aria-current="true"{% endif %}>{{ _("Purchase history") }}</a>
+</nav>
+{% if not plan_tab %}
+<section class="setp" id="plan">
+  <h2>{{ _("Plan") }}</h2>
+  <p class="lead">{{ _("Monitoring is free. With the Standard plan you can use “AI analysis”.") }}</p>
+  {% if plan_back and plan.waiting %}<p class="planmsg">{{ _("Checking the result of the payment. Open this page again in about a minute.") }}</p>{% endif %}
+  {% if plan.on and not tenant.ai_on %}<p class="planmsg">{{ _("“AI analysis” is not turned on yet.") }}{% if can_manage %}{{ sp() }}<a href="/settings?s=ai">{{ _("Open the AI analysis settings") }}</a>{% else %}{{ sp() }}{{ _("Administrators can set this.") }}{% endif %}</p>{% endif %}
+  {% if plan.late %}<p class="planmsg warn">{{ _("The last payment could not be confirmed. Check your card from “Payment method, receipts and cancellation” below.") }}</p>{% endif %}
+  <div class="onoff">
+    <span class="st {{ 'ok' if plan.on and not plan.late else 'off' }}">{% if plan.ticket %}{{ _("You are on the Standard plan (voucher · {seats} PCs).", seats=plan.seats) }}{% elif plan.on %}{{ sp() }}{{ _("You are on the Standard plan ({seats} PCs).", seats=plan.seats) }}{% elif plan.was and plan.words %}{{ sp() }}{{ _("The Standard plan is not in use ({words}).", words=plan.words) }}{% else %}{{ _("You are on the Free plan.") }}{% endif %}</span>
+    {% if owner and not plan.on and plan.sells %}
+    <form method="post" action="/settings/plan/start">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn" type="submit">{{ _("Sign up for the Standard plan") }}</button>
+    </form>
+    {% endif %}
+  </div>
+  <dl class="kv">
+    {% if plan.on %}<dt>{{ _("Status") }}</dt><dd>{{ plan.words }}</dd>{% endif %}
+    {% if plan.ticket %}
+    <dt>{{ _("Payment") }}</dt><dd>{{ _("Voucher (nothing is charged to a card)") }}</dd>
+    <dt>{{ _("PCs on the voucher") }}</dt><dd>{{ _("{seats} · {pcs} PCs are registered now", seats=plan.seats, pcs=plan.pcs) }}</dd>
+    {% if plan.until %}<dt>{{ _("Valid until") }}</dt><dd>{{ _("{until} ##the last day", until=plan.until) }}{% if plan.tickets|length > 1 %} {{ _("({tickets} vouchers)", tickets=plan.tickets|length) }}{% endif %}</dd>{% endif %}
+    {% else %}
+    {% if plan.sells %}<dt>{{ _("Price") }}</dt><dd>{% if plan.price %}{{ _("{price} a month per PC", price=plan.price) }}{% else %}{{ _("The amount is shown on the payment page") }}{% endif %}</dd>{% endif %}
+    {% if plan.sells or plan.card %}<dt>{{ _('PCs in the plan') if plan.on else _('PCs to sign up for') }}</dt><dd>{{ _("{seats}", seats=plan.seats) }}{% if plan.total %} {{ _("({total} a month in total)", total=plan.total) }}{% endif %}{% if plan.on %} {{ _("· {pcs} PCs are registered now", pcs=plan.pcs) }}{% else %} {{ _("· the number of PCs registered in this organization") }}{% endif %}</dd>{% endif %}
+    {% if plan.on and plan.until %}<dt>{{ _('Ends on') if plan.ending else _('Next renewal') }}</dt><dd>{{ plan.until }}{% if plan.ending %} {{ _("(cancellation is complete. You can use it until this day)") }}{% endif %}</dd>{% endif %}
+    {% for t in plan.tickets %}<dt>{{ _('After that') if loop.first else '' }}</dt><dd>{{ _("Voucher ({seats} PCs): from {since} until {until}", seats=t.seats, since=t.from, until=t.until) }}</dd>{% endfor %}
+    {% endif %}
+    <dt>{{ _("AI analysis") }}</dt><dd>{{ _("Up to {readings} a month ({perpc} per PC, and at least {min} for a small organization)", readings=plan.readings, perpc=plan.per_pc, min=plan.min) }}{% if plan.on and ai_left %} {{ _("· {used} used this month", used=ai_left.used) }}{% if ai_left.points %} {{ _("· {points} extra readings left", points=ai_left.points) }}{% endif %}{% endif %}</dd>
+  </dl>
+  {% if plan.card and owner %}
+  {% if plan.seats != plan.want and not plan.ending %}
+  <div class="onoff">
+    <span class="st off">{{ _("{pcs} PCs are registered and the plan covers {seats}.", pcs=plan.pcs, seats=plan.seats) }}</span>
+    <form method="post" action="/settings/plan/seats">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="n" value="{{ plan.want }}">
+      <button class="ghost" type="submit">{{ _("Change the plan to {want} PCs", want=plan.want) }}</button>
+    </form>
+  </div>
+  <p class="small muted" style="margin:6px 0 14px">{{ _("The number of PCs does not change by itself. When you change it, the difference for the days left this month goes on the next bill.") }}</p>
+  {% endif %}
+  <form method="post" action="/settings/plan/portal" style="margin:14px 0 0">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="ghost" type="submit">{{ _("Payment method, receipts and cancellation (Stripe's page)") }}</button>
+  </form>
+  {% elif plan.was and owner %}
+  <form method="post" action="/settings/plan/portal" style="margin:14px 0 0">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="ghost" type="submit">{{ _("See past receipts (Stripe's page)") }}</button>
+  </form>
+  {% endif %}
+  {% if not owner %}<p class="small muted" style="margin:12px 0 0">{{ _("Only the main administrator can sign up and make changes.") }}</p>{% endif %}
+  <ul class="notes">
+    {% if not plan.on and plan.sells %}<li>{{ _("Signing up and entering the card are done on the page of the payment company, Stripe.") }}</li>{% endif %}
+    {% if not plan.on %}<li>{{ _("Whether to use “AI analysis” is decided in Settings after you sign up.") }}</li>{% endif %}
+    {% if plan.ticket %}<li>{{ _("When a voucher runs out, the plan goes back to Free automatically. Nothing is charged.") }}</li>{% endif %}
+    {% if plan.sells and not plan.ticket %}<li>{{ _("A Standard plan paid by card continues every month until you cancel.") }}</li>{% endif %}
+    {% if plan.sells %}<li>{{ _h("<a href=\"/legal\">Notation under the Act on Specified Commercial Transactions</a> (seller, cancellation and refunds), <a href=\"/terms\">Terms of use</a> (both in Japanese)") }}</li>{% endif %}
+  </ul>
+  {% if plan.sells %}
+  <details>
+    <summary>{{ _("See how card information is handled") }}</summary>
+    <dl class="kv small">
+      <dt>{{ _("Card number") }}</dt><dd>{{ _("Entered on Stripe's page. It does not pass through the sheepdog server and is not stored.") }}</dd>
+      <dt>{{ _("What is not sent to Stripe") }}</dt><dd>{{ _("The organization's name and the email addresses of the people who use this page.") }}</dd>
+      <dt>{{ _("To cancel") }}</dt><dd>{{ _("From “Payment method, receipts and cancellation” on this page, go to Stripe's page and cancel there.") }}</dd>
+    </dl>
+  </details>
+  {% endif %}
+</section>
+{% elif plan_tab == 'ticket' %}
+<section class="setp" id="ticket">
+  <h2>{{ _("Use a voucher (payment code)") }}</h2>
+  <p class="lead">{{ _("Enter the voucher code you received from PAPS to use the Standard plan without a card.") }}</p>
+  {% if owner %}
+  {% if plan.card and not plan.ending %}
+  <p class="planmsg">{{ _("You are paying by card now. If you first cancel from “Payment method, receipts and cancellation” on the “Current plan” tab, the voucher starts on the day the current period ends.") }}</p>
+  {% else %}
+  <form method="post" action="/settings/plan/ticket" class="onoff" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>{{ _("Code") }} <input type="text" name="code" required maxlength="40" size="24" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-family:Consolas,monospace;letter-spacing:.04em"></label>
+    <button class="btn" type="submit">{{ _("Use this code") }}</button>
+  </form>
+  {% endif %}
+  {% else %}
+  <p class="small muted" style="margin:12px 0 0">{{ _("Only the main administrator can enter a voucher.") }}</p>
+  {% endif %}
+  <ul class="notes">
+    <li>{{ _("One code can be used once, by one organization.") }}</li>
+    <li>{% if plan.on %}{{ _("The period starts on the day the current period ends.") }}{% else %}{{ _("The period starts on the day the code is used.") }}{% endif %}</li>
+  </ul>
+</section>
+{% elif plan_tab == 'points' %}
+<section class="setp" id="points">
+  <h2>{{ _("Buy more AI readings") }}</h2>
+  <p class="lead">{% if plan.pack_price %}{{ _("You can buy more readings for after the month's readings are used up. One pack is {pack} readings, {packprice}.", pack=plan.pack, packprice=plan.pack_price) }}{% else %}{{ _("You can buy more readings for after the month's readings are used up. One pack is {pack} readings.", pack=plan.pack) }}{% endif %}</p>
+  {% if owner %}
+  <form method="post" action="/settings/plan/points" class="onoff">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>{{ _("Packs") }} <select name="packs">{% for i in range(1, plan.max_packs + 1) %}<option value="{{ i }}">{{ _("{i} ({pack} readings)", i=i, pack=i * plan.pack) }}</option>{% endfor %}</select></label>
+    <button class="btn" type="submit">{{ _("Buy (to Stripe's page)") }}</button>
+  </form>
+  {% endif %}
+  <ul class="notes">
+    <li>{{ _("Readings you buy stay when the month changes. The month's readings are used first.") }}</li>
+  </ul>
+</section>
+{% elif plan_tab == 'hist' %}
+<section class="setp" id="hist">
+  <h2>{{ _("Purchase history") }}</h2>
+  <p class="lead">{{ _("What this organization bought by card or with a voucher.") }}</p>
+  {% if plan_hist.rows %}
+  {% set links = plan_hist.rows|selectattr('link')|list %}
+  <table class="buys">
+    <thead><tr><th>{{ _("Date") }}</th><th>{{ _("What was bought") }}</th><th class="num">{{ _("Amount") }}</th><th>{{ _("Paid by") }}</th>{% if links %}<th aria-label="{{ _("Receipt") }}"></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for r in plan_hist.rows %}
+      <tr><td>{{ r.day }}</td><td>{{ r.what }}{% if r.more %}<small>{{ r.more }}</small>{% endif %}</td><td class="num">{{ r.paid or '—' }}</td><td>{{ r.by }}</td>{% if links %}<td>{% if r.link %}<a href="{{ r.link }}" target="_blank" rel="noopener noreferrer">{{ _("Receipt") }}</a>{% endif %}</td>{% endif %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted" style="margin:12px 0">{{ _("Nothing has been bought yet.") }}</p>
+  {% endif %}
+  {% if plan_hist.late %}
+  <ul class="notes">
+    <li>{{ _("The payment service (Stripe) could not be reached just now, so the monthly charges of the Standard plan are not listed. Open this page again in a little while.") }}</li>
+  </ul>
+  {% if owner %}
+  <form method="post" action="/settings/plan/portal" style="margin:14px 0 0">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="ghost" type="submit">{{ _("See the monthly charges and receipts (Stripe's page)") }}</button>
+  </form>
+  {% endif %}
+  {% endif %}
+</section>
+{% endif %}
+
+{% elif sec == 'ai' and ai_offered %}
+<section class="setp" id="ai">
+  <h2>{{ _("AI analysis") }}</h2>
+  <p class="lead">{{ _("When suspicious activity is found, an AI (Claude, by Anthropic) reads it and explains what happened and what to do about it.") }}</p>
+  <div class="onoff">
+    <span class="st {{ 'ok' if tenant.ai_on else 'off' }}">{% if tenant.ai_on %}{{ _("AI analysis is on.") }}{% else %}{{ _("AI analysis is off.") }}{% endif %}</span>
+    {% if can_manage %}
+    <form method="post" action="/settings/ai">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="use" value="{{ '0' if tenant.ai_on else '1' }}">
+      <button class="{{ 'ghost' if tenant.ai_on else 'btn' }}" type="submit">{{ _('Turn off ##stop using') if tenant.ai_on else _('Turn on') }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {# how much is left: the month's readings as a meter (what was used, against what the month holds), and the readings on top as a figure #}
+  {% set q_used = [ai_left.used, ai_left.included]|min %}
+  {% set q_rest = ai_left.included - q_used %}
+  {% set q_low = q_rest * 5 <= ai_left.included %}
+  <div class="quota">
+    <div>
+      <span class="ql">{{ _("Left this month") }}</span>
+      <b class="qv">{{ _h("{n}<small> readings</small>", n=q_rest) }}</b>
+      <div class="qbar{{ ' low' if q_low }}" role="img" aria-label="{{ _('This month {qused} of {included} readings were used and {qrest} are left', included=ai_left.included, qused=q_used, qrest=q_rest) }}"><i style="width:{{ ([(100 * q_used / ai_left.included)|round|int, 2]|max) if q_used and ai_left.included else 0 }}%"></i></div>
+      <span class="qs">{{ _("{qused} of {included} used", included=ai_left.included, qused=q_used) }}{% if q_rest == 0 %} · <span class="st wait">{{ _("This month's readings are used up") }}</span>{% elif q_low %} · <span class="st wait">{{ _("Running low") }}</span>{% endif %}</span>
+      <span class="qs">{{ _("Up to {included} a month ({aiperpc} for each of the {other}, and at least {aimin} for a small organization)", included=ai_left.included, other=_('PCs in the plan ##label') if plan and plan.on else _('PCs'), aiperpc=ai_per_pc, aimin=ai_min) }}</span>
+    </div>
+    <div title="{{ _('{points} extra readings left', points=ai_left.points) }}">
+      <span class="ql">{{ _("Extra readings") }}</span>
+      <b class="qv">{{ _h("{n}<small> readings</small>", n=ai_left.points) }}</b>
+      <span class="qs">{{ _("Used after the month's readings are used up. They stay when the month changes.") }}</span>
+      {% if plan and plan.points %}<span class="qs"><a href="/settings?s=plan&amp;t=points">{{ _("Buy more readings") }}</a></span>{% endif %}
+    </div>
+  </div>
+  <ul class="notes">
+    <li>{{ _("Only when there is suspicious activity, the minimum necessary data is sent to Anthropic's AI. Names and email addresses are replaced with other text before sending.") }}</li>
+    <li>{{ _("What the AI sees as “an ordinary operation” is marked as handled automatically. You can review it later and move it back to “To handle”.") }}</li>
+    <li>{{ _("The AI never operates a PC.") }}</li>
+  </ul>
+  <details>
+    <summary>{{ _("See what is sent and how it is read") }}</summary>
+    <dl class="kv small">
+      <dt>{{ _("What is sent") }}</dt><dd>{{ _("The name of the rule that matched, the app's name and place, the command, the name of the company that signed the app, and parts hidden in the command turned back into a readable form.") }}</dd>
+      <dt>{{ _("What is replaced") }}</dt><dd>{{ _("User names (as far as folder names show them), PC names, file server names, email addresses, and the organization's name and mail domain. The organization's contact details and information about the people who use this page are not sent.") }}</dd>
+      <dt>{{ _("What cannot be replaced") }}</dt><dd>{{ _("A person's name written inside a command, as a file name for instance, is sent as it is. What was sent can always be checked under “Details” on the notice.") }}</dd>
+      <dt>{{ _("When it reads") }}</dt><dd>{{ _("Once, automatically, when new activity is found. Later activity of the same kind is read only when you press the button. The same content is read once and the result is reused.") }}</dd>
+      <dt>{{ _("The AI's assessment") }}</dt><dd>{{ _("What it sees as “an ordinary operation” is marked as handled, important ones included, and that PC goes back to “Protected”. What it sees as “worth checking” or “possibly dangerous” stays waiting for an administrator to decide. The AI can be wrong, so everything can be reviewed in the handled list at any time.") }}</dd>
+      <dt>{{ _("AI model") }}</dt><dd>{{ _("Chosen by the content. Important ones, ones with a part that cannot be turned back into a readable form, and ones that fetch a command from outside and run it are read by a model that reads more closely. Whichever model reads, one reading counts as one.") }}</dd>
+    </dl>
+  </details>
+</section>
+
+{% elif sec == 'share' and support_chat %}
+<section class="setp" id="share">
+  <h2>{{ _("Help improve detection") }}</h2>
+  <p class="lead">{{ _("sheepdog support looks only at what was recorded as suspicious activity, and uses it to respond to new attack methods and to reduce mistaken notices.") }}</p>
+  <div class="onoff">
+    <span class="st {{ 'ok' if tenant.share_at else 'off' }}">{% if tenant.share_at %}{{ _("You are helping (since {at})", at=tenant.share_at|when(now, false)) }}{% else %}{{ _("You are not helping now.") }}{% endif %}</span>
+    {% if can_manage %}
+    <form method="post" action="/settings/share">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="use" value="{{ '0' if tenant.share_at else '1' }}">
+      <button class="{{ 'ghost' if tenant.share_at else 'btn' }}" type="submit">{{ _('Stop helping') if tenant.share_at else _('Help') }}</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div><b>{{ _("What support looks at") }}</b>
+      <ul class="plain">
+        <li>{{ _("Records of suspicious activity (including those that have arrived so far)") }}</li>
+        <li>{{ _("In them: the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, and the AI's assessment") }}</li>
+      </ul></div>
+    <div><b>{{ _("What support does not look at") }}</b>
+      <ul class="plain">
+        <li>{{ _("The contents of documents, photos and emails") }}</li>
+        <li>{{ _("The screen, what you type, and the contents of pages you view") }}</li>
+        <li>{{ _("Everyday activity that was not recorded as suspicious") }}</li>
+      </ul></div>
+  </div>
+  <ul class="notes">
+    <li>{{ _h("<b>Names are made anonymous as far as possible before sheepdog support looks.</b> Names of people, PCs and the organization, and email addresses, are replaced with other words.") }}</li>
+    <li>{{ _("You can stop at any time. From then on, support cannot see any of it.") }}</li>
+    <li>{{ _("The same protection reaches you if you do not help. The more organizations help, the easier it is to notice new attack methods and improve everyone's protection.") }}</li>
+  </ul>
+  {% if newest %}
+  <details>
+    <summary>{{ _("See how it looks to support (the newest record)") }}</summary>
+    <div style="margin-top:10px">{% set c = newest %}{% include "_notice_content.html" %}</div>
+  </details>
+  {% endif %}
+</section>
+
+{% else %}
+<section class="setp">
+  <h2>{{ _("What is collected") }}</h2>
+  <div class="two" style="margin-bottom:0">
+    <div><b>{{ _("Collected") }}</b>
+      <ul class="plain">
+        <li>{% if tenant.solo %}{{ _("The PC's name, and the versions of Windows and sheepdog") }}{% else %}{{ _("The PC's name, the Windows user name, and the versions of Windows and sheepdog") }}{% endif %}</li>
+        <li>{{ _("Records of suspicious activity when it is found: the name of the app and how it was started, the address it connected to, the name of the setting or file that was changed") }}</li>
+        <li>{{ _("A regular message saying that the PC is running") }}</li>
+        <li>{{ _("Only when the person using the PC presses “Send diagnostics” on sheepdog's page: sheepdog's own state and the last part of sheepdog's log") }}</li>
+      </ul></div>
+    <div><b>{{ _("Not collected") }}</b>
+      <ul class="plain">
+        <li>{{ _("The contents of documents and emails") }}</li>
+        <li>{{ _("The contents of pages you view, and what you type") }}</li>
+        <li>{{ _("Images of the screen, the camera, the microphone") }}</li>
+      </ul></div>
+  </div>
+  {% if ai_offered and tenant.ai_on %}<p class="small muted" style="margin:12px 0 0">{{ _h("Because “AI analysis” is on, when there is suspicious activity the minimum necessary data is sent to Anthropic, with names replaced. <a href=\"/settings?s=ai\">See details</a>") }}</p>{% endif %}
+</section>
+<section class="setp">
+  <h2>{{ _("Need help?") }}</h2>
+  {% if support_chat %}
+  <p style="margin:0">{{ _h("If you are unsure what to decide or how to use this, <a href=\"/support\">contact sheepdog support</a>.") }}</p>
+  {% elif support_email %}
+  <p style="margin:0">{{ _h("If you are unsure what to decide or how to use this, <a href=\"mailto:{supportemail}\">ask sheepdog support</a> ({supportemail})", supportemail=support_email) }}</p>
+  {% else %}
+  <p style="margin:0" class="muted">{{ _("Ask sheepdog support (the contact from when sheepdog was introduced).") }}</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

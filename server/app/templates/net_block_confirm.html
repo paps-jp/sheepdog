@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set title = _("PCs") %}
+{% set nav = "pcs" %}
+{% block body %}
+<div class="card" style="max-width:680px">
+  <h2 style="font-size:18px">{{ _("Block “{name}”?", name=d.name) }}</h2>
+  <p class="mono" style="margin:0 0 10px">{{ d.mac }}{% if d.ip %} · {{ d.ip }}{% endif %}{% if d.kind %} · {{ d.kind }}{% endif %}</p>
+  <p style="margin:0">{{ _("Communication between the PC and this device is stopped. Nothing connects from the device to the PC or from the PC to the device.") }}</p>
+  <ul class="plain small" style="margin-top:12px">
+    <li>{{ _h("<b>It can be released.</b> You can undo it at any time from “Blocked devices” on this page.") }}</li>
+    <li>{{ _("Only communication between PCs with sheepdog and this device is stopped. Communication between this device and other devices or the internet stays as it is (this does not put the device off the network).") }}</li>
+    <li>{{ _("If you block a printer or a shared disk, it cannot be used from that PC.") }}</li>
+    <li>{{ _("The person's screen shows that an administrator blocked it. They cannot release it.") }}</li>
+    <li>{{ _("Devices are told apart by their hardware address (MAC address). A device that changes its address (common on smartphones) appears as a different device.") }}</li>
+    <li>{{ _("It takes a minute or two to reach the PC.") }}</li>
+  </ul>
+  <form method="post" action="/pcs/{{ agent.id }}/net/block" style="margin-top:16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mac" value="{{ d.mac }}">
+    <div class="small" style="display:flex;flex-direction:column;gap:6px;margin:0 0 14px">
+      <label><input type="radio" name="scope" value="pc" checked> {{ _("{agent} only", agent=pc_label(agent)) }}</label>
+      <label><input type="radio" name="scope" value="all"> {{ _("All PCs of the organization (including PCs added later)") }}</label>
+    </div>
+    {% if not can_block %}<div class="infobox small" style="margin:0 0 14px">{{ _h("<b>This PC has sheepdog {what}</b> Devices can be blocked from {minversion}. It will be blocked once the new version is installed.", what=agent.version or _('an old version'), minversion=min_version) }}</div>{% endif %}
+    <div class="row acts">
+      <button class="danger" type="submit">{{ _("Block") }}</button>
+      <a class="ghost" href="{{ back }}">{{ _("Cancel") }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{# The language of the pages: a list to choose from (GET /lang, routes/auth.py). Choosing one
+   sends the form at once (static/app.js); without scripts the button beside it does. The names
+   are each in their own language, so they read the same whatever the page is in. #}
+<form class="langs" method="get" action="/lang">
+  <select name="to" aria-label="Language" data-lang>{% for code, name in LANG_NAMES.items() %}<option value="{{ code }}" lang="{{ code }}"{% if code == lang() %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  <input type="hidden" name="next" value="{{ here }}">
+  <noscript><button type="submit">OK</button></noscript>
+</form>

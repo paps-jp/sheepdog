@@ -1,0 +1,19 @@
+{# Activity log: the newest lines of what the PC checked, or what sheepdog ended by itself there
+   (the PC's "view state" answer). feed_f: '' = everything, 'fp' = programs starting, 'kil' = ended. #}
+{% if feed_f == 'kil' %}
+  {% if kil %}
+  <div class="jscroll"><table class="feed">
+    <thead><tr><th>{{ _("When") }}</th><th>{{ _("What happened") }}</th><th>{{ _("App") }}</th><th>{{ _("Result") }}</th></tr></thead>
+    <tbody>{% for r in kil %}<tr{% if not r.ok %} class="hit"{% endif %}><td>{{ r.when }}</td><td>{{ r.what }}</td><td title="{{ r.image }}">{{ r.prog }}</td><td>{{ r.res }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% elif kil is not none %}<div class="none">{{ _("sheepdog has not stopped any apps automatically.") }}</div>
+  {% elif v_can %}<div class="none">{{ _("Not received yet.") }}</div>{% endif %}
+{% elif feed %}
+  <div class="jscroll"><table class="feed">
+    <thead><tr><th>{{ _("Time") }}</th><th>{{ _("Activity checked") }}</th><th>{{ _("Result") }}</th></tr></thead>
+    <tbody>{% for r in feed %}<tr{% if r.hit %} class="hit"{% endif %}><td>{{ r.t }}</td><td>{{ r.s }}</td><td>{{ _('Recorded') if r.hit else _('OK') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+{% elif feed is not none %}<div class="none">{{ _('No app starts have been checked yet.') if feed_f == 'fp' else _('Nothing has been checked yet.') }}</div>
+{% elif pc_stopped %}<div class="none">{{ _("Monitoring of this PC has stopped, so there are no records.") }}</div>
+{% elif v_can %}<div class="none">{% if can_manage %}{{ _("Asking the PC. The answer appears here when it arrives.") }}{% else %}{{ _("Not received yet. It is fetched while an administrator has this page open.") }}{% endif %}</div>
+{% endif %}

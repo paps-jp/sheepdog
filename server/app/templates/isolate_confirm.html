@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set title = _("PCs") %}
+{% set nav = "pcs" %}
+{% block body %}
+<div class="card" style="max-width:640px">
+  <h2 style="font-size:18px">{{ _("Disconnect {agent} from the network?", agent=pc_label(agent)) }}</h2>
+  <p style="margin:0">{{ _("Once disconnected, this PC cannot reach the internet or the organization's network. Email and file sharing stop working too.") }}</p>
+  <div class="warnbox">{{ _h("<b>To undo it</b> {isolationnote}", isolationnote=isolation_note) }}</div>
+  <ul class="plain small" style="margin-top:12px">
+    <li>{{ _("Tell the person using it by phone or in person (email and chat will not reach them).") }}{% if tenant.contact_phone %}{{ sp() }}{{ _("The PC's screen shows the administrator's contact ({contactname} {contactphone}).", contactname=tenant.contact_name, contactphone=tenant.contact_phone) }}{% endif %}</li>
+    <li>{{ _("Restarting the PC does not end the disconnection. For a short while right after startup, however, it may reach the network.") }}</li>
+    {% if offline %}<li>{{ _h("<b>This PC does not seem to be connected right now.</b> It will be disconnected the next time it connects. Until then you can cancel.") }}</li>{% endif %}
+  </ul>
+  <form method="post" action="/pcs/{{ agent.id }}/isolate" class="row acts" style="margin-top:16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="state" value="on">
+    <button class="danger" type="submit">{{ _("Disconnect") }}</button>
+    <a class="ghost" href="/pcs/{{ agent.id }}">{{ _("Cancel") }}</a>
+  </form>
+</div>
+{% endblock %}

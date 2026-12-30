@@ -1,0 +1,336 @@
+# sheepdog management server: the production setup
+#
+#   app      FastAPI (gunicorn + uvicorn workers). Opens no port to the outside
+#   db       MariaDB. Opens no port to the outside, and sits on a network with no way out either
+#   proxy    nginx. TLS, rate limits, the limit on the size of a request, HSTS
+#   backup   takes a dump every day and keeps a number of generations
+#   purge    every day deletes alerts and command records past their retention
+#
+# Settings and secret values are in server/.env (sample: server/.env.example). Always go through deploy/dc.sh:
+#     cd server && deploy/dc.sh up -d --build
+# The procedure is in docs/server-ops.ja.md (Japanese).
+#
+# COMPOSE_PROFILES in .env chooses the entrance from the outside (with none chosen, no entrance is started):
+#     direct               TLS ends on this server. The certificate goes in deploy/certs/
+#     direct,letsencrypt   the above, and the Let's Encrypt certificate is renewed automatically
+#     tunnel               Cloudflare Tunnel. This server opens no port
+#     behind               behind another entrance (Caddy or the like) that holds 80 and 443 on the same server.
+#                          No port is opened. It joins the Docker network of that entrance (EDGE_NETWORK)
+
+name: sheepdog
+
+x-logging: &logging
+  # Docker keeps the containers' standard output in JSON files and rotates them by size (at most 20MB x 10 a service)
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "10"
+
+x-app-env: &app-env
+  SHEEPDOG_ENV: prod
+  SHEEPDOG_SECRET_KEY: ${SHEEPDOG_SECRET_KEY:?server/.env に SHEEPDOG_SECRET_KEY を入れる}
+  # the password is handed over separately, not put in the URL (symbols in it then break nothing)
+  SHEEPDOG_DB_URL: mysql+pymysql://sheepdog@db:3306/sheepdog?charset=utf8mb4
+  SHEEPDOG_DB_PASSWORD: ${DB_PASSWORD:?server/.env に DB_PASSWORD を入れる}
+  SHEEPDOG_ALLOWED_HOSTS: ${SHEEPDOG_HOSTNAME:?server/.env に SHEEPDOG_HOSTNAME を入れる}
+  SHEEPDOG_SESSION_HOURS: ${SHEEPDOG_SESSION_HOURS:-12}
+  SHEEPDOG_ENROLL_TTL_H: ${SHEEPDOG_ENROLL_TTL_H:-168}
+  SHEEPDOG_RETAIN_ALERT_DAYS: ${SHEEPDOG_RETAIN_ALERT_DAYS:-0}
+  SHEEPDOG_RETAIN_COMMAND_DAYS: ${SHEEPDOG_RETAIN_COMMAND_DAYS:-0}
+  SHEEPDOG_RETAIN_LOOKUP_DAYS: ${SHEEPDOG_RETAIN_LOOKUP_DAYS:-30}
+  # ---- console: invites and mail notifications ----
+  # the address of this console, as written in mails and invite links. The entrance is https only, so it is made from the name
+  SHEEPDOG_PUBLIC_URL: https://${SHEEPDOG_HOSTNAME}
+  SHEEPDOG_INVITE_TTL_H: ${SHEEPDOG_INVITE_TTL_H:-168}
+  # the setup link sent to the person who uses a PC (/setup/...): how long it works, and how many mails one organization may send from this server in an hour
+  SHEEPDOG_SETUP_LINK_TTL_H: ${SHEEPDOG_SETUP_LINK_TTL_H:-168}
+  SHEEPDOG_SETUP_MAIL_PER_HOUR: ${SHEEPDOG_SETUP_MAIL_PER_HOUR:-20}
+  # if either SMTP_HOST or SMTP_FROM is empty, no mail is sent: it is only written to the log
+  SHEEPDOG_SMTP_HOST: ${SHEEPDOG_SMTP_HOST:-}
+  SHEEPDOG_SMTP_PORT: ${SHEEPDOG_SMTP_PORT:-0}
+  SHEEPDOG_SMTP_SECURITY: ${SHEEPDOG_SMTP_SECURITY:-starttls}
+  SHEEPDOG_SMTP_USER: ${SHEEPDOG_SMTP_USER:-}
+  SHEEPDOG_SMTP_PASSWORD: ${SHEEPDOG_SMTP_PASSWORD:-}
+  SHEEPDOG_SMTP_FROM: ${SHEEPDOG_SMTP_FROM:-}
+  SHEEPDOG_NOTIFY_WINDOW_MIN: ${SHEEPDOG_NOTIFY_WINDOW_MIN:-60}
+  SHEEPDOG_NOTIFY_MAX_PER_HOUR: ${SHEEPDOG_NOTIFY_MAX_PER_HOUR:-20}
+  SHEEPDOG_SUPPORT_EMAIL: ${SHEEPDOG_SUPPORT_EMAIL:-}
+  SHEEPDOG_SOURCE_URL: ${SHEEPDOG_SOURCE_URL:-}
+  # "Support" on the console: 1 = shown. How soon an answer can be expected (business days)
+  SHEEPDOG_SUPPORT_CHAT: ${SHEEPDOG_SUPPORT_CHAT:-}
+  SHEEPDOG_SUPPORT_DAYS: ${SHEEPDOG_SUPPORT_DAYS:-2}
+  # where the installer handed out by "Add a PC" on the console (sheepdog-<version>.zip) is (path inside the container)
+  SHEEPDOG_INSTALLER_DIR: /srv/installer
+  SHEEPDOG_TZ_OFFSET_MIN: ${SHEEPDOG_TZ_OFFSET_MIN:-540}
+
+# Analysis by AI (Claude), and paying for the plan (Stripe). Only the app holds the keys (purge is not given them).
+# With all of them empty, those features are not on the pages. The values are explained in server/.env.example
+x-app-paid: &app-paid
+  # the Claude API key. Empty = the AI analysis says that it cannot be used now
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  # organizations that may use the AI without paying (a trial): empty = none, all, or organization numbers separated by commas
+  SHEEPDOG_AI_TENANTS: ${SHEEPDOG_AI_TENANTS:-}
+  # the Teams address that is told when a message to support has come (a secret), and the page where it is answered. Empty = nobody is told
+  SHEEPDOG_SUPPORT_HOOK: ${SHEEPDOG_SUPPORT_HOOK:-}
+  SHEEPDOG_SUPPORT_DESK_URL: ${SHEEPDOG_SUPPORT_DESK_URL:-}
+  # organizations that are shown "Reset for testing" on the settings page: empty = none, all, or organization numbers separated by commas
+  SHEEPDOG_DEBUG_TENANTS: ${SHEEPDOG_DEBUG_TENANTS:-}
+  # the model that reads. Empty = the application chooses by what is in the notice (defaults in app/config.py)
+  SHEEPDOG_AI_MODEL: ${SHEEPDOG_AI_MODEL:-}
+  SHEEPDOG_AI_MODEL_LIGHT: ${SHEEPDOG_AI_MODEL_LIGHT:-claude-haiku-5-5}
+  SHEEPDOG_AI_MODEL_STANDARD: ${SHEEPDOG_AI_MODEL_STANDARD:-claude-opus-5-6}
+  SHEEPDOG_AI_MODEL_DEEP: ${SHEEPDOG_AI_MODEL_DEEP:-claude-opus-5-6}
+  SHEEPDOG_AI_PER_PC: ${SHEEPDOG_AI_PER_PC:-10}
+  SHEEPDOG_AI_MIN: ${SHEEPDOG_AI_MIN:-30}
+  SHEEPDOG_AI_CACHE_DAYS: ${SHEEPDOG_AI_CACHE_DAYS:-30}
+  SHEEPDOG_AI_TIMEOUT_S: ${SHEEPDOG_AI_TIMEOUT_S:-120}
+  # Stripe. The page of the plan is not shown until the first 3 are all filled in. The webhook address is https://<SHEEPDOG_HOSTNAME>/stripe/webhook
+  SHEEPDOG_STRIPE_KEY: ${SHEEPDOG_STRIPE_KEY:-}
+  SHEEPDOG_STRIPE_WEBHOOK_SECRET: ${SHEEPDOG_STRIPE_WEBHOOK_SECRET:-}
+  SHEEPDOG_STRIPE_PRICE_PC: ${SHEEPDOG_STRIPE_PRICE_PC:-}
+  SHEEPDOG_STRIPE_PRICE_POINTS: ${SHEEPDOG_STRIPE_PRICE_POINTS:-}
+  SHEEPDOG_POINTS_PER_PACK: ${SHEEPDOG_POINTS_PER_PACK:-100}
+  SHEEPDOG_STRIPE_VERSION: ${SHEEPDOG_STRIPE_VERSION:-}
+
+x-proxy: &proxy
+  image: ${NGINX_IMAGE:-nginx:alpine}
+  restart: unless-stopped
+  entrypoint: ["/bin/sh", "/etc/nginx/sheepdog/start.sh"]
+  environment:
+    SHEEPDOG_HOSTNAME: ${SHEEPDOG_HOSTNAME:?server/.env に SHEEPDOG_HOSTNAME を入れる}
+  depends_on:
+    - app
+  networks:
+    - front
+  security_opt:
+    - no-new-privileges:true
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 10s
+  logging: *logging
+
+services:
+  db:
+    image: ${MARIADB_IMAGE:-mariadb:11.8}
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: sheepdog
+      MARIADB_USER: sheepdog
+      MARIADB_PASSWORD: ${DB_PASSWORD:?server/.env に DB_PASSWORD を入れる}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?server/.env に DB_ROOT_PASSWORD を入れる}
+      # when the image's version was raised, the system tables are upgraded (mariadb-upgrade) at start
+      MARIADB_AUTO_UPGRADE: "1"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - back
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    stop_grace_period: 1m
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  app:
+    # an image built on this server. It is never pulled from a registry (it is built when it is not there)
+    image: sheepdog-app:${SHEEPDOG_VERSION:-local}
+    pull_policy: never
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: [*app-env, *app-paid]
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-4}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - front
+      - back
+    expose:
+      - "8099"
+    volumes:
+      # where the installer to hand out is (read only). Put sheepdog-<version>.zip here and it can be taken from the console.
+      # The app is not root, so the file has to be readable by everybody (chmod 644). docs/server-ops.ja.md section 4.5
+      - ${INSTALLER_DIR:-./installer}:/srv/installer:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # the app answers and reaches the DB. Host is sent as an allowed name (the app refuses any other)
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8099/healthz', headers={'Host': os.environ['SHEEPDOG_ALLOWED_HOSTS'].split(',')[0].strip()}), timeout=4)"
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 40s
+    stop_grace_period: 40s
+    logging: *logging
+
+  # ---- entrance 1: TLS ends on this server (80 and 443 are open to the outside) ----
+  proxy:
+    <<: *proxy
+    profiles: ["direct"]
+    command: ["direct"]
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${HTTP_PORT:-80}:80"
+      - "${BIND_ADDRESS:-0.0.0.0}:${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./nginx:/etc/nginx/sheepdog:ro
+      - ./certs:/etc/nginx/certs:ro
+      - acme_webroot:/var/www/acme:ro
+
+  # Gets and renews the Let's Encrypt certificate. The first one: "deploy/dc.sh run --rm certbot issue"
+  certbot:
+    profiles: ["letsencrypt"]
+    image: ${CERTBOT_IMAGE:-certbot/certbot:latest}
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/scripts/certbot.sh"]
+    command: ["renew-loop"]
+    environment:
+      SHEEPDOG_HOSTNAME: ${SHEEPDOG_HOSTNAME:?server/.env に SHEEPDOG_HOSTNAME を入れる}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
+      LETSENCRYPT_STAGING: ${LETSENCRYPT_STAGING:-0}
+    volumes:
+      - ./scripts/certbot.sh:/scripts/certbot.sh:ro
+      - ./certs:/certs
+      - ./certs/letsencrypt:/etc/letsencrypt
+      - acme_webroot:/var/www/acme
+    networks:
+      - front
+    logging: *logging
+
+  # ---- entrance 2: Cloudflare Tunnel (outgoing connections only; no port is opened) ----
+  proxy-tunnel:
+    <<: *proxy
+    profiles: ["tunnel"]
+    command: ["tunnel"]
+    volumes:
+      - ./nginx:/etc/nginx/sheepdog:ro
+
+  # On the Cloudflare side, send the public name to http://proxy-tunnel:8080
+  cloudflared:
+    profiles: ["tunnel"]
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - proxy-tunnel
+    networks:
+      - front
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # ---- entrance 3: behind another entrance on the same server (no port is opened) ----
+  # On the side of the entrance in front, send the public name to http://sheepdog-proxy:8080
+  proxy-behind:
+    <<: *proxy
+    profiles: ["behind"]
+    command: ["behind"]
+    volumes:
+      - ./nginx:/etc/nginx/sheepdog:ro
+    networks:
+      front: {}
+      edge:
+        aliases:
+          - sheepdog-proxy
+
+  # ---- daily jobs ----
+  backup:
+    image: ${MARIADB_IMAGE:-mariadb:11.8}
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/daily.sh"]
+    command: ["${BACKUP_AT:-03:15}", "/bin/bash", "/scripts/backup.sh", "run"]
+    environment:
+      TZ: ${TZ:-Asia/Tokyo}
+      DB_HOST: db
+      DB_NAME: sheepdog
+      DB_USER: sheepdog
+      DB_PASSWORD: ${DB_PASSWORD:?server/.env に DB_PASSWORD を入れる}
+      BACKUP_KEEP_DAILY: ${BACKUP_KEEP_DAILY:-14}
+      BACKUP_KEEP_WEEKLY: ${BACKUP_KEEP_WEEKLY:-8}
+      # if there is no dump from the last 26 hours at start, one is taken at once, without waiting for the time
+      DAILY_START_CHECK: /bin/bash /scripts/backup.sh check
+    volumes:
+      - ./scripts:/scripts:ro
+      - ${BACKUP_DIR:?server/.env に BACKUP_DIR (ダンプを置く、このサーバ上の絶対パス) を入れる}:/backups
+    tmpfs:
+      - /tmp
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - back
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # there is a new dump from the last 26 hours
+      test: ["CMD", "/bin/bash", "/scripts/backup.sh", "check"]
+      interval: 10m
+      timeout: 10s
+      retries: 1
+      start_period: 10m
+    logging: *logging
+
+  purge:
+    # uses the same image as app. Only app builds it (two building at the same time would collide)
+    image: sheepdog-app:${SHEEPDOG_VERSION:-local}
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/scripts/daily.sh"]
+    command: ["${PURGE_AT:-04:15}", "python", "/app/tools/purge_old.py"]
+    environment:
+      <<: *app-env
+      TZ: ${TZ:-Asia/Tokyo}
+    volumes:
+      - ./scripts/daily.sh:/scripts/daily.sh:ro
+      - ../tools/purge_old.py:/app/tools/purge_old.py:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - back
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+networks:
+  # the entrance and the app
+  front: {}
+  # the app and the DB. internal: nothing gets out from this network
+  back:
+    internal: true
+  # used only by behind: the existing network that the entrance in front is on (not created here)
+  edge:
+    external: true
+    name: ${EDGE_NETWORK:-sheepdog_edge}
+
+volumes:
+  db_data:
+  acme_webroot:

@@ -1,0 +1,25 @@
+
+# ---- port 443 (added by start.sh once certs/fullchain.pem and certs/privkey.pem exist) ----
+# Any other name, or the bare address: refuse the handshake and show no certificate.
+server {
+    listen 443 ssl default_server;
+    ssl_reject_handshake on;
+}
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${SHEEPDOG_HOSTNAME};
+    access_log /var/log/nginx/access.log sheepdog if=$sd_loggable;
+
+    ssl_certificate     /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+    # TLS 1.2 and 1.3 with forward secrecy and AEAD only. Windows 10 and 11 (WinHTTP) have these.
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache   shared:sd_tls:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    include /etc/nginx/sheepdog/locations.inc;
+}

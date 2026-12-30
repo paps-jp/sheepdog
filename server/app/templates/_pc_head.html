@@ -1,0 +1,20 @@
+{# The top of every page of one PC: how it stands (the band), and its parts as tabs - the same
+   parts, under the same names, as the page of the PC itself (ui/index.html).
+   ptab: home | log | hist | apps | net | guard | about. #}
+{% set base = '/pcs/' ~ agent.id %}
+<div class="show-s"><a class="back" href="/"><svg class="ic chev" aria-hidden="true"><use href="#i-chev"></use></svg>{{ _("List of PCs") }}</a></div>
+<div class="hero slim {{ {'ok': 'ok', 'wait': 'mid', 'bad': 'warn', 'off': 'off'}.get(row.st, 'off') }}">
+  <svg class="ic" aria-hidden="true"><use href="#i-pc"></use></svg>
+  <div>
+    <h1 class="big">{{ pc_label(agent) }}</h1>
+    <div><span class="mk">{{ row.text }}</span>{{ _("{hostname} · last contact {lastseen}", hostname=agent.hostname, lastseen=agent.last_seen|when(now)) }}</div>
+  </div>
+  {% if can_manage and row.iso in ('', 'failed') %}<div class="sp"><a class="small" href="{{ base }}/remove" aria-label="{{ _('Remove {pc} from the list', pc=pc_label(agent)) }}">{{ _("Remove from the list") }}</a></div>{% endif %}
+</div>
+<nav class="tabs ptabs" aria-label="{{ _('Views of this PC') }}">
+  {% for k, word, href in (('home', _('Home'), base), ('log', _('Activity log'), base ~ '/log'), ('hist', _('Detection history'), base ~ '/hist'),
+                           ('apps', _('Running apps'), base ~ '/apps'), ('net', _('Network devices'), base ~ '/net'),
+                           ('guard', _('PC security'), base ~ '/guard'), ('about', _('Details'), base ~ '/about')) %}
+  <a href="{{ href }}"{% if ptab == k %} class="on" aria-current="page"{% endif %}>{{ word }}</a>
+  {% endfor %}
+</nav>

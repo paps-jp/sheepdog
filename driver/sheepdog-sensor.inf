@@ -1,0 +1,66 @@
+;
+; sheepdog-sensor.inf - sheepdog EDR kernel sensor
+;   Minifilter (Activity Monitor altitude 385200) + process/thread/object callbacks + WFP.
+;   Software-only driver, no PnP device.
+;
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = ActivityMonitor
+ClassGuid   = {b86dff51-a31e-4bac-b3cf-e8cfe75c9fc2}
+Provider    = %ProviderName%
+DriverVer   = 12/25/2026,1.1.0.0
+CatalogFile = sheepdog-sensor.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%
+
+[SourceDisksFiles.amd64]
+sheepdog-sensor.sys = 1
+
+[SourceDisksFiles.arm64]
+sheepdog-sensor.sys = 1
+
+[DefaultInstall.NTamd64]
+OptionDesc = %ServiceDesc%
+CopyFiles  = DriverCopyFiles
+
+[DefaultInstall.NTamd64.Services]
+AddService = %ServiceName%,2,ServiceInstall
+
+[DefaultInstall.NTarm64]
+OptionDesc = %ServiceDesc%
+CopyFiles  = DriverCopyFiles
+
+[DefaultInstall.NTarm64.Services]
+AddService = %ServiceName%,2,ServiceInstall
+
+[DriverCopyFiles]
+sheepdog-sensor.sys
+
+[ServiceInstall]
+DisplayName    = %ServiceDesc%
+Description    = %ServiceDesc%
+ServiceType    = 2                          ; SERVICE_FILE_SYSTEM_DRIVER
+StartType      = 3                          ; SERVICE_DEMAND_START
+ErrorControl   = 1                          ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %13%\sheepdog-sensor.sys
+LoadOrderGroup = "FSFilter Activity Monitor"
+AddReg         = ServiceAddReg
+
+[ServiceAddReg]
+HKR, "Instances",                   "DefaultInstance", 0x00000000, %DefaultInstance%
+HKR, "Instances\"%DefaultInstance%, "Altitude",        0x00000000, %Altitude%
+HKR, "Instances\"%DefaultInstance%, "Flags",           0x00010001, 0
+
+[Strings]
+ProviderName    = "PAPS, N.P.O."
+DiskName        = "sheepdog-sensor Installation Disk"
+ServiceName     = "sheepdogsensor"
+ServiceDesc     = "sheepdog EDR kernel sensor"
+DefaultInstance = "sheepdog-sensor Instance"
+Altitude        = "385200"

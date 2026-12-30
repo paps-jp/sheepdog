@@ -1,0 +1,187 @@
+{
+ "_about": "what /api/apps answers: running programs of each kind, some first seen lately, one with markup in its name",
+ "now": 1800000000,
+ "new_days": 7,
+ "at": 1799999996,
+ "since": 1799740800,
+ "hidden": 2,
+ "cut": 0,
+ "apps": [
+  {
+   "s": 2,
+   "k": 0,
+   "c": 14,
+   "t": 1799992800,
+   "f": 1799740820,
+   "b": 1,
+   "p": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+   "n": "Google Chrome",
+   "o": "Google LLC"
+  },
+  {
+   "s": 2,
+   "k": 2,
+   "c": 1,
+   "t": 1799970000,
+   "f": 1799740820,
+   "b": 1,
+   "p": "C:\\Windows\\explorer.exe",
+   "n": "エクスプローラー",
+   "o": "Microsoft Corporation"
+  },
+  {
+   "s": 2,
+   "k": 2,
+   "c": 62,
+   "t": 1799969900,
+   "f": 1799740820,
+   "b": 1,
+   "p": "C:\\Windows\\System32\\svchost.exe",
+   "n": "Host Process for Windows Services",
+   "o": "Microsoft Corporation"
+  },
+  {
+   "s": 2,
+   "k": 2,
+   "c": 5,
+   "t": 1799971000,
+   "f": 1799740820,
+   "b": 1,
+   "p": "C:\\Windows\\System32\\RuntimeBroker.exe",
+   "n": "Runtime Broker",
+   "o": "Microsoft Corporation"
+  },
+  {
+   "s": 2,
+   "k": 1,
+   "c": 9,
+   "t": 1799996400,
+   "f": 1799740820,
+   "b": 1,
+   "p": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+   "n": "Microsoft Edge",
+   "o": "Microsoft Corporation"
+  },
+  {
+   "s": 2,
+   "k": 1,
+   "c": 1,
+   "t": 1799998200,
+   "f": 1799780800,
+   "b": 0,
+   "p": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+   "n": "Microsoft Word",
+   "o": "Microsoft Corporation"
+  },
+  {
+   "s": 2,
+   "k": 0,
+   "c": 1,
+   "t": 1799969950,
+   "f": 1799740820,
+   "b": 1,
+   "p": "C:\\Program Files\\sheepdog\\sheepdog.exe",
+   "n": "sheepdog パソコンの見守り (サービス)",
+   "o": "PAPS, N.P.O."
+  },
+  {
+   "s": 2,
+   "k": 0,
+   "c": 1,
+   "t": 1799970100,
+   "f": 1799740820,
+   "b": 1,
+   "p": "C:\\Program Files\\sheepdog\\sheepdogw.exe",
+   "n": "sheepdog パソコンの見守り",
+   "o": "PAPS, N.P.O."
+  },
+  {
+   "s": 2,
+   "k": 0,
+   "c": 1,
+   "t": 1799999100,
+   "f": 1799999100,
+   "b": 0,
+   "p": "C:\\Users\\tanaka\\AppData\\Local\\Programs\\会計くん\\kaikei.exe",
+   "n": "会計くん",
+   "o": "株式会社サンプル会計"
+  },
+  {
+   "s": 2,
+   "k": 3,
+   "c": 1,
+   "t": 1799996000,
+   "f": 1799740820,
+   "b": 1,
+   "p": "C:\\Program Files\\WindowsApps\\SampleSoft.OekakiNote_2.1.0.0_x64__abcd1234efgh5\\OekakiNote.exe",
+   "n": "おえかきノート",
+   "o": "サンプルソフト合同会社"
+  },
+  {
+   "s": 1,
+   "k": 0,
+   "c": 1,
+   "t": 1799999760,
+   "f": 1799999760,
+   "b": 0,
+   "p": "C:\\Users\\tanaka\\Downloads\\pdf-tool-setup.exe",
+   "n": "PDF Tool Setup",
+   "o": ""
+  },
+  {
+   "s": 1,
+   "k": 0,
+   "c": 1,
+   "t": 1799995000,
+   "f": 1799740820,
+   "b": 1,
+   "p": "C:\\Users\\tanaka\\Desktop\\tools\\meibo-henkan.exe",
+   "n": "",
+   "o": ""
+  },
+  {
+   "s": 3,
+   "k": 0,
+   "c": 0,
+   "t": 0,
+   "f": 1799910600,
+   "b": 0,
+   "p": "C:\\Users\\tanaka\\AppData\\Local\\Temp\\is-9KQ2A.tmp\\updater.tmp",
+   "n": "Setup/Uninstall",
+   "o": ""
+  },
+  {
+   "s": 0,
+   "k": 0,
+   "c": 1,
+   "t": 1799999400,
+   "f": 1799999400,
+   "b": 0,
+   "p": "D:\\share\\viewer.exe",
+   "n": "",
+   "o": ""
+  },
+  {
+   "s": 1,
+   "k": 0,
+   "c": 0,
+   "t": 0,
+   "f": 1799827200,
+   "b": 0,
+   "p": "C:\\Users\\tanaka\\Downloads\\<img src=x onerror=alert(1)>.exe",
+   "n": "<b>請求書</b>",
+   "o": ""
+  },
+  {
+   "s": 1,
+   "k": 0,
+   "c": 0,
+   "t": 0,
+   "f": 1799913600,
+   "b": 0,
+   "p": "C:\\Program Files\\7-Zip\\7zFM.exe",
+   "n": "7-Zip File Manager",
+   "o": ""
+  }
+ ]
+}

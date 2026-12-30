@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set title = _("Invitation") %}
+{% block auth %}
+<div class="card">
+{% if invite %}
+<h2>{{ _("Join the admin page of “{name}”", name=tenant.name) }}</h2>
+<p class="muted small" style="margin:0">{{ _("Role: {role}", role=ROLE_WORDS.get(invite.role, invite.role)) }}{% if invite.role == 'viewer' %} {{ _("(can see how things are)") }}{% else %} {{ _("(can handle notices and change settings)") }}{% endif %}</p>
+<form method="post" action="/invite/{{ token }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="email">{{ _("Email address") }}</label><input id="email" type="email" value="{{ invite.email }}" autocomplete="username" readonly>
+  <label for="name">{{ _("Name (shown on the page)") }}</label><input id="name" name="name" type="text" maxlength="80" autocomplete="name">
+  <label for="password">{{ _("Password ({minpw} characters or more)", minpw=min_pw) }}</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="{{ min_pw }}" required>
+  <button class="btn" type="submit">{{ _("Join") }}</button>
+</form>
+{% else %}
+<h2>{{ _("This invitation cannot be used") }}</h2>
+<p style="margin:0">{{ _("It has expired, has already been used, or was revoked. Ask the person who invited you to invite you again.") }}</p>
+<p style="margin:14px 0 0"><a href="/login">{{ _("Go to the login page") }}</a></p>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set title = _("PCs") %}
+{% set nav = "pcs" %}
+{% block body %}
+<div class="card" style="max-width:680px">
+  <h2 style="font-size:18px">{{ _("Keep what “{title}” launches out of “To check”?", title=e.title) }}</h2>
+  <p style="margin:0 0 4px"><span class="mono">{{ e.file }}</span> {{ _("· Signature: {signer}", signer=e.signer) }}</p>
+  <p style="margin:10px 0 0">{{ _("What this app launches will no longer be listed under “To check”.") }}{% if n %}{{ sp() }}{{ _("On {agent}, {n} leave the list now.", agent=pc_label(agent), n=n) }}{% else %}{{ _("On {agent}, nothing leaves the list right now.", agent=pc_label(agent)) }}{% endif %}</p>
+  <ul class="plain small" style="margin-top:12px">
+    <li>{{ _h("<b>Nothing disappears.</b> What leaves can always be seen under “Running” and under “Launchers kept out of “To check”” in “Other lists”. “Prevent from starting” and “Quarantine” work as before.") }}</li>
+    <li>{{ _h("<b>Only apps in places that only an administrator can write to (Program Files and the Windows folder) leave the list.</b> Things in a user's folders, such as Downloads or temporary folders, stay under “To check” even when this app launched them.") }}</li>
+    <li>{{ _("This app is told apart by file name and signature. If an update moves it, it is still treated as the same app.") }}</li>
+    <li>{{ _("This applies to the lists of all PCs of this organization.") }}</li>
+    <li>{{ _h("<b>It can be released.</b> You can undo it at any time from “Launchers kept out of “To check”” under “Other lists” on the “Running apps” page.") }}</li>
+    <li>{{ _("This has nothing to do with detecting suspicious activity. If this app or what it launches does something suspicious, you are told as before.") }}</li>
+  </ul>
+  <form method="post" action="/pcs/{{ agent.id }}/apps/from" class="row acts" style="margin-top:16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="key" value="{{ e.key }}">
+    <button type="submit">{{ _("Keep them out") }}</button>
+    <a class="ghost" href="{{ back }}">{{ _("Cancel") }}</a>
+  </form>
+</div>
+{% endblock %}

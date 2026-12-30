@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set title = _("Search records") %}
+{% set nav = "search" %}
+{% block body %}
+<div class="card">
+  <h2>{{ _("Search the PCs' records for a word") }}</h2>
+  <p style="margin:0">{{ _("Each PC keeps 7 days of records, such as the apps it started, on itself. Enter part of a file name or place, or a fingerprint (SHA-256), and the PCs check whether any line contains it.") }}</p>
+  {% if can_manage %}
+  <form method="post" action="/search" style="margin-top:12px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="fields">
+      <div style="flex:3"><label for="q">{{ _("Words to search for") }}</label><input id="q" name="q" type="text" minlength="3" maxlength="100" required value="{{ q }}" placeholder="{{ _('Example: setup_free.exe') }}"></div>
+      <div><label for="days">{{ _("How far back") }}</label><select id="days" name="days">{% for d in days %}<option value="{{ d }}"{% if d == 7 %} selected{% endif %}>{{ _('24 hours') if d == 1 else _('{n} days', n=d) }}</option>{% endfor %}</select></div>
+      <div><label for="pc">{{ _("Which PC") }}</label><select id="pc" name="pc"><option value="">{{ _("All PCs ({pcs})", pcs=pcs|length) }}</option>{% for a in pcs %}<option value="{{ a.id }}">{{ pc_label(a) }}</option>{% endfor %}</select></div>
+      <div class="fit"><button class="btn" type="submit">{{ _("Search") }}</button></div>
+    </div>
+  </form>
+  {% else %}
+  <p class="small muted" style="margin:12px 0 0">{{ _("Only administrators can search. Earlier results can be seen below.") }}</p>
+  {% endif %}
+  <details>
+    <summary>{{ _("What is recorded, and what reaches the admin server") }}</summary>
+    <p class="small" style="margin:8px 0 0">{{ _h("<b>What is recorded:</b> app starts (place, how it was started, the app's fingerprint), changes to important Windows settings, files that can run (apps and scripts) being created, and what was found as suspicious activity. The contents of documents and emails, the screen and what is typed are not recorded.") }}</p>
+    <p class="small" style="margin:6px 0 0">{{ _h("<b>What reaches the admin server:</b> the records stay on the PC and are normally not sent. When you search here (or press “Fetch the records around it” on a notice), only the matching lines arrive: per search, up to the newest 500 lines per PC.") }}{% if keep_days %}{{ sp() }}{{ _("What arrived is deleted after {keepdays} days.", keepdays=keep_days) }}{% endif %}</p>
+    <p class="small" style="margin:6px 0 0">{{ _h("<b>What a fingerprint (SHA-256) is:</b> a 64-character number worked out from a file's contents. The same contents give the same number even under another name, so you can check “did the same file run on other PCs too”.") }}</p>
+  </details>
+</div>
+
+<div class="card">
+  <h2>{{ _("Earlier searches") }}</h2>
+  {% if asked %}
+  <table class="small stack">
+    <thead><tr><th>{{ _("When") }}</th><th>{{ _("Searched for") }}</th><th>{{ _("Answers") }}</th><th>{{ _("Lines found") }}</th></tr></thead>
+    <tbody>
+    {% for a in asked %}
+      <tr><td class="muted">{{ a.at|when(now) }}</td><td><a href="/search/{{ a.batch }}">{{ a.title }}</a></td><td>{{ _("{answered} / {pcs}", answered=a.answered, pcs=a.pcs) }}</td><td>{% if a.answered %}{{ _("{found} lines", found=a.found) }}{% else %}<span class="muted">-</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted" style="margin:0">{{ _("None yet.") }}</p>
+  {% endif %}
+</div>
+{% endblock %}

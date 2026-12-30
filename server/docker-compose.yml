@@ -1,0 +1,55 @@
+# sheepdog console stack: MariaDB + app (gunicorn/uvicorn) + nginx (TLS/rate-limit)
+#
+#   cp .env.docker.example .env   # then edit secrets
+#   docker compose up -d --build
+#
+# Local test over plain http: set SHEEPDOG_ENV=dev and SHEEPDOG_SECURE_COOKIES=0
+# in .env, then open http://localhost/ .  Production: real TLS certs + secure cookies.
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: sheepdog
+      MARIADB_USER: sheepdog
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      SHEEPDOG_ENV: ${SHEEPDOG_ENV:-prod}
+      SHEEPDOG_SECRET_KEY: ${SHEEPDOG_SECRET_KEY:?set SHEEPDOG_SECRET_KEY in .env}
+      SHEEPDOG_DB_URL: mysql+pymysql://sheepdog:${DB_PASSWORD}@db:3306/sheepdog?charset=utf8mb4
+      SHEEPDOG_SECURE_COOKIES: ${SHEEPDOG_SECURE_COOKIES:-1}
+      SHEEPDOG_ALLOWED_HOSTS: ${SHEEPDOG_ALLOWED_HOSTS:-*}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8099"
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+    depends_on:
+      - app
+
+volumes:
+  db_data:

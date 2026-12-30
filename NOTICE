@@ -1,0 +1,62 @@
+sheepdog
+Copyright (c) 2026 PAPS, N.P.O. (特定非営利活動法人ぱっぷす)
+
+The source code of sheepdog is under the MIT License: see LICENSE.
+The MIT License does not cover what is listed below.
+
+sheepdog のソースコードは MIT ライセンスです (LICENSE)。
+下に書いたものには、MIT ライセンスは当てはまりません。
+
+
+1. Detection definitions made from Sigma rules / Sigma をもとにした検出の定義
+
+   Source / 出どころ:  SigmaHQ, https://github.com/SigmaHQ/sigma
+   License / 使用条件: Detection Rule License (DRL) 1.1
+                       https://github.com/SigmaHQ/Detection-Rule-License/blob/main/LICENSE.Detection.Rules.md
+
+   - rules/sheepdog.rules: the rules between the lines "# >>> sigma" and "# <<< sigma"
+   - server/app/rule_texts.json: the entries with "license": "DRL-1.1"
+   - tools/sigma-samples/: the rules that have a line "license: DRL-1.1"
+
+   They were changed to fit sheepdog. Each one names its author and links to the original rule.
+   If you pass them on, changed or not, keep the author, the link and the licence. What is shown
+   when one of them matches must also name its author.
+
+   sheepdog に合わせて変えてあります。1 つずつに、作者ともとの定義へのリンクが付いています。
+   変えたかどうかに関係なく、ほかの人に渡すときは、作者・リンク・使用条件の表示を残してください。
+   見つけたときの表示にも、作者の名前が要ります。
+
+
+2. Table of device makers / ネットワークの機器のメーカーの一覧
+
+   - rules/oui.bin: made by tools/oui_build.py from the public listing (MA-L) of the
+     IEEE Registration Authority, https://standards.ieee.org/products-programs/regauth/
+
+   The data comes from IEEE. PAPS gives no licence for it. The file is not in the public repository.
+   sheepdog also builds without it, and tools/oui_build.py makes it from IEEE's list.
+
+   もとのデータは IEEE のものです。ぱっぷすは、このデータの使用を許諾しません。
+   このファイルは、公開しているリポジトリには入れていません。なくても sheepdog はビルドでき、
+   tools/oui_build.py で IEEE の一覧から作れます。
+
+
+3. Names, logo and signed files / 名前、ロゴ、署名した配布物
+
+   - The names "sheepdog", "PAPS" and "ぱっぷす", and their logos and icons as signs of origin:
+     no permission to use them is given, except to say truthfully where the code comes from.
+     Give a changed version another name and another icon.
+   - The apps and the driver signed by PAPS or for PAPS: they are under the licence agreement
+     shown at setup (src/terms/). A driver you build yourself needs a signature of your own.
+
+   - 「sheepdog」「PAPS」「ぱっぷす」の名前と、出どころを示すロゴ・アイコンの使用は許諾しません。
+     もとのソースコードがどこのものかを、事実のとおりに書くことはできます。
+     変えたものを配るときは、別の名前とアイコンにしてください。
+   - ぱっぷすの署名が付いたアプリと、ぱっぷすが署名を受けたドライバには、セットアップで表示する
+     使用許諾契約書 (src/terms/) が当てはまります。自分でビルドしたドライバには、自分の署名が要ります。
+
+
+The parts the management server installs (server/requirements.txt) are not in this repository.
+Each is under its own licence.
+
+管理サーバが使う部品 (server/requirements.txt) は、このリポジトリに入っていません。
+それぞれの使用条件に従ってください。

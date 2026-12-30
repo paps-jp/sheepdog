@@ -1,0 +1,314 @@
+{
+ "1 つのファイルだけです。": {
+  "en": "It is only one file.",
+  "ko": "파일 하나뿐입니다."
+ },
+ "このパソコンの画面で「テスト検知」のボタンが押されました。何もしなくて大丈夫です。": {
+  "en": "The “Test detection” button was pressed on this PC's page. Nothing needs doing.",
+  "ko": "이 PC의 화면에서 “테스트 탐지” 버튼이 눌렸습니다. 아무것도 하지 않아도 됩니다."
+ },
+ "これだけでは問題ありません。": {
+  "en": "On its own, this is not a problem.",
+  "ko": "이것만으로는 문제없습니다."
+ },
+ "すぐにパソコンをネットワークから切り離してください。": {
+  "en": "Disconnect the PC from the network at once.",
+  "ko": "즉시 PC를 네트워크에서 분리해 주세요."
+ },
+ "すぐにパソコンをネットワークから切り離してください。このパソコンで使ったパスワードは、あとで変える必要があります。": {
+  "en": "Disconnect the PC from the network at once. Passwords used on this PC will need to be changed later.",
+  "ko": "즉시 PC를 네트워크에서 분리해 주세요. 이 PC에서 사용한 비밀번호는 나중에 변경해야 합니다."
+ },
+ "すぐにパソコンをネットワークから切り離してください。電源は切らないでください。": {
+  "en": "Disconnect the PC from the network at once. Do not turn it off.",
+  "ko": "즉시 PC를 네트워크에서 분리해 주세요. 전원은 끄지 마세요."
+ },
+ "そうしたソフトを使った覚えがあるかを確かめてください。": {
+  "en": "Check whether anyone remembers using such software.",
+  "ko": "그런 소프트웨어를 사용한 기억이 있는지 확인해 주세요."
+ },
+ "そこに置いた文書は、確認なしでマクロが動くようになります。": {
+  "en": "Documents placed there run macros without asking.",
+  "ko": "그곳에 둔 문서는 확인 없이 매크로가 실행됩니다."
+ },
+ "その PDF を閉じ、担当者に知らせてください。": {
+  "en": "Close the PDF and tell your administrator.",
+  "ko": "그 PDF를 닫고 담당자에게 알려 주세요."
+ },
+ "そのファイルは文書ではなくアプリです。": {
+  "en": "That file is an app, not a document.",
+  "ko": "그 파일은 문서가 아니라 앱입니다."
+ },
+ "その文書を閉じ、パソコンをネットワークから切り離して担当者に知らせてください。": {
+  "en": "Close the document, disconnect the PC from the network and tell your administrator.",
+  "ko": "그 문서를 닫고 PC를 네트워크에서 분리한 후 담당자에게 알려 주세요."
+ },
+ "その文書を閉じ、担当者に知らせてください。": {
+  "en": "Close the document and tell your administrator.",
+  "ko": "그 문서를 닫고 담당자에게 알려 주세요."
+ },
+ "ほかのお知らせが続いていないかを見てください。": {
+  "en": "See whether other notices follow.",
+  "ko": "다른 알림이 이어지지 않는지 봐 주세요."
+ },
+ "ウイルス対策やバックアップのソフトでも起きます。": {
+  "en": "Antivirus and backup software do this too.",
+  "ko": "바이러스 백신이나 백업 소프트웨어에서도 일어납니다."
+ },
+ "ウイルス対策を止めてから攻撃する手口で使われます。": {
+  "en": "This is used in attacks that stop the antivirus first.",
+  "ko": "바이러스 백신을 멈춘 후 공격하는 수법에 사용됩니다."
+ },
+ "ソフトの導入で足されることもあります。": {
+  "en": "It is sometimes added when software is installed.",
+  "ko": "소프트웨어 설치로 추가되는 경우도 있습니다."
+ },
+ "ダウンロードしたファイルに仕掛けがあるおそれがあります。": {
+  "en": "The downloaded file may be rigged.",
+  "ko": "다운로드한 파일에 장치가 있을 우려가 있습니다."
+ },
+ "バックアップ、ウイルス対策、パスワード管理のアプリでは、ふつうの動きです。": {
+  "en": "For backup, antivirus and password manager apps, this is ordinary.",
+  "ko": "백업, 바이러스 백신, 비밀번호 관리 앱에서는 일반적인 동작입니다."
+ },
+ "パソコンの点検や更新のソフトが一時的に行うこともあります。": {
+  "en": "PC inspection and update software sometimes does this for a while.",
+  "ko": "PC 점검이나 업데이트 소프트웨어가 일시적으로 하는 경우도 있습니다."
+ },
+ "パソコンの調整や点検に使うソフトの部品で、ふつうに使われることも多いものです。": {
+  "en": "It is a part of software for tuning or inspecting PCs and is often used in the ordinary way.",
+  "ko": "PC 조정이나 점검에 쓰는 소프트웨어의 부품으로, 일반적으로 사용되는 경우도 많습니다."
+ },
+ "パソコンをネットワークから切り離して調べてください。": {
+  "en": "Disconnect the PC from the network and look into it.",
+  "ko": "PC를 네트워크에서 분리하고 조사해 주세요."
+ },
+ "ファイルを暗号化する攻撃の前に行われることがあります。": {
+  "en": "This is sometimes done before an attack that encrypts files.",
+  "ko": "파일을 암호화하는 공격 전에 이루어지는 경우가 있습니다."
+ },
+ "ファイルを暗号化する攻撃の直前に行われる操作です。": {
+  "en": "This is done just before an attack that encrypts files.",
+  "ko": "파일을 암호화하는 공격 직전에 이루어지는 조작입니다."
+ },
+ "ページの部品が置かれる場所で、ふつうはそこから何かを実行することはありません。": {
+  "en": "It is a place where parts of web pages are kept, and normally nothing is run from there.",
+  "ko": "페이지의 부품이 놓이는 위치로, 보통은 그곳에서 무언가를 실행하지 않습니다."
+ },
+ "メールの添付やダウンロードしたファイルを開いた直後なら、そのファイルが原因です。": {
+  "en": "If an email attachment or a downloaded file was just opened, that file is the cause.",
+  "ko": "이메일 첨부 파일이나 다운로드한 파일을 연 직후라면 그 파일이 원인입니다."
+ },
+ "ログイン画面を乗っ取るときに使われる手口です。": {
+  "en": "This is used to take over the sign-in screen.",
+  "ko": "로그인 화면을 탈취할 때 사용되는 수법입니다."
+ },
+ "入れた覚えのないアプリなら、担当者に知らせてください。": {
+  "en": "If nobody remembers installing the app, tell your administrator.",
+  "ko": "설치한 기억이 없는 앱이라면 담당자에게 알려 주세요."
+ },
+ "印刷やリンクを開くとき、「アプリから開く」のほかでは、あまり起きない動きです。": {
+  "en": "Other than printing, opening a link or “Open with”, this rarely happens.",
+  "ko": "인쇄하거나 링크를 열 때, “앱에서 열기” 외에는 잘 일어나지 않는 동작입니다."
+ },
+ "取ってきた先に心当たりがあるか確かめてください。": {
+  "en": "Check whether you recognize where it was fetched from.",
+  "ko": "가져온 곳에 짐작 가는 바가 있는지 확인해 주세요."
+ },
+ "古い管理用のスクリプトが使うこともあります。": {
+  "en": "Old administration scripts sometimes use it too.",
+  "ko": "오래된 관리용 스크립트가 사용하는 경우도 있습니다."
+ },
+ "同じ時刻のほかのお知らせと合わせて確かめてください。": {
+  "en": "Check it together with the other notices from the same time.",
+  "ko": "같은 시각의 다른 알림과 함께 확인해 주세요."
+ },
+ "組織で使っているものなら問題ありません。入れた覚えがなければ、誰かが外から操作できる状態です。": {
+  "en": "If your organization uses it, there is no problem. If nobody remembers installing it, someone can operate the PC from outside.",
+  "ko": "조직에서 사용하는 것이라면 문제없습니다. 설치한 기억이 없으면 누군가 외부에서 조작할 수 있는 상태입니다."
+ },
+ "居座るために使われる手口です。": {
+  "en": "This is used to stay on a PC.",
+  "ko": "눌러앉기 위해 사용되는 수법입니다."
+ },
+ "心当たりがないときだけ、使っている人に確かめてください。": {
+  "en": "Only if nobody recognizes it, check with the person using the PC.",
+  "ko": "짐작 가는 바가 없을 때만 사용하는 사람에게 확인해 주세요."
+ },
+ "心当たりがなければ、どの機器かを確かめてください。": {
+  "en": "If nobody recognizes it, find out which device it is.",
+  "ko": "짐작 가는 바가 없으면 어느 기기인지 확인해 주세요."
+ },
+ "心当たりがなければ、ネットワークから切り離して調べてください。": {
+  "en": "If nobody recognizes it, disconnect the PC from the network and look into it.",
+  "ko": "짐작 가는 바가 없으면 네트워크에서 분리하고 조사해 주세요."
+ },
+ "心当たりがなければ、パソコンをネットワークから切り離し、担当者に知らせてください。大事なサービスのパスワードは、別の端末から変えてください。": {
+  "en": "If nobody recognizes it, disconnect the PC from the network and tell your administrator. Change the passwords of important services from another device.",
+  "ko": "짐작 가는 바가 없으면 PC를 네트워크에서 분리하고 담당자에게 알려 주세요. 중요한 서비스의 비밀번호는 다른 단말에서 변경해 주세요."
+ },
+ "心当たりがなければ、パソコンをネットワークから切り離して調べてください。": {
+  "en": "If nobody recognizes it, disconnect the PC from the network and look into it.",
+  "ko": "짐작 가는 바가 없으면 PC를 네트워크에서 분리하고 조사해 주세요."
+ },
+ "心当たりがなければ、担当者に知らせ、「トラスト センター」の設定を確かめてください。": {
+  "en": "If nobody recognizes it, tell your administrator and check the “Trust Center” settings.",
+  "ko": "짐작 가는 바가 없으면 담당자에게 알리고 “보안 센터” 설정을 확인해 주세요."
+ },
+ "心当たりがなければ、担当者に知らせてください。": {
+  "en": "If nobody recognizes it, tell your administrator.",
+  "ko": "짐작 가는 바가 없으면 담당자에게 알려 주세요."
+ },
+ "心当たりのないアプリなら、担当者に知らせてください。": {
+  "en": "If you do not recognize the app, tell your administrator.",
+  "ko": "짐작 가지 않는 앱이라면 담당자에게 알려 주세요."
+ },
+ "担当者に知らせてください。": {
+  "en": "Tell your administrator.",
+  "ko": "담당자에게 알려 주세요."
+ },
+ "文書に仕掛けがあると、こうしてほかのアプリを取り寄せることがあります。": {
+  "en": "A rigged document sometimes fetches other apps this way.",
+  "ko": "문서에 장치가 있으면 이렇게 다른 앱을 가져오는 경우가 있습니다."
+ },
+ "文書やメールの添付から、アプリが起動しています。": {
+  "en": "An app was started from a document or an email attachment.",
+  "ko": "문서나 이메일 첨부 파일에서 앱이 실행되었습니다."
+ },
+ "文書や添付の仕掛けを動かしやすくするための手口です。": {
+  "en": "This is done to make rigged documents and attachments run more easily.",
+  "ko": "문서나 첨부 파일의 장치가 작동하기 쉽게 하기 위한 수법입니다."
+ },
+ "文書を開いただけで動く、古い弱点を突く手口です。": {
+  "en": "This uses an old weakness that works just by opening a document.",
+  "ko": "문서를 열기만 해도 작동하는 오래된 취약점을 노리는 수법입니다."
+ },
+ "文書を開くたびに動く仕掛けを残すときに使われる場所です。": {
+  "en": "This place is used to leave something that runs every time a document is opened.",
+  "ko": "문서를 열 때마다 작동하는 장치를 남길 때 사용되는 위치입니다."
+ },
+ "文献管理や会計などのソフトを入れた直後でなければ、置かれたファイルを確かめてください。": {
+  "en": "Unless reference management, accounting or similar software was just installed, check the file that was placed there.",
+  "ko": "문헌 관리나 회계 등의 소프트웨어를 설치한 직후가 아니라면 놓인 파일을 확인해 주세요."
+ },
+ "新しく買った機器や、来客の端末のこともあります。": {
+  "en": "It may be a newly bought device or a visitor's.",
+  "ko": "새로 산 기기나 방문자의 단말일 수도 있습니다."
+ },
+ "添付がアプリだったということです。": {
+  "en": "It means the attachment was an app.",
+  "ko": "첨부 파일이 앱이었다는 뜻입니다."
+ },
+ "添付を開いたことで、スクリプトが動いています。": {
+  "en": "Opening the attachment made a script run.",
+  "ko": "첨부 파일을 열어 스크립트가 실행되었습니다."
+ },
+ "痕跡を消すために行われます。": {
+  "en": "This is done to remove traces.",
+  "ko": "흔적을 지우기 위해 이루어집니다."
+ },
+ "登録された内容に心当たりがあるか確かめてください。": {
+  "en": "Check whether you recognize what was registered.",
+  "ko": "등록된 내용에 짐작 가는 바가 있는지 확인해 주세요."
+ },
+ "登録された内容に心当たりがなければ、担当者に知らせてください。": {
+  "en": "If you do not recognize what was registered, tell your administrator.",
+  "ko": "등록된 내용에 짐작 가는 바가 없으면 담당자에게 알려 주세요."
+ },
+ "直前に開いた文書やメールの添付を確かめてください。": {
+  "en": "Check the document or email attachment that was opened just before.",
+  "ko": "직전에 연 문서나 이메일 첨부 파일을 확인해 주세요."
+ },
+ "管理用のソフトが使うこともあります。": {
+  "en": "Management software sometimes uses it too.",
+  "ko": "관리용 소프트웨어가 사용하는 경우도 있습니다."
+ },
+ "管理者の作業でなければ、ほかのパソコンから操作されたおそれがあります。": {
+  "en": "Unless it is an administrator's work, the PC may have been operated from another PC.",
+  "ko": "관리자의 작업이 아니라면 다른 PC에서 조작되었을 우려가 있습니다."
+ },
+ "管理者の作業でなければ、乗っ取りのおそれがあります。": {
+  "en": "Unless it is an administrator's work, the PC may have been taken over.",
+  "ko": "관리자의 작업이 아니라면 탈취되었을 우려가 있습니다."
+ },
+ "管理者の作業でなければ、同じ時刻のほかのお知らせと合わせて確かめてください。": {
+  "en": "Unless it is an administrator's work, check it together with the other notices from the same time.",
+  "ko": "관리자의 작업이 아니라면 같은 시각의 다른 알림과 함께 확인해 주세요."
+ },
+ "置かれたファイルに心当たりがなければ、担当者に知らせてください。": {
+  "en": "If you do not recognize the file that was placed, tell your administrator.",
+  "ko": "놓인 파일에 짐작 가는 바가 없으면 담당자에게 알려 주세요."
+ },
+ "自分でフォルダーをコピーした覚えがなければ、担当者に知らせてください。": {
+  "en": "If you do not remember copying the folder yourself, tell your administrator.",
+  "ko": "직접 폴더를 복사한 기억이 없으면 담당자에게 알려 주세요."
+ },
+ "見守りを無効にしようとする攻撃のおそれがあります。": {
+  "en": "It may be an attack trying to turn monitoring off.",
+  "ko": "모니터링을 무력화하려는 공격일 우려가 있습니다."
+ },
+ "記録だけです。": {
+  "en": "This is only a record.",
+  "ko": "기록일 뿐입니다."
+ },
+ "読みに来たアプリに心当たりがなければ、同じ時刻のほかのお知らせと合わせて確かめてください。": {
+  "en": "If you do not recognize the app that read it, check it together with the other notices from the same time.",
+  "ko": "읽으러 온 앱에 짐작 가는 바가 없으면 같은 시각의 다른 알림과 함께 확인해 주세요."
+ },
+ "読もうとしたアプリに心当たりがなければ、ネットワークから切り離して調べてください。": {
+  "en": "If you do not recognize the app that tried to read it, disconnect the PC from the network and look into it.",
+  "ko": "읽으려 한 앱에 짐작 가는 바가 없으면 네트워크에서 분리하고 조사해 주세요."
+ },
+ "起動したアプリに心当たりがあるか確かめてください。": {
+  "en": "Check whether you recognize the app that started it.",
+  "ko": "실행한 앱에 짐작 가는 바가 있는지 확인해 주세요."
+ },
+ "足された場所に心当たりがあるか確かめてください。": {
+  "en": "Check whether you recognize the place that was added.",
+  "ko": "추가된 위치에 짐작 가는 바가 있는지 확인해 주세요."
+ },
+ "足した覚えがなければ、「トラスト センター」の「信頼できる場所」を確かめてください。": {
+  "en": "If you do not remember adding it, check “Trusted Locations” in the “Trust Center”.",
+  "ko": "추가한 기억이 없으면 “보안 센터”의 “신뢰할 수 있는 위치”를 확인해 주세요."
+ },
+ "送り主に心当たりがなければ、「コンテンツの有効化」を押さずに閉じてください。いつも使っている文書なら問題ありません。": {
+  "en": "If you do not recognize the sender, close it without pressing “Enable Content”. If it is a document you always use, there is no problem.",
+  "ko": "보낸 사람에게 짐작 가는 바가 없으면 “콘텐츠 사용”을 누르지 말고 닫아 주세요. 늘 사용하는 문서라면 문제없습니다."
+ },
+ "送り主に心当たりがなければ、パソコンをネットワークから切り離して担当者に知らせてください。": {
+  "en": "If you do not recognize the sender, disconnect the PC from the network and tell your administrator.",
+  "ko": "보낸 사람에게 짐작 가는 바가 없으면 PC를 네트워크에서 분리하고 담당자에게 알려 주세요."
+ },
+ "送り主に心当たりがなければ、担当者に知らせてください。": {
+  "en": "If you do not recognize the sender, tell your administrator.",
+  "ko": "보낸 사람에게 짐작 가는 바가 없으면 담당자에게 알려 주세요."
+ },
+ "開いた PDF に仕掛けがあるおそれがあります。": {
+  "en": "The PDF that was opened may be rigged.",
+  "ko": "연 PDF에 장치가 있을 우려가 있습니다."
+ },
+ "開いたファイルを確かめ、担当者に知らせてください。": {
+  "en": "Check the file that was opened and tell your administrator.",
+  "ko": "연 파일을 확인하고 담당자에게 알려 주세요."
+ },
+ "開いた人に確かめ、担当者に知らせてください。": {
+  "en": "Check with the person who opened it and tell your administrator.",
+  "ko": "연 사람에게 확인하고 담당자에게 알려 주세요."
+ },
+ "開いた文書やメールの添付に仕掛けがあるおそれがあります。": {
+  "en": "The document or email attachment that was opened may be rigged.",
+  "ko": "연 문서나 이메일 첨부 파일에 장치가 있을 우려가 있습니다."
+ },
+ "開いていた文書やページを閉じ、担当者に知らせてください。": {
+  "en": "Close the document or page that was open and tell your administrator.",
+  "ko": "열려 있던 문서나 페이지를 닫고 담당자에게 알려 주세요."
+ },
+ "開いていた文書を閉じ、担当者に知らせてください。": {
+  "en": "Close the document that was open and tell your administrator.",
+  "ko": "열려 있던 문서를 닫고 담당자에게 알려 주세요."
+ },
+ "隠して持ち込んだアプリを取り出すときに使われます。": {
+  "en": "This is used to unpack an app that was brought in hidden.",
+  "ko": "숨겨서 들여온 앱을 꺼낼 때 사용됩니다."
+ }
+}

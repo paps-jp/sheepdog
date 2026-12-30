@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sheepdog — クライアント側の画面 (mockup v2)</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f6f6;--panel:#ffffff;--panel2:#f7fafa;--fg:#14201f;--mut:#5a6b6a;--line:#dbe4e3;
+  --brand:#009B9A;--brand-ink:#007170;--brand-soft:#e1f3f2;--btn-bg:#007E7D;--btn-fg:#ffffff;
+  --hi-bg:#fde7e9;--hi:#d93a48;--md-bg:#fff0d2;--md:#d99a00;
+  --side:#0b2c2c;--side-mut:#7fa3a2;--desk:#dfe8e8;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0d1314;--panel:#151d1e;--panel2:#1a2425;--fg:#e4ecec;--mut:#8fa3a2;--line:#253233;
+  --brand:#009B9A;--brand-ink:#4fd1cf;--brand-soft:#0f3534;--btn-bg:#009B9A;--btn-fg:#031a1a;
+  --hi-bg:#4a1620;--hi:#e5596a;--md-bg:#40340f;--md:#d9a11a;--desk:#0a0f10;
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.mock{background:var(--side);color:var(--side-mut);text-align:center;font-size:12px;padding:3px}
+main{max-width:920px;margin:0 auto;padding:20px 20px 48px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.head h1{font-size:20px;margin:0}
+.head .sp{margin-left:auto}
+.lead{margin:0 0 20px;color:var(--mut)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 4px}
+.card h2 span{color:var(--brand-ink);margin-right:6px}
+.card>p.muted{margin:0 0 14px}
+.muted{color:var(--mut)} .small{font-size:13px}
+.btn{padding:9px 16px;background:var(--btn-bg);color:var(--btn-fg);border:0;border-radius:8px;font-weight:700}
+.ghost{padding:7px 14px;background:none;color:var(--fg);border:1px solid var(--line);border-radius:8px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.desk{background:var(--desk);border-radius:10px;padding:20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:4px 14px;border:1px solid var(--line);border-radius:20px;color:var(--mut);font-size:13px;background:var(--panel)}
+.chip.on{color:var(--brand-ink);border-color:var(--brand);background:var(--brand-soft);font-weight:600}
+
+.ti{width:32px;height:32px;display:block;flex:none}
+.ti .sh{fill:var(--c)} .ti .g{stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ti.ok{--c:#009B9A} .ti.warn{--c:#d93a48}
+.icons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.icons>div{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+
+.toast{display:grid;grid-template-columns:32px 1fr;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.toast b{display:block}
+.toasts{display:grid;gap:10px}
+
+.win{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.16);max-width:420px;margin:0 auto}
+.win .bar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--panel2);border-bottom:1px solid var(--line);font-size:13px}
+.win .bar .x{margin-left:auto;color:var(--mut)}
+.win .body{padding:22px 22px 18px}
+.win .foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel2)}
+.state{text-align:center;border-radius:12px;padding:20px 16px;background:var(--b)}
+.state.ok{--b:var(--brand-soft)} .state.warn{--b:var(--md-bg)} .state.iso{--b:var(--hi-bg)}
+.state .ti{width:52px;height:52px;margin:0 auto 8px}
+.state .big{font-size:19px;font-weight:700;line-height:1.4}
+.state p{margin:6px 0 0}
+.contact{margin-top:14px;text-align:center}
+.contact .tel{font-size:22px;font-weight:700;letter-spacing:.5px}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--brand-ink);font-weight:600;font-size:14px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:8px 0 0;font-size:13px}
+.kv dt{color:var(--mut)} .kv dd{margin:0;overflow-wrap:anywhere}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.in{width:100%;padding:9px 11px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:inherit;font-family:ui-monospace,Consolas,monospace;letter-spacing:2px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+@media (max-width:720px){.two,.icons{grid-template-columns:1fr}.desk{padding:12px}}
+</style>
+</head>
+<body>
+<div class="mock">モックアップ v2(簡素版): 職員のパソコンに出る画面はこれで全部。表示データはすべてダミー。文言は実装(src/tray.c、src/localui.c、src/setup.c)に合わせてあります</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="shield" d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z"/>
+</defs></svg>
+
+<main>
+  <div class="head"><h1>クライアント側の画面</h1><button class="ghost sp" id="theme">ダーク表示</button></div>
+  <p class="lead">アイコン 1 つ、通知 2 種類、画面 1 枚、登録 1 回。職員が覚えることは「赤くなったら担当者に連絡する」だけです。</p>
+
+  <div class="card">
+    <h2><span>1</span>アイコン(2 つの状態)</h2>
+    <p class="muted">時計の横に出ます。クリックすると下の「画面」がブラウザーで開きます。メニューはありません。切り離し中はブラウザーが開けないので、担当者の電話番号が入った小さな窓が出ます。</p>
+    <div class="icons">
+      <div><svg class="ti ok" viewBox="0 0 32 32" role="img" aria-label="チェック印の盾"><use href="#shield" class="sh"/><path class="g" d="m10.5 15.5 4 4 7-8"/></svg><div><b>守られています</b><div class="small muted">ふだんはずっとこの状態</div></div></div>
+      <div><svg class="ti warn" viewBox="0 0 32 32" role="img" aria-label="感嘆符の盾"><use href="#shield" class="sh"/><path class="g" d="M16 9v8M16 21.5v.3"/></svg><div><b>確認してください</b><div class="small muted">クリックすると、理由が 1 文で出ます</div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span>2</span>通知(2 種類だけ)</h2>
+    <p class="muted">これ以外は職員に出しません。細かい検知は担当者にだけ届きます。「不審な動き」の通知は 5 分に 1 回までです。記録がまだ管理サーバに届いていないときは、「担当の佐藤さんに記録を送りました」の代わりに「記録がまだ届いていません。担当の佐藤さんに知らせてください。」と出ます。</p>
+    <div class="desk"><div class="toasts">
+      <div class="toast"><svg class="ti warn" viewBox="0 0 32 32"><use href="#shield" class="sh"/><path class="g" d="M16 9v8M16 21.5v.3"/></svg><div><b>不審な動きを見つけました</b>担当の佐藤さんに記録を送りました。作業は続けられます。</div></div>
+      <div class="toast"><svg class="ti warn" viewBox="0 0 32 32"><use href="#shield" class="sh"/><path class="g" d="M16 9v8M16 21.5v.3"/></svg><div><b>ネットワークから切り離しました</b>佐藤さん(03-0000-0000)に電話してください。電源は切らないでください。</div></div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h2><span>3</span>画面(1 枚だけ)</h2>
+    <p class="muted">アイコンをクリックすると、ブラウザーで開きます(このパソコンの中だけで見られるページ)。出るのは「今の状態を 1 文」と「担当者の電話番号」です。</p>
+    <div class="chips" id="chips">
+      <button class="chip on" data-k="ok">守られています</button>
+      <button class="chip" data-k="warn">不審な動き</button>
+      <button class="chip" data-k="iso">切り離し中</button>
+    </div>
+    <div class="desk">
+      <div class="win">
+        <div class="bar">sheepdog<span class="x">×</span></div>
+        <div class="body" id="scr" aria-live="polite"></div>
+      </div>
+    </div>
+    <table style="margin-top:14px">
+      <thead><tr><th style="width:34%">ほかに出る文</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>記録がまだ届いていないとき</td><td>「不審な動きを見つけました」の下が「いまは管理サーバにつながらず、記録がまだ届いていません。担当の佐藤さんに知らせてください。」になる</td></tr>
+        <tr><td>見守りが止まっているとき</td><td>「見守りが止まっています」「担当者に声をかけてください。」</td></tr>
+        <tr><td>登録が済んでいないとき</td><td>「まだ登録されていません」「担当者に声をかけてください。」</td></tr>
+        <tr><td>管理サーバに登録を断られたとき</td><td>「登録が無効になっています」「担当者に声をかけてください。」</td></tr>
+        <tr><td>管理サーバと何日もつながっていないとき</td><td>「守られています」のまま、「管理サーバと 3 日つながっていません。インターネットにつないでも続くときは、担当者に声をかけてください。」と添える</td></tr>
+        <tr><td>切り離しを解除したとき</td><td>「守られています」に戻るだけ(通知なし)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span>4</span>登録(インストール時に 1 回)</h2>
+    <p class="muted">セットアップの画面で、担当者から受け取ったコードを入れるだけです。終わると「登録できました」と出て、「閉じる」を押すと終わります。使う人の名前は Windows のユーザー名を自動で使い、担当者が管理画面で直せます。</p>
+    <div class="desk">
+      <div class="win">
+        <div class="bar">sheepdog のセットアップ<span class="x">×</span></div>
+        <div class="body">
+          <b style="font-size:17px">登録コードを入れてください</b>
+          <div class="small muted">担当者から受け取ったコードです。</div>
+          <label>登録コード</label>
+          <input class="in" value="XXXX-XXXX-XXXX" readonly>
+        </div>
+        <div class="foot"><button class="btn">登録する</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>前の案からなくしたもの</h2>
+    <table>
+      <tbody>
+        <tr><td style="width:34%">アイコンの 4 状態</td><td>2 状態に。理由は画面の 1 文で伝える</td></tr>
+        <tr><td>右クリックメニュー</td><td>なくす。クリックで画面が開くだけ</td></tr>
+        <tr><td>通知 5 種類</td><td>2 種類に。「自動で止めた」は「不審な動き」に含め、「解除」と「再起動のお願い」は出さない</td></tr>
+        <tr><td>状態画面の一覧や説明</td><td>なくす。1 文と電話番号だけ。技術情報は折りたたみの中</td></tr>
+        <tr><td>切り離し中の専用ウィンドウ</td><td>専用の画面は作らない。同じ画面の 1 状態にし、通知の文に電話番号を入れる。切り離し中にアイコンを押したときだけ、電話番号の入った小さな窓を出す(ブラウザーが開けないため)</td></tr>
+        <tr><td>担当者に知らせる入力画面</td><td>なくす。電話番号を見て直接連絡する</td></tr>
+        <tr><td>セットアップ 3 画面</td><td>1 画面に。コードを入れるだけ</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+var ICON={
+ ok:'<svg class="ti ok" viewBox="0 0 32 32"><use href="#shield" class="sh"/><path class="g" d="m10.5 15.5 4 4 7-8"/></svg>',
+ warn:'<svg class="ti warn" viewBox="0 0 32 32"><use href="#shield" class="sh"/><path class="g" d="M16 9v8M16 21.5v.3"/></svg>'
+};
+var S={
+ ok:{cls:'ok',icon:'ok',big:'このパソコンは守られています',sub:'何もしなくて大丈夫です。',lead:'困ったとき'},
+ warn:{cls:'warn',icon:'warn',big:'不審な動きを見つけました',sub:'担当の佐藤さんに記録を送りました。連絡があるまで、そのまま使っていてかまいません。',lead:'担当者'},
+ iso:{cls:'iso',icon:'warn',big:'ネットワークから切り離しています',sub:'電源は切らずに、担当の佐藤さんに電話してください。',lead:'担当者'}
+};
+function render(k){
+  var s=S[k];
+  document.querySelectorAll('#chips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.k===k)});
+  document.getElementById('scr').innerHTML=
+    '<div class="state '+s.cls+'">'+ICON[s.icon]+'<div class="big">'+s.big+'</div><p>'+s.sub+'</p></div>'+
+    '<div class="contact"><div class="small muted">'+s.lead+'</div><b>佐藤さん</b><div class="tel">03-0000-0000</div></div>'+
+    '<details><summary>くわしい情報</summary><dl class="kv"><dt>パソコン名</dt><dd>NOTE-203</dd><dt>バージョン</dt><dd>1.0.0</dd><dt>見守りの方式</dt><dd>専用ドライバ</dd><dt>最後の連絡</dt><dd>1 分以内</dd><dt>集める情報</dt><dd>プログラムの起動とその命令文、接続先、重要な設定の変更。文書やメールの中身、画面、入力した文字は集めません。</dd><dt>管理者向け</dt><dd>管理画面を開く</dd></dl></details>';
+}
+document.querySelectorAll('#chips .chip').forEach(function(c){c.addEventListener('click',function(){render(c.dataset.k)})});
+render('ok');
+document.getElementById('theme').addEventListener('click',function(){
+  var r=document.documentElement, d=r.dataset.theme==='dark';
+  r.dataset.theme=d?'light':'dark'; this.textContent=d?'ダーク表示':'ライト表示';
+});
+</script>
+</body>
+</html>

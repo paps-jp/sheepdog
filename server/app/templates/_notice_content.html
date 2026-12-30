@@ -1,0 +1,11 @@
+{# c = support.content(): what sheepdog support sees of a notice when it is allowed to #}
+<dl class="kv small shownc">
+  <dt>{{ _("What was found") }}</dt><dd><span class="lv {{ c.css }}">{{ c.level }}</span> {{ c.title }} <span class="mono muted">{{ c.rule }}</span></dd>
+  <dt>{{ _("When") }}</dt><dd>{{ c.at|full_time }}</dd>
+  {% for f in c.fields %}<dt>{{ f.name }}</dt><dd class="mono">{{ f.text }}{% if f.cut %} <span class="muted">{{ _("(cut here)") }}</span>{% endif %}</dd>
+  {% endfor %}
+  {% for p in c.parts %}<dt>{{ _("Unpacked") }}</dt><dd><span class="muted">{{ p.how }}</span><div class="mono">{{ p.text }}{% if p.cut %} <span class="muted">{{ _("(cut here)") }}</span>{% endif %}</div></dd>
+  {% endfor %}
+  {% if c.reading %}<dt>{{ _("The AI's assessment") }}</dt><dd><span class="lv {{ c.reading.css }}">{{ c.reading.words }}</span> {{ c.reading.summary }}
+    {% if c.reading.reasons or c.reading.steps %}<ul class="plain">{% for x in c.reading.reasons + c.reading.steps %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}</dd>{% endif %}
+</dl>

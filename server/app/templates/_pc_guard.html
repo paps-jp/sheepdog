@@ -1,0 +1,24 @@
+{# PC security: what Windows itself does to protect the PC (the PC's "view state" answer). #}
+{% if guard %}
+<h3 class="gh">{{ _("Windows protection") }}</h3>
+<ul class="gd two">
+  {% for g in guard.win %}
+  <li class="{{ g.state }}"><svg class="ic" aria-hidden="true"><use href="#i-{{ g.ic }}"></use></svg><div><b>{{ g.name }}</b><span>{{ g.text }}</span></div><svg class="ic st" aria-hidden="true"><use href="#i-{{ {'y': 'ok', 'n': 'warn'}.get(g.state, 'unk') }}"></use></svg></li>
+  {% endfor %}
+</ul>
+<h3 class="gh">{{ _("Settings that make the PC easier to attack") }}</h3>
+<ul class="gd">
+  {% for g in guard.risky %}
+  <li class="n"><svg class="ic" aria-hidden="true"><use href="#i-warn"></use></svg><div><b>{{ g.name }}</b><span>{{ g.text }}</span></div></li>
+  {% else %}
+  <li class="y"><svg class="ic" aria-hidden="true"><use href="#i-ok"></use></svg><div><b>{{ _("None found") }}</b><span>{{ _("No settings that make the PC easier to attack were found (ways in from outside, old sharing methods, skipped prompts and so on).") }}</span></div></li>
+  {% endfor %}
+</ul>
+{% if guard.at %}<p class="small muted" style="margin:10px 0 0">{{ _("The PC last checked at {at} (it checks every 30 minutes).", at=guard.at) }}</p>{% endif %}
+{% elif pc_stopped %}
+<div class="none">{{ _("Monitoring of this PC has stopped, so this cannot be checked.") }}</div>
+{% elif v_have %}
+<div class="none">{{ _("The PC has not checked yet. It appears a little while after startup.") }}</div>
+{% elif v_can %}
+<div class="none">{% if can_manage %}{{ _("Asking the PC. The answer appears here when it arrives.") }}{% else %}{{ _("Not received yet. It is fetched while an administrator has this page open.") }}{% endif %}</div>
+{% endif %}

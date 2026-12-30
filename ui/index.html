@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta name=google content=notranslate>
+<title>sheepdog</title>
+<link rel=stylesheet href="/app.css">
+</head>
+<!-- The page of the PC itself. The frame and the words that never change are here; everything
+     that depends on the PC's state is put in by app.js, as text, from what view.js says.
+     No script and no style in this file (the pictures are drawings, not code): the tray sends a policy that allows only /app.js,
+     /view.js and /app.css. Look at changes with: python tools/ui_preview.py -->
+<body class=js>
+<!-- the pictures: drawn once here, used by name (<use href="#i-...">) in this file and by app.js.
+     Lines only; the part with class a is the same shape filled faintly (app.css). -->
+<svg class=sprite aria-hidden=true>
+<symbol id=i-home viewBox="0 0 24 24"><path class=a d="M5 10.5h14V21H5z"/><path d="M3 11.5 12 3.5l9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></symbol>
+<symbol id=i-log viewBox="0 0 24 24"><path class=a d="M3 4h18v13H3z"/><path d="M3 4h18v13H3z"/><path d="M6 11h3l2-4 3 7 2-3h2"/><path d="M12 17v4M8 21h8"/></symbol>
+<symbol id=i-hist viewBox="0 0 24 24"><path class=a d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M12 8v5.5M12 16v1"/></symbol>
+<symbol id=i-stop viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+<symbol id=i-apps viewBox="0 0 24 24"><path class=a d="M3 4h18v4H3z"/><path d="M3 4h18v16H3z"/><path d="M3 8h18"/><path d="M7 11.5h4v5H7z"/><path d="M14 12h3.5M14 16h3.5"/></symbol>
+<symbol id=i-guard viewBox="0 0 24 24"><path class=a d="M5 10h14v11H5z"/><path d="M5 10h14v11H5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></symbol>
+<symbol id=i-about viewBox="0 0 24 24"><circle class=a cx=12 cy=12 r=9 /><circle cx=12 cy=12 r=9 /><path d="M12 11v6M12 7v1"/></symbol>
+<symbol id=i-eye viewBox="0 0 24 24"><path class=a d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx=12 cy=12 r=3 /></symbol>
+<symbol id=i-rules viewBox="0 0 24 24"><circle class=a cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><path d="M12 11.5v1"/></symbol>
+<symbol id=i-server viewBox="0 0 24 24"><path class=a d="M4 4h16v6H4z"/><path d="M4 4h16v6H4zM4 14h16v6H4z"/><path d="M7 7h1M7 17h1M12 10v4"/></symbol>
+<symbol id=i-shield viewBox="0 0 24 24"><path class=a d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+<symbol id=i-wall viewBox="0 0 24 24"><path class=a d="M3 5h18v14H3z"/><path d="M3 5h18v14H3z"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19"/></symbol>
+<symbol id=i-update viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3.5v4h-4M5.5 20.5v-4h4"/></symbol>
+<symbol id=i-new viewBox="0 0 24 24"><path class=a d="M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z"/><path d="M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z"/></symbol>
+<symbol id=i-unk viewBox="0 0 24 24"><path class=a d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M9.7 9.3a2.4 2.4 0 1 1 3.5 2.1c-.8.5-1.2 1-1.2 1.9"/><path d="M12 16v1"/></symbol>
+<symbol id=i-win viewBox="0 0 24 24"><path class=a d="M4 4h7v7H4z"/><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+<symbol id=i-ai viewBox="0 0 24 24"><path class=a d="M11 4.5 13 11l6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z"/><path d="M11 4.5 13 11l6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z"/><path d="M19 3v4M17 5h4"/></symbol>
+<symbol id=i-ok viewBox="0 0 24 24"><circle class=a cx=12 cy=12 r=9 /><circle cx=12 cy=12 r=9 /><path d="m8 12.2 2.8 2.8L16 9.5"/></symbol>
+<symbol id=i-warn viewBox="0 0 24 24"><path class=a d="M12 3.5 21.5 20h-19z"/><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v5M12 17v1"/></symbol>
+<symbol id=i-me viewBox="0 0 24 24"><circle class=a cx=12 cy=8.5 r=3.8 /><circle cx=12 cy=8.5 r=3.8 /><path d="M4.5 20.5v-1.5a5.5 5.5 0 0 1 5.5-5.5h4a5.5 5.5 0 0 1 5.5 5.5v1.5"/></symbol>
+<symbol id=i-auto viewBox="0 0 24 24"><circle class=a cx=12 cy=12 r=9 /><circle cx=12 cy=12 r=9 /><path d="M7.5 9.8h8M13.2 7.3l2.5 2.5-2.5 2.5M16.5 14.7h-8M10.8 12.2l-2.5 2.5 2.5 2.5"/></symbol>
+<symbol id=i-help viewBox="0 0 24 24"><circle class=a cx=12 cy=12 r=9 /><circle cx=12 cy=12 r=9 /><path d="M9.6 9.6a2.5 2.5 0 1 1 3.7 2.2c-.9.5-1.3 1-1.3 2"/><path d="M12 16.5v1"/></symbol>
+<symbol id=i-search viewBox="0 0 24 24"><circle cx=10.5 cy=10.5 r=6.5 /><path d="M15.5 15.5 21 21"/></symbol>
+<symbol id=i-net viewBox="0 0 24 24"><path class=a d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6z"/><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6z"/><path d="M12 8v4M5 16v-4h14v4"/></symbol>
+<symbol id=i-router viewBox="0 0 24 24"><path class=a d="M3 13h18v6H3z"/><path d="M3 13h18v6H3z"/><path d="M6.5 16h1M10.5 16h1M17 13V9M13 13V9"/><path d="M13.5 5.5a5 5 0 0 1 7 0M15.5 7.5a2.2 2.2 0 0 1 3 0"/></symbol>
+<symbol id=i-pc viewBox="0 0 24 24"><path class=a d="M3 4h18v12H3z"/><path d="M3 4h18v12H3z"/><path d="M12 16v4M7.5 20h9"/></symbol>
+<symbol id=i-dev viewBox="0 0 24 24"><path class=a d="M5 5h14v14H5z"/><path d="M5 5h14v14H5z"/><path d="M9 9h6v6H9z"/><path d="M9 5V2.5M15 5V2.5M9 21.5V19M15 21.5V19M5 9H2.5M5 15H2.5M21.5 9H19M21.5 15H19"/></symbol>
+<symbol id=i-phone viewBox="0 0 24 24"><path class=a d="M7 2.5h10v19H7z"/><path d="M7 2.5h10v19H7z"/><path d="M10.5 5.5h3M11.5 18.5h1"/></symbol>
+<symbol id=i-gone viewBox="0 0 24 24"><circle class=a cx=12 cy=12 r=9 /><circle cx=12 cy=12 r=9 /><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id=i-cam viewBox="0 0 24 24"><path class=a d="M3 7h12v8H3z"/><path d="M3 7h12v8H3z"/><path d="M15 9.5l6-2.5v8l-6-2.5M7 15v4M5 19h9"/><circle cx=6.5 cy=10 r=.6 /></symbol>
+<symbol id=i-disk viewBox="0 0 24 24"><path class=a d="M4 4h16v16H4z"/><path d="M4 4h16v16H4z"/><path d="M4 12h16M7.5 8h1M7.5 16h1M12 8h5M12 16h5"/></symbol>
+<symbol id=i-printer viewBox="0 0 24 24"><path class=a d="M4 9h16v8H4z"/><path d="M4 9h16v8H4z"/><path d="M7 9V4h10v5M7 14h10v6H7zM17 12h.5"/></symbol>
+<symbol id=i-ext viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-8 8M10 6H5v13h13v-5"/></symbol>
+<symbol id=i-chev viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id=i-next viewBox="0 0 24 24"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></symbol>
+</svg>
+<div class=app>
+<aside>
+  <div class=brand><svg class=logo viewBox="0 0 32 32" aria-hidden=true><path d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z"/><path d="m10.5 15.5 4 4 7-8"/></svg><span><b>sheepdog</b><small>PC protection</small></span></div>
+  <nav>
+    <a href="#home" class=on><svg class=ic aria-hidden=true><use href="#i-home"></use></svg><span class=nm>Home</span></a>
+    <a href="#log"><svg class=ic aria-hidden=true><use href="#i-log"></use></svg><span class=nm>Activity log</span></a>
+    <a href="#hist"><svg class=ic aria-hidden=true><use href="#i-hist"></use></svg><span class=nm>Detection history</span><span class=cnt id=nav-hist hidden></span></a>
+    <a href="#apps"><svg class=ic aria-hidden=true><use href="#i-apps"></use></svg><span class=nm>Running apps</span></a>
+    <a href="#net"><svg class=ic aria-hidden=true><use href="#i-net"></use></svg><span class=nm>Network devices</span></a>
+    <a href="#guard"><svg class=ic aria-hidden=true><use href="#i-guard"></use></svg><span class=nm>PC security</span><span class=cnt id=nav-guard hidden></span></a>
+    <a href="#about"><svg class=ic aria-hidden=true><use href="#i-about"></use></svg><span class=nm>Details</span></a>
+  </nav>
+</aside>
+<main>
+  <div class=lost id=lost hidden>The current state cannot be checked. What is shown below may be out of date. If there is no shield icon next to the clock, restart the PC. If it still does not appear, please let your administrator know.</div>
+  <noscript><div class=lost>Open this page in a browser that can run scripts.</div></noscript>
+
+  <section class="tab on" data-k=home>
+    <div id=r-state></div>
+    <div class=ask id=ag hidden><div><b id=at></b><span id=am></span></div><button type=button id=ac hidden>Cancel</button><button type=button id=ab></button></div>
+    <div id=r-quiet></div>
+    <div id=r-notice></div>
+    <div id=r-share></div>
+    <div id=r-invite></div>
+    <div id=r-live></div>
+    <div class=tiles id=r-tiles></div>
+    <div id=r-guardnote></div>
+    <div class=ask id=rg hidden><div><b id=rt></b><span id=rm></span></div><button type=button id=rb></button></div>
+    <div class=ask><div><b>Check that monitoring works</b><span id=tm></span></div><button type=button id=tb disabled>Test detection</button></div>
+    <div id=r-last></div>
+    <div id=r-contact></div>
+  </section>
+
+  <section class=tab data-k=log>
+    <div class=hd><h2>Activity log</h2>
+      <button type=button class=info aria-label="About this screen" aria-expanded=false><svg class=ic aria-hidden=true><use href="#i-help"></use></svg></button>
+      <p class=pop>This shows what sheepdog has just checked, newest first, up to <span class=lim-feed>100</span> lines. It refreshes every 2 seconds. When the same thing happens several times in a row, it is shown on one line with a count (×). Only the name and icon of the app are shown, not file names or commands (an icon appears only when it can be found from an app that is running now). "Suspicious activity" shows what matched the detection definitions and was recorded, newest first, up to <span class=lim-recent>100</span> items. "Stopped apps" shows the ones among them that sheepdog stopped automatically (only a very small set of actions that would spread damage if left alone are stopped).</p>
+    </div>
+    <div class=tabs id=pick role=tablist>
+      <button type=button role=tab data-f="" aria-selected=true>All</button>
+      <button type=button role=tab data-f=fp aria-selected=false>App starts</button>
+      <button type=button role=tab data-f=sus aria-selected=false>Suspicious activity<span class=cnt id=tab-sus hidden></span></button>
+      <button type=button role=tab data-f=kil aria-selected=false>Stopped apps<span class=cnt id=tab-kil hidden></span></button>
+    </div>
+    <div class="pane on" id=pf></div>
+    <div class=pane id=ps></div>
+    <div class=pane id=pk></div>
+  </section>
+
+  <section class=tab data-k=hist>
+    <div class=hd><h2>Detection history</h2>
+      <button type=button class=info aria-label="About this screen" aria-expanded=false><svg class=ic aria-hidden=true><use href="#i-help"></use></svg></button>
+      <p class=pop>This shows what matched the detection definitions and was recorded, newest first, up to <span class=lim-recent>100</span> items. "Important" ones are reported to your administrator right away. Commands are not shown here (your administrator can see them on the admin page).</p>
+    </div>
+    <div id=r-hist></div>
+  </section>
+
+  <section class=tab data-k=apps>
+    <div class=hd><h2>Running apps</h2>
+      <button type=button class=info aria-label="About this screen" aria-expanded=false><svg class=ic aria-hidden=true><use href="#i-help"></use></svg></button>
+      <p class=pop>This shows the apps running on this PC now and the publisher of each (the company or person that made it). The publisher is found by asking Windows to check the signature attached to the app (for apps installed from the Microsoft Store or similar, the signature of the whole package is checked). Not every app without a signature is dangerous (many home-made tools and old programs have none). If you find one you do not remember installing, tell your administrator. "New" means sheepdog first saw it on this PC within the last <span class=lim-new>7</span> days; it is listed under "First seen" even when it is not running now. Pressing an app in the list lets you do two things. "Prevent from starting" stops the app right away whenever you start it from now on (anything running now is stopped too). "Quarantine" changes the file so that it cannot run and moves it to a safe place (it is not deleted). Both can be released or put back from "Stopped items". This works only for apps you started and files you could delete yourself (not for parts of Windows or things that belong to other people or administrators; for those, ask your administrator). Your administrator can also set apps on this PC to "Prevent from starting" from the admin page. Those appear under "Stopped items" but cannot be released here. The list is checked every 10 seconds. It is sent to the management server only when your administrator opens it on the admin page, as it is at that moment. What you stopped or quarantined yourself is not sent.<span id=r-appat></span></p>
+    </div>
+    <div id=r-applive></div>
+    <div id=r-appsum></div>
+    <div class=tabs id=apick role=tablist>
+      <button type=button role=tab data-f=check aria-selected=true><svg class=ic aria-hidden=true><use href="#i-unk"></use></svg>To check<span class=cnt id=tab-check>-</span></button>
+      <button type=button role=tab data-f=main aria-selected=false><svg class=ic aria-hidden=true><use href="#i-apps"></use></svg>Running now<span class=cnt id=tab-main>-</span></button>
+      <button type=button role=tab id=amine data-f=mine aria-selected=false hidden><svg class=ic aria-hidden=true><use href="#i-stop"></use></svg>Stopped items<span class=cnt id=tab-mine>-</span></button>
+    </div>
+    <div class=find id=afind><svg class=ic aria-hidden=true><use href="#i-search"></use></svg><input type=search id=aq placeholder="Filter by name, publisher or location" aria-label="Filter the list" autocomplete=off spellcheck=false></div>
+    <div id=r-apps></div>
+    <div class=more id=amore role=tablist><span>Other lists</span>
+      <button type=button role=tab data-f=win aria-selected=false>Parts of Windows (<span id=tab-win>-</span>)</button>
+      <button type=button role=tab data-f=fresh aria-selected=false>Last <span class=lim-new>7</span> days, first seen (<span id=tab-fresh>-</span>)</button>
+      <button type=button role=tab data-f=unk aria-selected=false>Unknown publisher (<span id=tab-unk>-</span>)</button>
+    </div>
+  </section>
+
+  <section class=tab data-k=net>
+    <div class=hd><h2>Network devices</h2>
+      <button type=button class=info aria-label="About this screen" aria-expanded=false><svg class=ic aria-hidden=true><use href="#i-help"></use></svg></button>
+      <p class=pop>This shows the devices on the same network as this PC (the range connected to your office or home router), which sheepdog looks for every few minutes. It only looks at which devices are there, not at what is on them or what they communicate. When a device seen for the first time connects, it is recorded in "Detection history" and your administrator is told. The maker is shown only when it can be told from the start of the device number (MAC address). The type of device (camera, disk and so on), the model and "Admin page" are what the device itself announces to the network, as heard from Windows (they do not appear for devices that announce nothing). Pressing "Admin page" opens the settings page of that device in the browser. Opening a device and pressing "Block" stops communication between this PC and that device (communication between that device and other PCs or the internet stays as it is; devices this PC needs to use the network, such as the router, cannot be blocked). "When an unknown device connects" decides whether devices nobody has checked are blocked automatically. It can take about 10 minutes until a new device is noticed, and a smartphone that changes its number may be blocked again as another device. A block applies to everyone who uses this PC. Networks away from the office or home (ones Windows treats as "Public") are not looked at. The list is normally used only on this PC. It is sent to the management server only while your administrator has the page for this PC open on the admin page, as it is at that moment. Devices that people who use this PC blocked, and the setting they chose here, are not sent to the management server (your administrator cannot see them). While a setting your administrator chose is in use, the devices it blocks and the ones unblocked here are part of what your administrator sees.</p>
+    </div>
+    <div id=r-netlive></div>
+    <div id=r-netpol></div>
+    <div id=r-netsum></div>
+    <div class="cards three" id=npick role=tablist>
+      <button type=button role=tab class=card data-f="" aria-selected=true><svg class=ic aria-hidden=true><use href="#i-net"></use></svg><span class=cl>Connected devices</span><b id=nt-here>-</b><span class=cs>Answering now</span></button>
+      <button type=button role=tab class="card c-unk" data-f=fresh aria-selected=false><svg class=ic aria-hidden=true><use href="#i-new"></use></svg><span class=cl>First seen devices</span><b id=nt-fresh>-</b><span class=cs>Last <span class=lim-netnew>7</span> days</span></button>
+      <button type=button role=tab class=card data-f=gone aria-selected=false><svg class=ic aria-hidden=true><use href="#i-gone"></use></svg><span class=cl>Away now</span><b id=nt-gone>-</b><span class=cs>Last <span class=lim-netnew>7</span> days (seen)</span></button>
+      <button type=button role=tab class=card id=nblocked data-f=blocked aria-selected=false hidden><svg class=ic aria-hidden=true><use href="#i-stop"></use></svg><span class=cl>Blocked</span><b id=nt-blocked>-</b><span class=cs>No contact with this PC</span></button>
+    </div>
+    <div id=r-net></div>
+    <div id=r-netat></div>
+  </section>
+
+  <section class=tab data-k=guard>
+    <div class=hd><h2>PC security</h2>
+      <button type=button class=info aria-label="About this screen" aria-expanded=false><svg class=ic aria-hidden=true><use href="#i-help"></use></svg></button>
+      <p class=pop>sheepdog checks every 30 minutes whether the protection built into Windows (antivirus, firewall, updates, disk encryption) is working and whether any settings make the PC easier to attack. It only looks at whether things are on or off and never changes a setting. To fix something, talk to your administrator.</p>
+    </div>
+    <div id=r-guard></div>
+  </section>
+
+  <section class=tab data-k=about>
+    <h2>Details</h2>
+    <div class="ask lang"><div><b>Language</b></div><select id=lang aria-label="Language"><option value="">Automatic</option><option value=en lang=en>English</option><option value=ja lang=ja>日本語</option><option value=ko lang=ko>한국어</option></select></div>
+    <div id=r-share2></div>
+    <dl id=r-about></dl>
+    <div class=ask><div><b>If something is not working</b><span id=dm></span></div><button type=button id=db disabled>Send diagnostic information</button></div>
+  </section>
+</main>
+</div>
+<script src="/lang.js"></script>
+<script src="/view.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+/* The page of the PC itself (http://127.0.0.1:27604/). Served by the tray from inside the exe;
+ * edit here and look at it with tools/ui_preview.py - no C build needed.
+ *
+ * The look: one white surface, straight corners, thin lines between things instead of boxes
+ * around them, pictures drawn in lines, and one band of colour that says how the PC is.
+ * Round only what is a point: a dot, a count. */
+:root{color-scheme:light dark;--bg:#f3f6f6;--panel:#fff;--fg:#14201f;--mut:#5a6b6a;--line:#dbe4e3;--ink:#007170;--ok:#e1f3f2;--warn:#fff0d2;--bad:#fde7e9;--bar:#009B9A;--no:#b26a00;--red:#c22f3d;--ms:#e6ecf6;--msi:#3d5f96;--run:#1a9f6e}
+@media(prefers-color-scheme:dark){:root{--bg:#1b2526;--panel:#121a1b;--fg:#e4ecec;--mut:#8fa3a2;--line:#283637;--ink:#4fd1cf;--ok:#0f3534;--warn:#40340f;--bad:#4a1620;--bar:#4fd1cf;--no:#f0b84a;--red:#ff7b88;--ms:#1b2536;--msi:#9bb8ea;--run:#3ddc97}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:15px/1.6 system-ui,'Segoe UI',sans-serif;background:var(--panel);color:var(--fg)}
+a{color:var(--ink)}
+a[data-go]{cursor:pointer;text-decoration:underline}
+nav a[data-go],a.tile[data-go]{text-decoration:none}
+/* the menu of the right mouse button (app.js) */
+.cm{position:fixed;z-index:20;margin:0;padding:7px 28px 7px 14px;font:inherit;font-size:14px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:0;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+.cm:hover{background:var(--ok)}
+[hidden]{display:none!important}
+
+/* the pictures (drawn in index.html): lines in the colour of the text around them, and the
+ * part marked a filled faintly in the same colour */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+.ic .a{fill:currentColor;fill-opacity:.14;stroke:none}
+.ic.st{width:18px;height:18px;color:var(--ink)}
+.n>.ic.st{color:var(--no)}
+.q>.ic.st{color:var(--mut)}
+.chev{width:16px;height:16px;color:var(--mut);align-self:center;transition:transform .15s}
+[open]>summary .chev{transform:rotate(90deg)}
+
+/* no frame of its own: the page is the window (the tray opens it in a window of its own), the */
+/* list on the left stays and the part on the right scrolls */
+.app{display:grid;grid-template-columns:228px minmax(0,1fr);height:100vh}
+aside{padding:18px 0 16px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;margin:0 18px 22px}
+.logo{flex:none;width:30px;height:30px}
+.logo path{fill:#009B9A}
+.logo path+path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:17px;line-height:1.25;letter-spacing:.3px}
+.brand small{display:block;font-size:11px;line-height:1.3;color:var(--mut);letter-spacing:.5px}
+nav a{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 15px;border-left:3px solid transparent;color:var(--fg);text-decoration:none;font-size:15px}
+nav a .ic{color:var(--mut)}
+nav a:hover{background:var(--bg)}
+nav a.on{border-left-color:var(--bar);color:var(--ink);font-weight:700}
+nav a.on .ic{color:var(--ink)}
+.cnt{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--line);color:var(--fg);font-size:12px;font-weight:700;line-height:20px;text-align:center}
+.cnt.hi{background:var(--red);color:#fff}
+main{padding:20px 28px 28px;min-width:0;overflow-y:auto}
+.js section.tab{display:none}
+.js section.tab.on{display:block}
+section.tab+section.tab{margin-top:28px}
+.js section.tab+section.tab{margin-top:0}
+h2{font-size:20px;font-weight:400;margin:0 0 4px}
+/* a narrow window: the list on the left is its pictures only (a rail), and the name of a part
+ * comes out beside its picture while the pointer is on it or the keyboard has it. The name
+ * stays in the page for a screen reader (it is only made see-through, never taken away). */
+@media(max-width:760px){
+  .app{grid-template-columns:56px minmax(0,1fr)}
+  aside{position:relative;z-index:5;padding:12px 0;overflow:visible;border-right:1px solid var(--line)}
+  .brand{justify-content:center;margin:0 0 12px}
+  .brand span{display:none}
+  .logo{width:26px;height:26px}
+  nav a{position:relative;justify-content:center;gap:0;padding:11px 0}
+  nav a .nm{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:8px;padding:5px 10px;background:var(--fg);color:var(--panel);font-size:13px;font-weight:400;line-height:1.5;white-space:nowrap;pointer-events:none;opacity:0}
+  nav a:hover .nm,nav a:focus-visible .nm{opacity:1}
+  nav a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+  .cnt{position:absolute;top:3px;right:5px;margin:0;min-width:16px;height:16px;padding:0 4px;font-size:10px;line-height:16px}
+}
+@media(max-width:620px){main{padding:14px 14px 20px}}
+
+/* how the PC is: a band of colour, the shield in white lines, one sentence */
+.state{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-content:center;align-items:center;min-height:112px;padding:22px 28px;color:#fff}
+.state.ok{background:linear-gradient(115deg,transparent 0 60%,rgba(255,255,255,.09) 60% 78%,rgba(255,255,255,.04) 78%),linear-gradient(90deg,#006665,#009B9A 68%,#17b3a7)}
+.state.warn{background:linear-gradient(115deg,transparent 0 60%,rgba(255,255,255,.09) 60% 78%,rgba(255,255,255,.04) 78%),linear-gradient(90deg,#7d4a00,#b97506 68%,#d99a25)}
+.state.bad{background:linear-gradient(115deg,transparent 0 60%,rgba(255,255,255,.09) 60% 78%,rgba(255,255,255,.04) 78%),linear-gradient(90deg,#8a1b28,#c22f3d 68%,#de5263)}
+.state svg{grid-row:1/3;width:60px;height:60px}
+.state svg path:first-child{fill:rgba(255,255,255,.14);stroke:#fff;stroke-width:1.3}
+.big{font-size:24px;line-height:1.35}
+.state p{margin:2px 0 0;font-size:14px;color:rgba(255,255,255,.94)}
+.state a{color:#fff}
+.mut{color:var(--mut);font-size:13px}
+.note{margin:12px 0 0}
+.lost{margin:0 0 12px;padding:8px 14px;border-left:4px solid var(--no);background:var(--warn);font-size:13px}
+dl{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:10px 0 0;font-size:13px}
+dt{color:var(--mut)}
+dd{margin:0;overflow-wrap:anywhere}
+.contact{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
+.tel{font-size:22px;font-weight:700;letter-spacing:.5px}
+
+/* a message from the contact */
+.ntc{margin-top:14px;padding:12px 16px;border-left:4px solid var(--bar);background:var(--bg)}
+.ntc b{font-size:13px}
+.ntc .dt{color:var(--mut);font-size:12px;margin-left:8px}
+.ntc p{margin:4px 0 0;font-size:15px;overflow-wrap:anywhere}
+.ntc p.go{margin-top:8px;font-size:14px}
+/* whether support may look at what was found: asked on the home, kept under "Details" */
+.shr{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--bar)}
+.shr h3{margin:0;font-size:16px}
+.shr p{margin:6px 0 0;font-size:14px}
+.shr p.now{font-weight:700}
+.shr p.now:before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--mut)}
+.shr p.now.on:before{background:var(--bar)}
+.shr details{margin-top:8px;font-size:14px}
+.shr summary{cursor:pointer;color:var(--ink)}
+.shr .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px;margin-top:8px}
+.shr ul{margin:4px 0 0;padding-left:20px}
+.shr .ans{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}
+.shr button{font:inherit;font-size:14px;font-weight:700;padding:7px 18px;border:1px solid var(--ink);background:var(--ink);color:var(--panel);cursor:pointer}
+.shr button:hover:not(:disabled){background:var(--bar);border-color:var(--bar)}
+.shr button:disabled{opacity:.5;cursor:default}
+.shr .ans span{font-size:13px}
+.shr .ans span.ng{color:var(--red);font-weight:700}
+
+/* the four points, as tiles: what it is about (the picture), how it is (the mark) */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.tile{position:relative;display:flex;flex-direction:column;min-width:0;padding:14px 14px 12px;border:1px solid var(--line)}
+.tile>.ic{width:28px;height:28px;margin-bottom:8px;color:var(--ink)}
+.tile>.ic.st{position:absolute;right:12px;top:14px;width:18px;height:18px;margin:0}
+.tile.n>.ic{color:var(--no)}
+.tile.n{border-color:var(--no)}
+.tile.m>.ic{color:var(--mut)}
+.tile>.tg{position:absolute;right:12px;top:14px;padding:2px 8px;background:var(--no);color:var(--panel);font-size:12px;font-weight:700;line-height:1.5}
+.tile .k{font-size:12px;color:var(--mut)}
+.tile .v{font-weight:700;font-size:16px;line-height:1.4}
+.tile .mut{font-size:12px;overflow-wrap:anywhere}
+.mi .ask-org{flex:none;font-size:12px;align-self:center}
+a.tile{color:var(--fg);text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s}
+a.tile:hover{border-color:var(--bar);background:var(--ok)}
+a.tile.n:hover{background:var(--warn)}
+a.tile:focus-visible{outline:2px solid var(--bar);outline-offset:1px}
+a.tile .mut{padding-right:16px}
+.tile>.ic.nx{position:absolute;right:10px;bottom:12px;width:14px;height:14px;margin:0;color:var(--mut)}
+a.tile:hover>.ic.nx{color:var(--ink)}
+
+/* the test detection, the diagnostic information: a button, and how it went beside it */
+.ask{display:none;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;border:1px solid var(--line)}
+.js .ask{display:flex}
+.ask div{flex:1;min-width:0}
+.ask b{display:block;font-size:14px}
+.ask span{font-size:13px;color:var(--mut)}
+.ask span.ok{color:var(--ink);font-weight:700}
+.ask span.ng{color:var(--red);font-weight:700}
+.ask button{font:inherit;font-size:14px;font-weight:700;padding:7px 18px;border:1px solid var(--ink);background:var(--ink);color:var(--panel);cursor:pointer;white-space:nowrap}
+.ask button:hover:not(:disabled){background:var(--bar);border-color:var(--bar)}
+.ask button:disabled{opacity:.5;cursor:default}
+.ask select{font:inherit;font-size:14px;padding:6px 10px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:0;cursor:pointer}
+/* the language: the first thing under "Details", where a person who cannot read the page finds it */
+.ask.lang{margin:0 0 16px;padding:8px 14px}
+.ask select:focus-visible{outline:2px solid var(--bar);outline-offset:1px}
+.ask #ac{background:var(--panel);color:var(--ink)}
+.ask #ac:hover{background:var(--line);border-color:var(--ink)}
+.none{margin:16px 0;padding:18px;text-align:center;border:1px dashed var(--line);color:var(--mut)}
+
+/* what is being checked right now */
+.live{margin-top:16px}
+.lh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.lh .mut{margin-left:auto;font-weight:400}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--bar);animation:p 2s ease-out infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(0,155,154,.55)}100%{box-shadow:0 0 0 9px rgba(0,155,154,0)}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.gr{position:relative;margin-top:10px}
+.tot{position:absolute;left:0;top:0;padding:0 14px 6px 0;background:color-mix(in srgb,var(--panel) 82%,transparent);pointer-events:none}
+.tot b{font-size:30px;font-weight:400;line-height:1.2;font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:2px;height:124px;border-bottom:1px solid var(--line)}
+.bars i{flex:1;min-width:0;background:var(--bar);transition:height .4s}
+.bars i:hover{background:var(--ink)}
+.ax{display:flex;justify-content:space-between;font-size:12px;margin-top:2px}
+/* the kinds, two side by side where there is room: the block sits above the tiles, so it stays short */
+.rows{display:block;width:100%;margin-top:8px;font-size:13px}
+.rows tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:36px}
+.rows tr{display:flex;justify-content:space-between;gap:12px}
+.rows td{padding:2px 0}
+.rows td+td{text-align:right;font-variant-numeric:tabular-nums}
+
+/* the newest detections, on the first page */
+.last{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.last h3{font-size:14px;margin:0 0 6px;display:flex}
+.last h3 a{margin-left:auto;font-weight:400;font-size:13px}
+.last ul{list-style:none;margin:0;padding:0}
+.last li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.last li:first-child{border-top:0}
+.last .tt{flex:1;min-width:0}
+.last .who{display:block;color:var(--mut);font-size:12px;overflow-wrap:anywhere}
+.last .dt{color:var(--mut);font-size:12px;white-space:nowrap}
+
+/* a heading, and what the part is about behind a (?): shown as plain text without scripts */
+.hd{display:flex;align-items:center;gap:8px;position:relative;flex-wrap:wrap}
+.hd h2{margin:0}
+.info{display:none;padding:2px;border:0;background:none;color:var(--mut);line-height:0;cursor:pointer}
+.info .ic{width:20px;height:20px}
+.info:hover,.info[aria-expanded=true]{color:var(--ink)}
+.js .info{display:inline-flex}
+.pop{flex-basis:100%;margin:2px 0 0;color:var(--mut);font-size:13px}
+.js .pop{display:none;position:absolute;left:0;top:34px;z-index:5;max-width:min(480px,100%);margin:0;padding:12px 16px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-top:3px solid var(--bar);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.js .pop.on{display:block}
+
+/* tabs inside a part */
+/* no bar to scroll them sideways: when they do not fit in one line they go on to a second */
+.tabs{display:none;flex-wrap:wrap;gap:0 2px;margin-top:10px;border-bottom:1px solid var(--line)}
+.js .tabs{display:flex}
+.tabs button{display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;padding:7px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer;white-space:nowrap}
+.tabs button:hover{color:var(--fg)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--bar);font-weight:700}
+.tabs .cnt{margin-left:0}
+.pane h3{font-size:14px;margin:18px 0 0}
+.js .pane h3{display:none}
+.js .pane{display:none}
+.js .pane.on{display:block}
+
+/* the log of checked events */
+.feed{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.feed th{text-align:left;font-weight:400;color:var(--mut);font-size:12px;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}
+.feed td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.feed td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
+.feed td:last-child{white-space:nowrap;color:var(--mut)}
+.feed tr.hit td{background:var(--warn)}
+.feed tr.hit td:last-child{color:var(--fg);font-weight:700}
+.feed.fp tbody tr:not(.k0){display:none}
+/* a line of the log: the program's picture in front; where there is none, the words still line up */
+.feed .fs .fn{align-items:flex-start}
+.feed .fs .fn .fi{margin-top:1px}
+.feed .fs .fn:not(.pic){padding-left:22px}
+.feed.sus td:last-child{color:var(--fg)}
+.feed.sus td:nth-child(3){overflow-wrap:normal}
+
+/* marks of how grave, of "new", of "nobody can name the publisher" */
+.lv{font-size:12px;font-weight:700;padding:0 6px;white-space:nowrap}
+.lv.hi{background:var(--red);color:#fff}
+.lv.mid{background:var(--warn);color:var(--fg)}
+.lv.lo{background:var(--line);color:var(--fg)}
+/* settled at the admin page: the calm colour of "protected" */
+.lv.fine{background:var(--ok);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lv.tst{background:var(--ink);color:var(--panel)}
+
+/* the detections: a line each; opened, what is known about it */
+#r-hist{margin-top:10px}
+.det{border-bottom:1px solid var(--line)}
+.det:first-child{border-top:1px solid var(--line)}
+.det summary{display:flex;gap:10px;align-items:baseline;padding:11px 6px;cursor:pointer;list-style:none}
+.det summary::-webkit-details-marker{display:none}
+.det summary:hover,.det[open]{background:var(--bg)}
+.det .tt{font-weight:700;flex:1;min-width:0}
+.det .dt{color:var(--mut);font-size:12px;white-space:nowrap}
+.det dl{margin:0;padding:2px 12px 14px}
+
+/* What became of a detection: found -> sent -> judged -> the result (view.js, stepsOf). A point for each,
+ * filled where somebody decided; the line to what has not come yet is dashed. Narrow: downwards. */
+.wayb{container-type:inline-size}
+.way{--w:var(--ink);--ws:var(--ok);--ww:var(--no);--wws:var(--warn);
+  list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.6fr) minmax(0,1fr);margin:0;padding:18px 12px 16px}
+.way li{position:relative;min-width:0;padding-right:14px;line-height:1.45}
+.way li::after{content:"";position:absolute;left:44px;right:4px;top:20px;border-top:2px solid var(--w);transform-origin:0 0}
+.way li:last-child::after{display:none}
+.way li:has(+ .off)::after,.way li:has(+ .now)::after{border-top-style:dashed;border-color:var(--ww)}
+.way li:has(+ .rec)::after{border-color:var(--line)}
+.way .nd{position:relative;display:grid;place-items:center;width:42px;height:42px;margin-bottom:9px;border:1px solid var(--w);background:var(--ws);color:var(--w)}
+.way .nd .ic{width:23px;height:23px}
+.way li:nth-child(n+3).on .nd{background:var(--w);color:var(--panel)}
+.way .now .nd{border:1px solid var(--ww);background:var(--wws);color:var(--ww)}
+.way .now .nd::after{content:"";position:absolute;inset:-1px;border:1px solid var(--ww);animation:way-wait 2s ease-out infinite}
+.way .off .nd{border:1px dashed var(--mut);background:none;color:var(--mut)}
+.way .rec .nd{border-color:var(--line);background:none;color:var(--mut)}
+.way b{display:block;font-size:14px;font-weight:700;color:var(--fg);overflow-wrap:anywhere}
+.way li:nth-child(n+3).on b{color:var(--w)}
+.way .off b,.way .rec b{font-weight:400;color:var(--mut)}
+.way small{display:block;font-size:12px;color:var(--mut)}
+.way .by{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin:4px 0 3px;padding:2px 8px 2px 6px;border-left:3px solid var(--w);background:var(--ws);color:var(--w);font-size:12px;font-weight:700}
+.way .by .ic{width:15px;height:15px}
+@container (max-width:560px){
+  .way{grid-template-columns:minmax(0,1fr);padding:14px 12px 4px}
+  .way li{min-height:64px;padding:0 0 14px 56px}
+  .way .nd{position:absolute;left:0;top:0;margin:0}
+  .way li::after{left:20px;right:auto;top:44px;bottom:2px;border-top:0;border-left:2px solid var(--w)}
+  .way li:has(+ .off)::after,.way li:has(+ .now)::after{border-left-style:dashed}
+}
+@keyframes way-wait{from{transform:scale(1);opacity:.9}to{transform:scale(1.45);opacity:0}}
+/* opened by hand (.go): one after the other */
+.go .way li{animation:way-in .3s ease-out both}
+.go .way li::after{animation:way-on .3s ease-out both}
+.go .way li:nth-child(1)::after{animation-delay:.12s}
+.go .way li:nth-child(2){animation-delay:.2s}.go .way li:nth-child(2)::after{animation-delay:.32s}
+.go .way li:nth-child(3){animation-delay:.4s}.go .way li:nth-child(3)::after{animation-delay:.52s}
+.go .way li:nth-child(4){animation-delay:.6s}
+@keyframes way-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes way-on{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.way li,.way li::after,.way .now .nd::after{animation:none !important}}
+
+/* the PC's own protection: the picture of the thing, its name, what was found, and a mark */
+h3.gh{margin:22px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.gd{list-style:none;margin:0;padding:0}
+.gd.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+@media(max-width:860px){.gd.two{grid-template-columns:minmax(0,1fr)}}
+.gd li{display:flex;align-items:flex-start;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.gd li>.ic{width:30px;height:30px;margin-top:1px;color:var(--ink)}
+.gd li.n>.ic{color:var(--no)}
+.gd li.q>.ic{color:var(--mut)}
+.gd li>.ic.st{width:18px;height:18px;margin-top:5px}
+.gd div{flex:1;min-width:0}
+.gd b{display:block;font-size:15px;font-weight:400;color:var(--ink)}
+.gd .n b{color:var(--no);font-weight:700}
+.gd .q b{color:var(--fg)}
+.gd span{display:block;font-size:13px;color:var(--mut)}
+
+/* the programs that are running: four numbers to choose a list by, then a line per program -
+ * a letter for a face, coloured by how sure the publisher is; opened, it says where it is */
+.alive{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mut)}
+.alive b{color:var(--fg);font-weight:400}
+.alive span{margin-left:auto;font-size:12px;white-space:nowrap}
+.alive.off .dot{background:var(--no);animation:none}
+.cards{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.js .cards{display:grid}
+.card{position:relative;display:flex;flex-direction:column;gap:1px;min-width:0;padding:12px 14px 10px;font:inherit;text-align:left;color:var(--fg);background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:border-color .15s,background .15s}
+.card .ic{position:absolute;right:12px;top:12px;width:24px;height:24px;color:var(--mut)}
+.card:hover{border-color:var(--bar)}
+.card:focus-visible,.find input:focus-visible,.prog summary:focus-visible,.det summary:focus-visible{outline:2px solid var(--bar);outline-offset:1px}
+.card[aria-selected=true]{background:var(--ok);border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.card[aria-selected=true] .ic{color:var(--ink)}
+.card .cl{padding-right:30px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card[aria-selected=true] .cl{color:var(--ink);font-weight:700}
+.card b{font-size:32px;font-weight:400;line-height:1.2;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.card.c-unk.has b,.card.c-unk.has .ic{color:var(--no)}
+.card .cs{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.find{display:none;position:relative;margin-top:12px}
+.js .find{display:block}
+.find .ic{position:absolute;left:10px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--mut)}
+.find input{width:100%;font:inherit;font-size:14px;padding:8px 12px 8px 36px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:0}
+.find input:focus{border-color:var(--bar)}
+.find input::placeholder{color:var(--mut)}
+.apps{margin-top:6px}
+.agh{padding:14px 2px 6px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mut)}
+.prog{border-bottom:1px solid var(--line)}
+.apps>.prog:first-child{border-top:1px solid var(--line)}
+.prog.t-unk{box-shadow:inset 3px 0 0 var(--no)}
+.prog summary{display:flex;align-items:center;gap:12px;padding:10px 6px 10px 10px;cursor:pointer;list-style:none}
+.prog summary::-webkit-details-marker{display:none}
+.prog summary:hover,.prog[open]{background:var(--bg)}
+.av{flex:none;display:grid;place-items:center;width:36px;height:36px;font-weight:700;font-size:17px;line-height:1;background:var(--ok);color:var(--ink)}
+.t-ms .av{background:var(--ms);color:var(--msi)}
+.t-unk .av{background:var(--warn);color:var(--no)}
+.t-na .av{background:none;border:1px dashed var(--mut);color:var(--mut)}
+/* the file's own picture: shown once it has come (app.js sets .pic), in place of the letter */
+.av{position:relative}
+.av .fi{position:absolute;inset:2px;width:32px;height:32px;display:none}
+.av.pic{background:none;border:0;color:transparent}
+.av.pic .fi{display:block}
+.fn{display:inline-flex;align-items:center;gap:6px;min-width:0;vertical-align:middle}
+.fn .fi{width:16px;height:16px;flex:none;display:none}
+.fn.pic .fi{display:block}
+/* the program that started this one, in front of it: [picture] Claude → */
+.by{flex:none;display:flex;align-items:center;gap:6px;max-width:36%;min-width:0;color:var(--mut);font-size:13px}
+.by .fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.by .fn .fi{width:24px;height:24px}
+.by .bm{flex:none;font-size:11px;border:1px solid var(--line);padding:0 4px;white-space:nowrap}
+.by .to{flex:none;width:16px;height:16px;color:var(--mut)}
+.bys{display:flex;flex-direction:column;gap:3px}
+.bys .bl{color:var(--mut);font-size:12px}
+@media(max-width:480px){.by{max-width:100%;flex-basis:100%}}
+.fn.solo{flex:none}
+/* what may be asked at a program, the question before it is done, and what came of it */
+.acts{margin:0;padding:0 14px 14px 58px;display:flex;flex-direction:column;gap:8px}
+.acts.sure{margin:0 14px 14px 58px;padding:12px 14px;background:var(--warn);border-left:3px solid var(--no)}
+.acts p{margin:0;font-size:13px;line-height:1.6}
+.br{display:flex;flex-wrap:wrap;gap:8px}
+.bt{font:inherit;font-size:13px;padding:6px 14px;color:var(--fg);background:var(--panel);border:1px solid var(--mut);cursor:pointer}
+.bt:hover{border-color:var(--ink)}
+.bt:focus-visible{outline:2px solid var(--bar);outline-offset:1px}
+.bt.go{color:#fff;background:var(--ink);border-color:var(--ink);font-weight:700}
+.said{display:flex;gap:6px;align-items:flex-start;margin:0;font-size:13px;line-height:1.6}
+.said .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.said.y .ic{color:var(--ink)}
+.said.n .ic{color:var(--no)}
+.apps>.said{padding:10px 14px;background:var(--panel);border:1px solid var(--line)}
+.mi{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-top:0}
+.mi .ab{flex:1;min-width:0}
+.mi .bt{flex:none}
+.find.off{display:none}
+.card.c-mine{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:10px;padding:8px 44px 8px 14px}
+.card.c-mine b{font-size:20px;order:-1}
+.card.c-mine .ic{top:8px}
+.card.c-mine .cl{padding-right:0;flex:none}
+@media(max-width:480px){.acts{padding-left:12px}.acts.sure{margin-left:12px}.mi{flex-wrap:wrap}}
+.fn.solo:not(.pic){display:none}
+.ab{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.an{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.an b{font-size:15px;overflow-wrap:anywhere}
+.af{color:var(--mut);font-size:12px;overflow-wrap:anywhere}
+.am{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;color:var(--mut)}
+.am span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am .ic{width:16px;height:16px;color:var(--ink)}
+.t-ms .am .ic{color:var(--msi)}
+.t-unk .am .ic{color:var(--no)}
+.t-na .am .ic{color:var(--mut)}
+.aw{font:12px/1.5 Consolas,'Cascadia Mono',monospace;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:12px;color:var(--mut);white-space:nowrap}
+.rn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--fg)}
+.rn i{width:8px;height:8px;border-radius:50%;background:var(--run)}
+.rn.off{font-weight:400;color:var(--mut)}
+.rn.off i{background:none;border:1.5px solid var(--mut)}
+.prog dl{grid-template-columns:110px 1fr;margin:0;padding:4px 14px 14px 58px}
+.prog dd.mono{font-family:Consolas,'Cascadia Mono',monospace;font-size:12px}
+/* what to do about devices nobody has vouched for: the setting that holds, and the four to choose from */
+.npol{margin-top:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.npol p{margin:0;font-size:13px}
+.nphd{display:flex;align-items:center;gap:12px}
+.nphd>.ic{flex:none;width:26px;height:26px;color:var(--ink)}
+.nphd>div{flex:1;min-width:0}
+.nphd span{display:block;font-size:12px;color:var(--mut)}
+.nphd b{font-size:14px}
+.npopts{border-top:1px solid var(--line)}
+.npo{display:flex;gap:10px;align-items:flex-start;padding:10px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.npo:hover,.npo.on{background:var(--bg)}
+.npo.on{box-shadow:inset 3px 0 0 var(--ink)}
+.npo input{flex:none;width:16px;height:16px;margin:3px 0 0;accent-color:var(--ink)}
+.npo>span{flex:1;min-width:0}
+.npo b{font-size:14px;margin-right:8px}
+.npt{display:block;font-size:13px;color:var(--mut)}
+.npn{display:block;margin-top:6px;font-size:13px;font-weight:700}
+.npd{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-weight:400}
+.npd i{font-style:normal;font-size:12px;padding:1px 8px;background:var(--panel);border:1px solid var(--line);overflow-wrap:anywhere}
+.npok{border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.npok>div{display:flex;align-items:center;gap:10px;padding:6px 0}
+.npok>div>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.npok i{font-style:normal;color:var(--mut);margin-left:8px;font-size:12px}
+.anote{margin-top:12px}
+.anote p{margin:0}
+.anote p+p{margin-top:2px}
+.cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.av .ic{width:22px;height:22px}
+.pg{display:inline-flex;align-items:center;gap:5px;flex:none;padding:5px 9px;border:1px solid var(--line);color:var(--ink);font-size:12.5px;text-decoration:none;white-space:nowrap}
+.pg:hover{background:var(--bg);border-color:var(--ink)}
+.pg .ic{width:14px;height:14px}
+.prog dd a{overflow-wrap:anywhere}
+@media(max-width:480px){.pg{margin-left:48px}}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.cards.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.prog summary{flex-wrap:wrap}.ar{flex-basis:100%;flex-direction:row;align-items:center;gap:10px;padding-left:48px}.prog summary>.chev{display:none}.prog dl{padding-left:12px;grid-template-columns:90px 1fr}}
+@media(prefers-reduced-motion:reduce){.card,.chev,a.tile{transition:none}}
+.cnt.mid{background:var(--warn);color:var(--fg)}
+.apps>.grp:first-child{border-top:1px solid var(--line)}
+.grp{border-bottom:1px solid var(--line)}
+.grp>summary{display:flex;align-items:center;gap:12px;padding:10px 6px 10px 10px;cursor:pointer;list-style:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary:hover,.grp[open]>summary{background:var(--bg)}
+.grp>summary:focus-visible{outline:2px solid var(--bar);outline-offset:1px}
+.grp .an span{font-size:14px}
+.grp .gc{font-size:13px;color:var(--fg)}
+.grp .gb{margin-left:27px;border-left:2px solid var(--line)}
+.grp .gb .prog:last-child{border-bottom:0}
+.t-unk .am .pb,.grp>summary .am .pb{color:var(--no)}
+.grp>summary .am .ic{color:var(--no)}
+.am .fr::before{content:'・';margin-right:6px}
+.more{display:none;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:16px;font-size:13px;color:var(--mut)}
+.js .more{display:flex}
+.more button{font:inherit;padding:2px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.more button:hover{border-bottom-color:var(--bar)}
+.more button[aria-selected=true]{font-weight:700;border-bottom:2px solid var(--bar)}
+.more button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.tabs button .ic{flex:none;width:18px;height:18px}
+.pop .pn{display:block;margin-top:8px}
+/* a link that opens in a browser window of its own */
+.ic.out{width:14px;height:14px;margin-left:4px;vertical-align:-2px}

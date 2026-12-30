@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set title = pc_label(agent) %}
+{% set nav = "pcs" %}
+{% set hide_top = true %}
+{% block body %}
+{% include "_pc_head.html" %}
+<div class="hd"><h2 class="ph">{{ _("PC security") }}</h2>
+  <button type="button" class="info" aria-label="{{ _('About this screen') }}" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg></button>
+  <div class="pop small"><p>{{ _("Every 30 minutes, sheepdog on the PC checks whether Windows' own protection (antivirus, firewall, updates, disk encryption) is working and whether any setting makes the PC easier to attack. It only looks at whether things are on or off; sheepdog never changes a setting. The result is sent from the PC only while an administrator has this page open.") }}</p></div>
+</div>
+<div class="" data-live="/pcs/{{ agent.id }}/view/live" data-view="{{ view }}" data-csrf="{{ csrf }}" data-id="{{ v_have.id if v_have else 0 }}" data-at="{{ v_at }}" data-now="{{ v_now }}">
+  {% set live_title = _("Windows protection and settings") %}{% include "_live_head.html" %}
+  <div data-live-box>{% include "_pc_guard.html" %}</div>
+</div>
+<div class="sec">
+  <div class="ask" style="margin-top:0"><div><b>{{ _("Startup items") }}</b>
+    <span>{{ _("Apps that start by themselves when the PC is turned on or someone signs in. An app that wants to stay on a PC usually registers itself here. You can fetch the list and turn items off.") }}</span></div>
+    <a class="ghost" href="/pcs/{{ agent.id }}/autoruns">{{ _("See the list") }}</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set title = _("Register this PC") %}
+{% block auth %}
+<div class="card">
+{% if state == 'ask' %}
+<h2>{{ _("Register this PC") }}</h2>
+<p style="margin:0">{{ _("You are logged in as {email}. The PC is added to “{org}”.", email=me.email, org=tenant.name) }}</p>
+{% include "_start_number.html" %}
+<form method="post" action="/start/{{ start }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="btn" type="submit">{{ _("Register this PC") }}</button>
+</form>
+{% elif state == 'open' %}
+<h2>{{ _("Go back to the setup window") }}</h2>
+<p style="margin:0">{{ _("The installation goes on there by itself. You do not need to enter a code. When it says “Registered”, you are done.") }}</p>
+{% if not tenant.solo %}<p style="margin:14px 0 0">{{ _("Add the second and later PCs with “Add a PC” on the admin page.") }}</p>{% endif %}
+<p class="small muted" style="margin:14px 0 0">{{ _("You can close this page. If the window says that the time has run out, open the page from there again.") }}</p>
+<p style="margin:14px 0 0"><a href="/">{{ _("Go to the admin page") }}</a></p>
+{% elif state == 'used' %}
+<h2>{{ _("This PC is registered") }}</h2>
+<p style="margin:0">{{ _("Its state and what was found are on the admin page.") }}</p>
+<p style="margin:14px 0 0"><a class="btn" href="/">{{ _("Go to the admin page") }}</a></p>
+{% elif state == 'viewer' %}
+<h2>{{ _("This PC cannot be registered with this login") }}</h2>
+<p style="margin:0">{{ _("Your role is “View only”. Ask an administrator for a registration code, and enter it in the setup window.") }}</p>
+{% elif state == 'login' %}
+<h2>{{ _("This page has already been used") }}</h2>
+<p style="margin:0">{{ _("If you registered this PC, log in to see how it is.") }}</p>
+<p style="margin:14px 0 0"><a href="/login">{{ _("Go to the login page") }}</a></p>
+{% else %}
+<h2>{{ _("This page cannot be used") }}</h2>
+<p style="margin:0">{{ _("The time has run out, or it was opened another way. Open the page from the setup window again.") }}</p>
+{% endif %}
+</div>
+{% endblock %}

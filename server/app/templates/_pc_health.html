@@ -1,0 +1,12 @@
+{# Details: how the PC's own watching is doing, as only the PC can say (its "view state" answer). #}
+{% if health %}
+<dl class="kv small">
+  {% for k, v in health %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}
+</dl>
+{% elif pc_stopped %}
+<p class="muted small" style="margin:0">{{ _("Monitoring of this PC has stopped.") }}</p>
+{% elif v_have %}
+<p class="muted small" style="margin:0">{{ _("This PC is monitored without sheepdog's own driver (there is no self-check).") }}</p>
+{% elif v_can %}
+<p class="muted small" style="margin:0">{% if can_manage %}{{ _("Asking the PC.") }}{% else %}{{ _("Not received yet.") }}{% endif %}</p>
+{% endif %}

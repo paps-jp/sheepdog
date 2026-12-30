@@ -1,0 +1,36 @@
+# sheepdog proxy, "behind": another reverse proxy on the same Docker host (for example a
+# Caddy that already owns ports 80 and 443 for other sites) ends TLS and passes this name
+# on. No port is published; that proxy reaches this one over a shared Docker network.
+# Rendered by start.sh.
+include /etc/nginx/sheepdog/http.inc;
+
+# The visitor's address is what the proxy in front reports. Believed only from private
+# addresses, i.e. containers on this host. Every container on the shared network can reach
+# this port and could name any address here: put only the front proxy and services you
+# run yourself on that network.
+set_real_ip_from 10.0.0.0/8;
+set_real_ip_from 172.16.0.0/12;
+set_real_ip_from 192.168.0.0/16;
+real_ip_header   X-Forwarded-For;
+
+# Any other name (the front proxy's site name and SHEEPDOG_HOSTNAME do not match): refused
+# here with 421. Left to the app it would be 400, which tells an agent to throw alerts away,
+# and this is a mistake in the settings, not in the alert.
+server {
+    listen 8080 default_server;
+    server_name _;
+    access_log /var/log/nginx/access.log sheepdog;
+    return 421;
+}
+
+server {
+    listen 8080;
+    server_name ${SHEEPDOG_HOSTNAME};
+    access_log /var/log/nginx/access.log sheepdog if=$sd_loggable;
+
+    # A request the front proxy took over plain http (it should redirect those itself).
+    if ($sd_plain_http = 2) { return 403; }
+    if ($sd_plain_http = 1) { return 301 https://${SHEEPDOG_HOSTNAME}$request_uri; }
+
+    include /etc/nginx/sheepdog/locations.inc;
+}

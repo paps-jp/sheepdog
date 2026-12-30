@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set title = _("Notices") %}
+{% set nav = "alerts" %}
+{% block body %}
+<div class="card" style="max-width:720px">
+  <h2 style="font-size:18px">{{ _("Treat this activity as no problem from now on?") }}</h2>
+  <dl class="kv small" style="margin:4px 0 12px">
+    <dt>{{ _("Activity") }}</dt><dd>{{ text.title }}</dd>
+    <dt>{{ _("App that did it") }}</dt><dd><span class="mono">{{ who.actor_name }}</span> {{ _("· Signature: {actorsigner}", actorsigner=who.actor_signer) }}<div class="mono muted">{{ who.actor_place }}</div></dd>
+    {% if who.starter_name %}<dt>{{ _("App that launched it") }}</dt><dd><span class="mono">{{ who.starter_name }}</span> {{ _("· Signature: {startersigner}", startersigner=who.starter_signer) }}<div class="mono muted">{{ who.starter_place }}</div></dd>{% endif %}
+  </dl>
+  <p style="margin:0">{{ _("From now on, ") }}{% if who.starter_name %}{{ _("when launched by “{startername}”, ", startername=who.starter_name) }}{% endif %}{{ _("the same activity by “{actorname}” is kept out of “To handle” when it arrives. What arrives stays as a record under “Marked as no problem”.", actorname=who.actor_name) }}</p>
+  <ul class="plain small" style="margin-top:12px">
+    <li>{{ _h("<b>It can be revoked.</b> You can undo it at any time from “Marked as no problem” under Notices.") }}</li>
+    <li>{{ _h("Apps are told apart by <b>file name</b> and <b>signature (who made them)</b>. Where they are is not looked at (some apps move with every update).") }}</li>
+    <li>{{ _("Something with the same name that is unsigned, or signed by another company, still appears under “To handle”.") }}</li>
+    <li>{{ _("If somebody misuses this app, the same activity is still kept out of “To handle”. Choose only things you use regularly and recognize.") }}</li>
+  </ul>
+  {% if wide %}<div class="warnbox small">{{ _h("<b>Both apps come with Windows.</b> This combination exists on every PC and is sometimes used in attacks. Set this only when you know what is causing this activity.") }}</div>{% endif %}
+  <form method="post" action="/alerts/{{ alert.id }}/quiet" style="margin-top:14px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="small" style="padding:0;margin-bottom:4px">{{ _("On which PCs to treat it as no problem") }}</legend>
+      <label style="display:block;margin:0"><input type="radio" name="scope" value="pc" checked> {{ _("{agent} only", agent=pc_label(agent)) }}</label>
+      <label style="display:block;margin:4px 0 0"><input type="radio" name="scope" value="all"> {{ _("All PCs ({npcs}, including PCs added later)", npcs=n_pcs) }}</label>
+    </fieldset>
+    <label for="note" style="margin:12px 0 0">{{ _("Note (optional. Example: what Claude does in development)") }}</label>
+    <input id="note" name="note" type="text" maxlength="200">
+    <div class="row acts" style="margin-top:16px">
+      <button class="btn" type="submit">{{ _("Treat as no problem from now on") }}</button>
+      <a class="ghost" href="{{ back }}">{{ _("Cancel") }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{# Support: the threads on the left, the one that is open on the right as a conversation - or
+   the form for a new one. On a narrow screen the list comes first, as on the page of the notices. #}
+{% extends "base.html" %}
+{% set title = _("Support") %}
+{% set nav = "support" %}
+{% set own_side = true %}
+{% set hide_top = true %}
+{% set fill = thread is not none %}
+{% block side %}
+<aside class="list alside{% if thread or asked %} has-sel{% endif %}">
+  <div class="lhd"><b>{{ _("Support") }}</b>{% if can_manage %}<a class="ghost" style="margin-left:auto" href="/support/new">{{ _("New question") }}</a>{% endif %}</div>
+  <nav class="rows" aria-label="{{ _('Questions so far') }}">
+    {% for r in threads %}
+    <a class="pc al{% if thread and r.t.id == thread.id %} on{% endif %}" href="/support/{{ r.t.id }}"{% if thread and r.t.id == thread.id %} aria-current="true"{% endif %}>
+      <span class="w"><b>{{ r.t.subject }}</b><small>{{ r.t.last_at|when(now) }}</small></span>
+      {% if r.new %}<span class="st new">{{ _("New answer") }}</span>{% else %}<span class="st {{ r.state.dot }}">{{ r.state.words }}</span>{% endif %}
+    </a>
+    {% else %}
+    <p class="muted small" style="padding:12px 16px;margin:0">{{ _("No questions yet.") }}</p>
+    {% endfor %}
+  </nav>
+</aside>
+{% endblock %}
+{% block body %}
+{% if threads and (thread or asked) %}<a class="back only-narrow" href="/support"><svg class="ic chev" aria-hidden="true"><use href="#i-chev"></use></svg>{{ _("Back to the list") }}</a>{% endif %}
+{% if thread %}
+<div class="chathd"><h2>{{ thread.subject }}</h2><span class="st {{ state.dot }}" data-chatstate>{{ state.words }}</span>
+  {% if notice %}<a class="small" href="/alerts/{{ notice }}">{{ _("Open the notice") }}</a>{% if thread.shown_at or (can_manage and not thread.done_at) %}
+  <a class="small" href="/support/{{ thread.id }}/notice">{{ _("Support can see its contents") if thread.shown_at else _("Let support see its contents") }}</a>{% endif %}{% endif %}</div>
+<div class="chat grow scroll" data-chat="/support/{{ thread.id }}/after/" data-last="{{ said[-1].id if said else 0 }}" role="log" aria-label="{{ _('Messages') }}">
+  {% for m in said %}<div class="cm{% if m.mine %} mine{% endif %}"><small>{{ m.who }} · {{ m.at }}</small><p>{{ m.text }}</p></div>
+  {% endfor %}
+</div>
+{% if can_manage %}
+<form method="post" action="/support/{{ thread.id }}" enctype="multipart/form-data" class="chatbox">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <textarea name="text" rows="3" maxlength="{{ max_text }}" required aria-label="{{ _('Message') }}" placeholder="{{ _('Message') }}">{{ draft.text or '' }}</textarea>
+  <button class="btn" type="submit">{{ _("Send") }}</button>
+</form>
+{% endif %}
+<p class="small muted" style="margin:8px 0 0">{{ _("We answer within {n} working days.", n=days) }}{{ sp() }}{{ _("If it is urgent, disconnect the PC from the network first.") }}</p>
+{% elif not can_manage %}
+<div class="none">{{ _("Your role is “View only”. Ask an administrator to contact support.") }}</div>
+{% else %}
+<div class="card{% if not asked %} autopick{% endif %}" style="max-width:720px">
+  <h2 style="font-size:18px">{{ _("Contact sheepdog support") }}</h2>
+  <p style="margin:0 0 12px">{{ _("We answer within {n} working days.", n=days) }}{{ sp() }}{{ _("If it is urgent, disconnect the PC from the network first.") }}</p>
+  <form method="post" action="/support" enctype="multipart/form-data" class="setf">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if draft.alert %}<input type="hidden" name="alert" value="{{ draft.alert }}">
+    <div class="infobox small" style="margin:0 0 12px">{{ _("Only what is written below is sent. Check it, and change it if needed.") }}</div>{% endif %}
+    <label>{{ _("Subject") }}<input name="subject" maxlength="{{ max_subject }}" required value="{{ draft.subject or '' }}"></label>
+    <label>{{ _("Message") }}<textarea name="text" rows="9" maxlength="{{ max_text }}" required>{{ draft.text or '' }}</textarea></label>
+    {% if draft.content %}<div class="showit">
+      <label><input type="checkbox" name="show" value="1"{% if draft.show %} checked{% endif %}> {{ _("Let sheepdog support see the contents of this notice too") }}</label>
+      <p class="small muted">{{ _("It helps us answer precisely. Names are made anonymous as far as possible before sheepdog support looks. You can stop showing it at any time.") }}</p>
+      <details><summary>{{ _("See what is shown") }}</summary>{% with c = draft.content %}{% include "_notice_content.html" %}{% endwith %}</details>
+    </div>{% endif %}
+    <p class="small muted" style="margin:0 0 12px">{{ _("Do not write passwords or personal information of the people you support.") }}</p>
+    <button class="btn" type="submit">{{ _("Send") }}</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

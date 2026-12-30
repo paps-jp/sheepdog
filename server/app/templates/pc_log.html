@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set title = pc_label(agent) %}
+{% set nav = "pcs" %}
+{% set hide_top = true %}
+{% block body %}
+{% include "_pc_head.html" %}
+<div class="hd"><h2 class="ph">{{ _("Activity log") }}</h2>
+  <button type="button" class="info" aria-label="{{ _('About this screen') }}" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg></button>
+  <div class="pop small"><p>{{ _h("The activity sheepdog on this PC checked just now, newest first, up to 100 lines. The same activity in a row is put on one line with a count (×). Only app names appear, not file names or commands. To look into an earlier day, use <a href=\"/search\">Search records</a>.") }}</p></div>
+</div>
+<nav class="tabs sub" aria-label="{{ _('Kinds of records') }}">
+  <a href="/pcs/{{ agent.id }}/log"{% if not f %} class="on" aria-current="true"{% endif %}>{{ _("All") }}</a>
+  <a href="/pcs/{{ agent.id }}/log?f=fp"{% if f == 'fp' %} class="on" aria-current="true"{% endif %}>{{ _("App starts") }}</a>
+  <a href="/pcs/{{ agent.id }}/log?f=sus"{% if f == 'sus' %} class="on" aria-current="true"{% endif %}>{{ _("Suspicious activity") }}</a>
+  <a href="/pcs/{{ agent.id }}/log?f=kil"{% if f == 'kil' %} class="on" aria-current="true"{% endif %}>{{ _("Stopped apps") }}</a>
+</nav>
+{% if f == 'sus' %}
+  {% if sus %}
+  <div class="jscroll"><table class="feed sus">
+    <thead><tr><th>{{ _("When") }}</th><th>{{ _("What happened") }}</th><th>{{ _("App") }}</th><th></th></tr></thead>
+    <tbody>{% for d in sus %}{% set i = d.item %}<tr><td>{{ i.alert.received_at|when(now, false) }}</td><td><a href="/alerts/{{ i.alert.id }}">{{ i.text.title }}</a></td><td title="{{ d.image }}">{{ d.prog }}</td><td><span class="lv {{ i.lv }}">{{ i.lv_word }}</span></td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="small muted" style="margin:8px 0 0">{{ _("What this PC sent to the admin server because it matched the detection definitions (newest 100).") }}</p>
+  {% else %}<div class="none">{{ _("Nothing on this PC has matched the detection definitions.") }}</div>{% endif %}
+{% else %}
+<div class="" data-live="/pcs/{{ agent.id }}/view/live" data-view="{{ view }}" data-csrf="{{ csrf }}" data-id="{{ v_have.id if v_have else 0 }}" data-at="{{ v_at }}" data-now="{{ v_now }}">
+  {% set live_title = {'fp': _('App starts'), 'kil': _('Apps sheepdog stopped automatically')}.get(f, _('Activity checked just now')) %}{% include "_live_head.html" %}
+  <div data-live-box>{% include "_pc_feed.html" %}</div>
+</div>
+{% endif %}
+{% endblock %}

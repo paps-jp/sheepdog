@@ -1,0 +1,493 @@
+{
+ "sig": "sample",
+ "now": 1800000000,
+ "v": "1.0.2.9",
+ "kind": "attention",
+ "host": "PC-TANAKA",
+ "server": "",
+ "server_ok": 1799998500,
+ "auth_rejected": 0,
+ "delivering": 0,
+ "held": 1,
+ "solo": 1,
+ "ai_invite": 0,
+ "sensor": "kernel",
+ "contact_name": "",
+ "contact_phone": "",
+ "notice": "",
+ "notice_at": 0,
+ "rules_ver": "2026.12.30.1",
+ "rules_at": 1799913600,
+ "drv_ver": "1.1.0.0",
+ "drv_dropped": 0,
+ "check_at": 1799999970,
+ "check_bad": 0,
+ "diag_at": 1799992800,
+ "share": "",
+ "share_at": 0,
+ "share_bad": 0,
+ "diag_failed": 0,
+ "limits": {
+  "feed": 100,
+  "recent": 100,
+  "check_stale": 300
+ },
+ "posture": {
+  "at": 1799999400,
+  "av": 1,
+  "fw": 1,
+  "wu_days": 6,
+  "enc": 1,
+  "on": {
+   "av": 0,
+   "fw": 0,
+   "wu": 0,
+   "reboot": 0,
+   "enc": 0,
+   "rdp": 0,
+   "smb1": 0,
+   "uac": 0,
+   "autologon": 0,
+   "wdigest": 0
+  }
+ },
+ "recent": [
+  {
+   "t": 1799999400,
+   "act": 0,
+   "test": 0,
+   "level": "critical",
+   "id": "sd-lsass-access",
+   "cat": "process_access",
+   "ja": "パスワードを覚えている場所が、ほかのアプリに読まれました",
+   "title": "LSASS memory read",
+   "image": "C:\\Users\\tanaka\\AppData\\Local\\Temp\\d.exe",
+   "parent": "",
+   "target": "C:\\Windows\\System32\\lsass.exe"
+  },
+  {
+   "t": 1799999910,
+   "act": 0,
+   "test": 1,
+   "level": "low",
+   "id": "sheepdog_test_detection",
+   "cat": "process_creation",
+   "ja": "テスト検知です (見守りの動作確認)",
+   "title": "sheepdog test detection",
+   "image": "C:\\Windows\\System32\\cmd.exe",
+   "parent": "C:\\Program Files\\sheepdog\\sheepdogw.exe",
+   "target": ""
+  },
+  {
+   "t": 1799992800,
+   "act": 0,
+   "test": 0,
+   "level": "medium",
+   "id": "sd-startup-file",
+   "cat": "file_event",
+   "ja": "起動時に自動で動く場所に、ファイルが置かれました",
+   "title": "File written to a Startup folder",
+   "image": "C:\\Users\\tanaka\\Downloads\\setup.exe",
+   "parent": "",
+   "target": "C:\\Users\\tanaka\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\upd.lnk"
+  },
+  {
+   "t": 1799740800,
+   "act": 1,
+   "test": 0,
+   "level": "high",
+   "id": "sd-office-spawns-shell",
+   "cat": "process_creation",
+   "ja": "文書を開いたら、命令を実行するアプリが動きました",
+   "title": "Office application starts a script host",
+   "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "parent": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+   "target": ""
+  },
+  {
+   "t": 1799568000,
+   "act": 2,
+   "test": 0,
+   "level": "high",
+   "id": "sd-ransom-note",
+   "cat": "file_event",
+   "ja": "身代金を求める文書が、たくさんの場所に置かれました",
+   "title": "Ransom note dropped",
+   "image": "C:\\Users\\tanaka\\AppData\\Local\\Temp\\enc.exe",
+   "parent": "",
+   "target": "C:\\Users\\tanaka\\Documents\\READ_ME.txt"
+  }
+ ],
+ "live": {
+  "seen": 48213,
+  "rules": 1100,
+  "started_at": 1799982000,
+  "last_at": 1799999997,
+  "g": [
+   30122,
+   410,
+   2260,
+   9100,
+   331,
+   5990,
+   0
+  ],
+  "m": [
+   40,
+   14,
+   5,
+   19,
+   10,
+   1,
+   15,
+   46,
+   20,
+   11,
+   2,
+   16,
+   7,
+   21,
+   52,
+   3,
+   17,
+   8,
+   22,
+   13,
+   4,
+   58,
+   9,
+   0,
+   14,
+   5,
+   19,
+   10,
+   41,
+   15
+  ],
+  "f": [
+   {
+    "t": 1799999997,
+    "g": 0,
+    "h": 0,
+    "n": 1,
+    "who": "chrome.exe",
+    "what": "explorer.exe"
+   },
+   {
+    "t": 1799999988,
+    "g": 2,
+    "h": 0,
+    "n": 4,
+    "who": "svchost.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999979,
+    "g": 1,
+    "h": 1,
+    "n": 1,
+    "who": "d.exe",
+    "what": "lsass.exe"
+   },
+   {
+    "t": 1799999970,
+    "g": 3,
+    "h": 0,
+    "n": 1,
+    "who": "OneDrive.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999961,
+    "g": 5,
+    "h": 0,
+    "n": 1,
+    "who": "msedge.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999952,
+    "g": 0,
+    "h": 0,
+    "n": 4,
+    "who": "WINWORD.EXE",
+    "what": "explorer.exe"
+   },
+   {
+    "t": 1799999943,
+    "g": 5,
+    "h": 0,
+    "n": 1,
+    "who": "Teams.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999934,
+    "g": 3,
+    "h": 0,
+    "n": 1,
+    "who": "SearchIndexer.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999925,
+    "g": 4,
+    "h": 0,
+    "n": 1,
+    "who": "sysmon.sys",
+    "what": ""
+   },
+   {
+    "t": 1799999916,
+    "g": 0,
+    "h": 0,
+    "n": 4,
+    "who": "powershell.exe",
+    "what": "WINWORD.EXE"
+   },
+   {
+    "t": 1799999907,
+    "g": 0,
+    "h": 0,
+    "n": 1,
+    "who": "chrome.exe",
+    "what": "explorer.exe"
+   },
+   {
+    "t": 1799999898,
+    "g": 2,
+    "h": 0,
+    "n": 1,
+    "who": "svchost.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999889,
+    "g": 1,
+    "h": 0,
+    "n": 1,
+    "who": "d.exe",
+    "what": "lsass.exe"
+   },
+   {
+    "t": 1799999880,
+    "g": 3,
+    "h": 0,
+    "n": 4,
+    "who": "OneDrive.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999871,
+    "g": 5,
+    "h": 0,
+    "n": 1,
+    "who": "msedge.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999862,
+    "g": 0,
+    "h": 0,
+    "n": 1,
+    "who": "WINWORD.EXE",
+    "what": "explorer.exe"
+   },
+   {
+    "t": 1799999853,
+    "g": 5,
+    "h": 0,
+    "n": 1,
+    "who": "Teams.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999844,
+    "g": 3,
+    "h": 0,
+    "n": 4,
+    "who": "SearchIndexer.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999835,
+    "g": 4,
+    "h": 0,
+    "n": 1,
+    "who": "sysmon.sys",
+    "what": ""
+   },
+   {
+    "t": 1799999826,
+    "g": 0,
+    "h": 0,
+    "n": 1,
+    "who": "powershell.exe",
+    "what": "WINWORD.EXE"
+   },
+   {
+    "t": 1799999817,
+    "g": 0,
+    "h": 0,
+    "n": 1,
+    "who": "chrome.exe",
+    "what": "explorer.exe"
+   },
+   {
+    "t": 1799999808,
+    "g": 2,
+    "h": 0,
+    "n": 4,
+    "who": "svchost.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999799,
+    "g": 1,
+    "h": 0,
+    "n": 1,
+    "who": "d.exe",
+    "what": "lsass.exe"
+   },
+   {
+    "t": 1799999790,
+    "g": 3,
+    "h": 0,
+    "n": 1,
+    "who": "OneDrive.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999781,
+    "g": 5,
+    "h": 0,
+    "n": 1,
+    "who": "msedge.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999772,
+    "g": 0,
+    "h": 0,
+    "n": 4,
+    "who": "WINWORD.EXE",
+    "what": "explorer.exe"
+   },
+   {
+    "t": 1799999763,
+    "g": 5,
+    "h": 0,
+    "n": 1,
+    "who": "Teams.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999754,
+    "g": 3,
+    "h": 0,
+    "n": 1,
+    "who": "SearchIndexer.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999745,
+    "g": 4,
+    "h": 0,
+    "n": 1,
+    "who": "sysmon.sys",
+    "what": ""
+   },
+   {
+    "t": 1799999736,
+    "g": 0,
+    "h": 0,
+    "n": 4,
+    "who": "powershell.exe",
+    "what": "WINWORD.EXE"
+   },
+   {
+    "t": 1799999727,
+    "g": 0,
+    "h": 0,
+    "n": 1,
+    "who": "chrome.exe",
+    "what": "explorer.exe"
+   },
+   {
+    "t": 1799999718,
+    "g": 2,
+    "h": 0,
+    "n": 1,
+    "who": "svchost.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999709,
+    "g": 1,
+    "h": 0,
+    "n": 1,
+    "who": "d.exe",
+    "what": "lsass.exe"
+   },
+   {
+    "t": 1799999700,
+    "g": 3,
+    "h": 0,
+    "n": 4,
+    "who": "OneDrive.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999691,
+    "g": 5,
+    "h": 0,
+    "n": 1,
+    "who": "msedge.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999682,
+    "g": 0,
+    "h": 0,
+    "n": 1,
+    "who": "WINWORD.EXE",
+    "what": "explorer.exe"
+   },
+   {
+    "t": 1799999673,
+    "g": 5,
+    "h": 0,
+    "n": 1,
+    "who": "Teams.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999664,
+    "g": 3,
+    "h": 0,
+    "n": 4,
+    "who": "SearchIndexer.exe",
+    "what": ""
+   },
+   {
+    "t": 1799999655,
+    "g": 4,
+    "h": 0,
+    "n": 1,
+    "who": "sysmon.sys",
+    "what": ""
+   },
+   {
+    "t": 1799999646,
+    "g": 0,
+    "h": 0,
+    "n": 1,
+    "who": "powershell.exe",
+    "what": "WINWORD.EXE"
+   }
+  ]
+ },
+ "_about": "登録しないで使っている PC で、不審な動きが見つかったとき (管理画面の話は出ない。記録はこのパソコンの中だけ)",
+ "local": 1,
+ "rules_now": 1
+}

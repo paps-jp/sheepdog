@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set title = _("PCs") %}
+{% set nav = "pcs" %}
+{% block body %}
+<div class="card" style="max-width:680px">
+  <h2 style="font-size:18px">{{ _("Prevent “{title}” from starting on {agent}?", agent=pc_label(agent), title=e.title) }}</h2>
+  <p class="mono" style="margin:0 0 10px">{{ e.path }}</p>
+  <p style="margin:0">{% if e.count %}{{ _("The {count} running now will be stopped.", count=e.count) }}{% endif %}{{ sp() }}{{ _("From now on, this app is stopped at once whoever starts it.") }}</p>
+  <ul class="plain small" style="margin-top:12px">
+    <li>{{ _h("<b>It can be released.</b> You can undo it at any time from this PC's “Running apps” page. The file is not deleted.") }}</li>
+    <li>{{ _("If it is software the person is working in, it will close. Anything not saved is lost.") }}</li>
+    <li>{{ _("The person's screen shows that an administrator stopped it, and a notice when it is stopped. They cannot release it.") }}</li>
+    <li>{{ _("Made by: {maker}", maker=e.maker) }}</li>
+  </ul>
+  <form method="post" action="/pcs/{{ agent.id }}/apps/stop" class="row acts" style="margin-top:16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="key" value="{{ e.key }}">
+    <button class="danger" type="submit">{{ _("Prevent from starting") }}</button>
+    <a class="ghost" href="{{ back }}">{{ _("Cancel") }}</a>
+  </form>
+</div>
+{% endblock %}

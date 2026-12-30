@@ -1,0 +1,712 @@
+/* sheepdog tenant console. The same look as the page of the PC itself (ui/app.css): one white
+   surface, straight corners, thin lines between things instead of boxes around them, pictures
+   drawn in lines, and one band of colour that says how things are. Round only what is a point:
+   a dot, a count. Brand colour #009B9A. Light by default, dark when the system asks for it or
+   the person picks it (data-theme on <html>, see app.js). */
+:root{
+  color-scheme:light;
+  --bg:#f3f6f6;--panel:#ffffff;--panel2:#f3f6f6;--fg:#14201f;--mut:#5a6b6a;--line:#dbe4e3;
+  --brand:#009B9A;--brand-ink:#007170;--brand-soft:#e1f3f2;--btn-bg:#007170;--btn-fg:#ffffff;
+  --hi-bg:#fde7e9;--hi-fg:#b0202e;--hi:#c22f3d;--danger-bg:#c22f3d;
+  --md-bg:#fff0d2;--md-fg:#855600;--md:#b26a00;
+  --ok:#1a7f3c;--bad:#b0202e;
+  --dot-ok:#1a9f6e;--dot-wait:#d99a00;--dot-bad:#d93a48;--dot-off:#8b9998;
+  --field:#ffffff;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#1b2526;--panel:#121a1b;--panel2:#1b2526;--fg:#e4ecec;--mut:#8fa3a2;--line:#283637;
+    --brand:#4fd1cf;--brand-ink:#4fd1cf;--brand-soft:#0f3534;--btn-bg:#4fd1cf;--btn-fg:#031a1a;
+    --hi-bg:#4a1620;--hi-fg:#ff8a9b;--hi:#e5596a;--danger-bg:#e5596a;
+    --md-bg:#40340f;--md-fg:#ffcf6b;--md:#f0b84a;
+    --ok:#5fd38d;--bad:#ff8a9b;
+    --dot-ok:#3ddc97;--dot-wait:#e0ae2e;--dot-bad:#e5596a;--dot-off:#6f8281;
+    --field:#0f1617;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#1b2526;--panel:#121a1b;--panel2:#1b2526;--fg:#e4ecec;--mut:#8fa3a2;--line:#283637;
+  --brand:#4fd1cf;--brand-ink:#4fd1cf;--brand-soft:#0f3534;--btn-bg:#4fd1cf;--btn-fg:#031a1a;
+  --hi-bg:#4a1620;--hi-fg:#ff8a9b;--hi:#e5596a;--danger-bg:#e5596a;
+  --md-bg:#40340f;--md-fg:#ffcf6b;--md:#f0b84a;
+  --ok:#5fd38d;--bad:#ff8a9b;
+  --dot-ok:#3ddc97;--dot-wait:#e0ae2e;--dot-bad:#e5596a;--dot-off:#6f8281;
+  --field:#0f1617;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;background:var(--panel);color:var(--fg)}
+a{color:var(--brand-ink)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+h1,h2,h3,p{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+
+/* the pictures (drawn once in base.html, used by name): lines in the colour of the text around
+   them, and the part marked a filled faintly in the same colour */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+.ic .a{fill:currentColor;fill-opacity:.14;stroke:none}
+.chev{width:16px;height:16px;color:var(--mut)}
+
+/* ---- shell: the menu in a bar across the top; under it the page. On the pages of the PCs
+   (.body.panes) their list stays on the left and the part on the right scrolls ---- */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.bar{flex:none;display:flex;align-items:stretch;gap:6px;min-height:54px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;margin:0 20px 0 0;color:var(--fg);text-decoration:none}
+.logo{flex:none;width:28px;height:28px}
+.logo path{fill:#009B9A}
+.logo path+path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.brand b{display:block;font-size:16px;line-height:1.2;letter-spacing:.3px}
+.brand small{display:block;font-size:10px;line-height:1.3;color:var(--mut);letter-spacing:.5px}
+.menu{display:flex;gap:2px;min-width:0;overflow-x:auto}
+.nav{display:flex;align-items:center;gap:8px;padding:3px 14px 0;border-bottom:3px solid transparent;color:var(--fg);text-decoration:none;white-space:nowrap;font-size:14px}
+.nav .ic{width:20px;height:20px;color:var(--mut)}
+.nav:hover{background:var(--bg)}
+.nav.on{border-bottom-color:var(--brand);color:var(--brand-ink);font-weight:700}
+.nav.on .ic{color:var(--brand-ink)}
+.nav .n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--hi);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);white-space:nowrap}
+.who .org{text-align:right;line-height:1.35;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.who .org b{display:block;color:var(--fg);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.who form{margin:0}
+.who button{background:none;border:1px solid var(--line);color:var(--fg);padding:3px 10px;font-size:12px}
+.who button:hover{border-color:var(--brand-ink)}
+/* the language of the pages: a small list to choose from */
+.langs{display:flex;gap:6px;margin:0}
+.langs select{width:auto;font-size:12px;padding:3px 6px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:0}
+.langs select:hover{border-color:var(--brand-ink)}
+.auth .langs{justify-content:center;margin:16px 0 0}
+.body{flex:1 1 auto;display:flex;min-width:0}
+.col{flex:1 1 auto;min-width:0}
+
+/* the PCs, a line each: what needs a look first. With a hundred of them the list scrolls by
+   itself and the box above narrows it */
+.list{flex:none;width:292px;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);min-height:0}
+.lhd{flex:none;display:flex;align-items:baseline;gap:8px;padding:14px 14px 8px 16px}
+.lhd b{font-size:15px}
+.lhd .ghost{padding:3px 10px;font-size:12px}
+.list .find{flex:none;position:relative;margin:0 12px 8px}
+.list .find .ic{position:absolute;left:9px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--mut)}
+.list .find input{width:100%;font-size:13px;padding:6px 8px 6px 30px;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:0}
+.chips{flex:none;display:flex;gap:6px;margin:0 12px 8px}
+.chips button{padding:2px 10px;font-size:12px;background:var(--panel);color:var(--mut);border:1px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--brand-soft);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.list .rows{flex:1 1 auto;min-height:0;overflow-y:auto;border-top:1px solid var(--line)}
+.pc{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 13px;border-left:3px solid transparent;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none}
+.pc:hover{background:var(--bg)}
+.pc.on{border-left-color:var(--brand);background:var(--brand-soft)}
+.pc .w{flex:1;min-width:0}
+.pc b{display:block;font-size:14px;font-weight:600;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc.on b{color:var(--brand-ink)}
+.pc small{display:block;font-size:12px;color:var(--mut);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .st{align-self:flex-start;margin-top:6px}
+.pc.all .ic{width:18px;height:18px;color:var(--mut);margin-left:-4px}
+
+.top{display:flex;align-items:center;gap:12px;min-height:54px;padding:14px 28px 4px;flex-wrap:wrap}
+.top h1{font-size:20px;font-weight:400;margin:0}
+.top .sp{margin-left:auto}
+.page{padding:10px 28px 40px;max-width:1080px}
+.panes .page{padding-top:16px;max-width:1040px}
+
+/* The window itself does not scroll (wide screens): the menu stays where it is and the page's
+   content scrolls under it - on the pages of the PCs, their list scrolls by itself beside it.
+   On a page of lists (main.fill) the page does not scroll either: the list does
+   (.grow > .scroll), under its own heading. */
+@media (min-width:761px){
+  .app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  .body{min-height:0}
+  .col{display:flex;flex-direction:column;min-height:0}
+  .top{flex:none}
+  main{flex:1 1 auto;min-height:0;overflow:auto}
+}
+@media (min-width:761px) and (min-height:520px){
+  main.fill{overflow:hidden}
+  main.fill > .page{height:100%;display:flex;flex-direction:column;padding-bottom:20px}
+  main.fill > .page > *{flex:none}
+  main.fill > .page > .grow{flex:0 1 auto;min-height:150px;margin-bottom:0}
+  main.fill > .page > .grow.scroll{overflow:auto}
+  main.fill .card.grow{display:flex;flex-direction:column}
+  main.fill .card.grow > *{flex:none}
+  main.fill .card.grow > .scroll{flex:0 1 auto;min-height:0;overflow:auto}
+  main.fill .scroll > table thead th{position:sticky;top:0;z-index:1;background:var(--panel);border-bottom:0;box-shadow:inset 0 -1px 0 var(--line)}
+}
+@media (min-width:761px) and (max-width:1000px){
+  .list{width:232px}
+}
+/* The header also carries the three languages: the organization's name gives way first, then the spacing. */
+@media (min-width:761px) and (max-width:1240px){
+  .who .org{display:none}
+}
+@media (min-width:761px) and (max-width:960px){
+  .bar{flex-wrap:wrap;min-height:0}
+  .brand{margin:8px 8px 6px 0} .brand small{display:none}
+  .who{padding:6px 0}
+  .menu{order:3;flex-basis:100%}
+  .nav{padding:8px 12px}
+}
+
+/* ---- pieces ---- */
+.card{background:var(--panel);border:1px solid var(--line);padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.muted{color:var(--mut)} .small{font-size:13px} .show-s{display:none}
+.btn,.ghost,.danger{display:inline-block;text-decoration:none;text-align:center;line-height:1.4;font-size:14px}
+.btn{padding:7px 18px;background:var(--btn-bg);color:var(--btn-fg);border:1px solid var(--btn-bg);font-weight:700}
+.btn:hover{background:var(--brand);border-color:var(--brand)}
+.ghost{padding:7px 16px;background:var(--panel);color:var(--fg);border:1px solid var(--mut)}
+.ghost:hover{border-color:var(--brand-ink)}
+.danger{padding:7px 18px;background:var(--danger-bg);color:#fff;border:1px solid var(--danger-bg);font-weight:700}
+:root[data-theme="dark"] .danger{color:#1d0509}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .danger{color:#1d0509}}
+.link{background:none;border:0;padding:0;color:var(--brand-ink);text-decoration:underline}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+form.row{margin:0}
+.sp{margin-left:auto}
+
+.flash{padding:8px 14px;margin-bottom:12px;border-left:4px solid var(--brand);background:var(--bg);font-size:14px}
+.flash.error{background:var(--hi-bg);color:var(--hi-fg);border-left-color:var(--hi)}
+.flash.info{background:var(--brand-soft);color:var(--fg);border-left-color:var(--brand)}
+
+/* how things are: a band of colour, the shield in white lines, one sentence */
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap;min-height:104px;padding:20px 26px;margin-bottom:16px;color:#fff;
+  background:linear-gradient(115deg,transparent 0 60%,rgba(255,255,255,.09) 60% 78%,rgba(255,255,255,.04) 78%),linear-gradient(90deg,var(--h1),var(--h2) 68%,var(--h3))}
+.hero.ok{--h1:#006665;--h2:#009B9A;--h3:#17b3a7}
+.hero.mid{--h1:#7d4a00;--h2:#b97506;--h3:#d99a25}
+.hero.warn{--h1:#8a1b28;--h2:#c22f3d;--h3:#de5263}
+.hero.off{--h1:#46585a;--h2:#5f7375;--h3:#7b8f90}
+.hero > .ic{width:56px;height:56px;stroke-width:1.3}
+.hero > div{flex:1;min-width:220px}
+.hero > .sp{flex:none;min-width:0}
+.hero .big{font-size:22px;line-height:1.35}
+.hero a{color:#fff}
+.hero .btn{background:#fff;border-color:#fff;color:#14201f}
+.hero .btn:hover{background:rgba(255,255,255,.86);border-color:transparent}
+.hero .mk{display:inline-block;margin-right:8px;padding:0 8px;border:1px solid rgba(255,255,255,.7);font-size:12px;font-weight:700;vertical-align:2px}
+
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);padding:14px}
+.tile .l{color:var(--mut);font-size:12px}
+.tile .v{font-size:22px;font-weight:400;line-height:1.35}
+.tile .s{color:var(--mut);font-size:12px}
+.meter{height:6px;background:var(--line);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--brand)}
+
+.todo{list-style:none;margin:0;padding:0}
+.todo li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.todo li:last-child{border-bottom:0;padding-bottom:0}
+.todo .w{flex:1;min-width:220px}
+.lv{display:inline-block;padding:0 6px;font-size:12px;font-weight:700;white-space:nowrap}
+.lv.high{background:var(--hi);color:#fff} .lv.mid{background:var(--md-bg);color:var(--fg)}
+.lv.info{background:var(--line);color:var(--fg)}
+.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--d);flex:none}
+.st.ok{--d:var(--dot-ok)} .st.wait{--d:var(--dot-wait)} .st.bad{--d:var(--dot-bad)} .st.off{--d:var(--dot-off)}
+
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:112px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl time{color:var(--mut);font-size:13px}
+.tl a{color:inherit;text-decoration:none} .tl a:hover{text-decoration:underline}
+
+/* tabs inside a page */
+.tabs{display:flex;gap:2px;margin-bottom:12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs a{display:flex;align-items:center;gap:6px;padding:7px 14px;border-bottom:3px solid transparent;color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap}
+.tabs a:hover{color:var(--fg)}
+.tabs a.on{color:var(--brand-ink);border-bottom-color:var(--brand);font-weight:700}
+.tabs .n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--hi);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+
+/* ---- Notices: a line each; opened, one page that says what happened and what can be done ---- */
+.alist{list-style:none;margin:0;padding:0}
+.alist li{border-bottom:1px solid var(--line)}
+.alist a{display:flex;gap:12px;align-items:center;padding:11px 6px;color:inherit;text-decoration:none}
+.alist a:hover{background:var(--bg)}
+.alist .lv{flex:none;min-width:38px;text-align:center}
+.alist .w{flex:1;min-width:0}
+.alist .t{font-weight:700}
+.alist .dt{flex:none;color:var(--mut);font-size:12px;white-space:nowrap;text-align:right}
+.none{margin:16px 0;padding:18px;text-align:center;border:1px dashed var(--line);color:var(--mut)}
+.adetail{max-width:820px}
+/* Notices: the list on the left, wider than the list of PCs (a title is a sentence), its kinds as
+   tabs that wrap; the one that is open on the right */
+.list.alside{width:400px}
+.alside .tabs{flex:none;flex-wrap:wrap;overflow:visible;margin:0;padding:0 8px;border-bottom:0}
+.alside .tabs a{padding:6px 8px;font-size:13px}
+.pc.al{align-items:flex-start;padding-top:10px;padding-bottom:10px}
+.pc.al .lv{flex:none;min-width:38px;margin-top:1px;text-align:center}
+.pc.al b{white-space:normal;overflow-wrap:anywhere}
+.pc.al .dt{flex:none;margin-top:2px;color:var(--mut);font-size:12px;white-space:nowrap}
+div.pc.al:hover{background:none}
+@media (min-width:761px){.adetail > .back{display:none}}
+@media (min-width:761px) and (max-width:1100px){.list.alside{width:300px}}
+@media (max-width:760px){
+  /* the list alone until one is opened; the settings of 「問題なしにしたもの」 are the table below */
+  .autopick{display:none}
+  .list.alside{width:auto}
+  .alside .rows{max-height:none}
+  .alside.quiet:not(.has-sel) .rows{display:none}
+  /* ...so no line of it is the open one yet */
+  .alside:not(.has-sel) .pc.al.on{border-left-color:transparent;background:none}
+  .alside:not(.has-sel) .pc.al.on b{color:inherit}
+}
+.back{display:inline-flex;align-items:center;gap:2px;margin-bottom:10px;font-size:13px;text-decoration:none}
+.back .chev{transform:rotate(180deg);color:currentColor}
+.facts{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px;margin:0}
+.facts dt{color:var(--mut);font-size:13px;padding-top:1px}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.sec{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.sec h3{font-size:14px;margin:0 0 8px;font-weight:700}
+.sec p{margin:0}
+/* something that can be asked for: what it is and what it does on the left, the button on the right */
+.ask{display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 14px;border:1px solid var(--line)}
+.ask > div{flex:1;min-width:0}
+.ask b{display:block;font-size:14px}
+.ask > div > span{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.ask form{flex:none;margin:0}
+.ask.hot{border-color:var(--hi)}
+.close{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.close input[type=text]{flex:1;min-width:200px}
+.done{border-left:4px solid var(--brand);padding:10px 14px;background:var(--bg)}
+/* 「今後も問題なしにする」: the alerts of one notice by who did them, a line each (templates/alerts.html) */
+.quiet{margin-top:14px;padding:10px 14px;border:1px solid var(--line)}
+.quiet > b{display:block;font-size:14px}
+.quiet .bywho{list-style:none;margin:0;padding:0}
+.quiet .bywho li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.quiet .bywho .w{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.quiet .bywho a{flex:none}
+.warnbox{border-left:4px solid var(--md);background:var(--md-bg);color:var(--fg);padding:8px 14px;margin-top:12px}
+.warnbox b{display:block}
+.infobox{border-left:4px solid var(--brand);background:var(--bg);padding:8px 14px}
+.infobox b{display:block}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;color:var(--brand-ink)}
+.chain{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--bg);padding:10px 12px;margin-top:10px;overflow-wrap:anywhere}
+.chain dt{color:var(--mut);margin-top:6px} .chain dt:first-child{margin-top:0} .chain dd{margin:0}
+
+/* ---- tables, forms ---- */
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mut);font-weight:600;font-size:13px;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td .btn,td .ghost,td .danger,td button{white-space:nowrap}
+td a.who{font-weight:600;color:inherit}
+.ops{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ghost.del{color:var(--bad)}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{counter-increment:s;padding:6px 0 6px 34px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.code{font-family:ui-monospace,Consolas,monospace;background:var(--panel2);border:1px dashed var(--line);padding:6px 12px;display:inline-block;letter-spacing:1px;overflow-wrap:anywhere}
+.code.big{font-size:20px;font-weight:700;border-color:var(--brand);background:var(--brand-soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.two > .card{margin-bottom:0} .two{margin-bottom:16px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:0}
+.kv dt{color:var(--mut)} .kv dd{margin:0;overflow-wrap:anywhere}
+ul.plain{margin:0;padding-left:18px}
+label{display:block;margin:10px 0 4px;color:var(--mut);font-size:13px}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],select{
+  width:100%;padding:7px 10px;background:var(--field);border:1px solid var(--line);border-radius:0;color:var(--fg)}
+.fields{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fields > div{flex:1;min-width:150px}
+.fields > .fit{flex:none;min-width:0}
+
+/* ---- pages before login ---- */
+.auth{max-width:400px;margin:48px auto;padding:0 16px}
+.auth .brand{justify-content:center;margin:0 0 18px}
+.auth.wide{max-width:720px}
+.terms{font-size:13.5px;line-height:1.75}
+.terms h3{font-size:14px;font-weight:700;margin:18px 0 6px}
+.terms p{margin:0 0 8px}
+.terms ul{margin:0 0 8px;padding:0 0 0 20px}
+.terms li{margin:2px 0}
+.auth .btn{width:100%;margin-top:16px}
+
+@media (max-width:760px){
+  .bar{flex-wrap:wrap;padding:0 10px;min-height:0}
+  .brand{margin:8px 8px 6px 4px} .brand small{display:none} .logo{width:22px;height:22px}
+  .who{padding:6px 0} .who .org{display:none}
+  .menu{order:3;flex-basis:100%}
+  .nav{gap:6px;padding:8px 10px} .nav .ic{width:18px;height:18px}
+  .body{display:block}
+  /* the list first; with a PC open, that PC's page takes its place (a link leads back) */
+  .list{width:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .list .rows{max-height:44vh}
+  .list.has-sel{display:none}
+  .top{padding:12px 14px 0;min-height:0} .page{padding:10px 14px 28px}
+  .tiles,.two{grid-template-columns:1fr} .tiles.four{grid-template-columns:1fr 1fr}
+  .hero{padding:16px 16px;gap:12px} .hero > .ic{width:40px;height:40px}
+  .hero .sp{margin-left:0;width:100%} .hero .sp .btn{width:100%}
+  .tl li{grid-template-columns:1fr;gap:0}
+  th,td{padding:10px 6px} td .danger,td .ghost{padding:7px 10px}
+  .hide-s{display:none} span.show-s{display:inline} div.show-s{display:block}
+  /* a table whose rows become stacked blocks, so nothing runs off the side */
+  table.stack thead{display:none}
+  table.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  table.stack tbody tr:last-child{border-bottom:0}
+  table.stack td{display:block;border:0;padding:2px 0}
+  table.stack td.hide-s{display:none}
+  table.stack td:empty{display:none}
+  .kv,.facts{grid-template-columns:1fr;gap:0 0} .kv dd,.facts dd{margin-bottom:8px}
+  .alist a{flex-wrap:wrap;gap:2px 12px} .alist .dt{flex-basis:100%;text-align:left;padding-left:50px} .alist .chev{display:none}
+  .ask{flex-wrap:wrap} .ask form,.ask form button,.ask > a{width:100%}
+  .close .ghost{flex:1}
+}
+
+/* Add a PC: the small headings, and the text of the message to send */
+h3.sub{font-size:15px;margin:0 0 8px;font-weight:700}
+textarea.msg{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.6;
+  color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:0;resize:vertical}
+
+/* ---- Search records: the lines a PC sent out of its record ---- */
+.jscroll{max-height:62vh;overflow:auto;margin-top:10px;border:1px solid var(--line)}
+.jscroll thead th{position:sticky;top:0;z-index:1;background:var(--panel);box-shadow:inset 0 -1px 0 var(--line)}
+.jlines td{vertical-align:top}
+.jlines tr.hit td{background:var(--md-bg)}
+.jlines .jwhat{overflow-wrap:anywhere;min-width:240px}
+.jlines details{margin-top:2px} .jlines summary{cursor:pointer;font-size:12px}
+.nowrap{white-space:nowrap}
+/* a state with a sentence beside its dot: the words wrap, the dot stays on the first line */
+.st.long{white-space:normal;align-items:flex-start}
+.st.long::before{margin-top:.5em}
+.jscroll td{vertical-align:top}
+.jscroll td.jwhat{overflow-wrap:anywhere;min-width:200px}
+/* a program's picture, as that PC shows it (routes/apps.py); the empty one keeps the names in line */
+/* a program's picture, the size it has on the PC's own page (32 dots: the size the PC sends) */
+.jwhat summary .pic{display:inline-block;width:32px;height:32px;margin:0 10px 0 4px;vertical-align:middle}
+.jwhat summary svg.pic{color:var(--mut)}
+/* the program that started this one, in front of it: [picture] Claude → */
+.jwhat summary .from{display:inline-flex;align-items:center;gap:6px;max-width:15em;margin-right:6px;color:var(--mut);vertical-align:middle}
+.jwhat summary .from .pic{width:24px;height:24px;margin:0 0 0 4px;flex:none}
+.jwhat summary .from .fromn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jwhat summary .from .more{flex:none;font-size:11px;border:1px solid var(--line);padding:0 4px;white-space:nowrap}
+.jwhat summary .from .to{flex:none;width:16px;height:16px}
+.bys{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.bys .byrow{display:inline-flex;align-items:center;gap:6px}
+.bys .pic,.fromg>summary .pic{width:24px;height:24px;flex:none;vertical-align:middle}
+.bys svg.pic,.fromg>summary svg.pic{color:var(--mut)}
+.fromg>summary .pic{margin-right:8px}
+.jscroll td details dl.kv{grid-template-columns:90px 1fr}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--mut);overflow-wrap:anywhere;margin-top:2px}
+
+/* ---- the pages of one PC: a slimmer band, its parts as tabs (the same parts as the page of the
+   PC itself, ui/app.css), and what is live ---- */
+.hero.slim{min-height:68px;padding:10px 20px;gap:16px;margin-bottom:8px}
+.hero.slim > .ic{width:36px;height:36px}
+.hero.slim .big{font-size:19px;font-weight:400;margin:0}
+.hero.slim .sp a{color:#fff;opacity:.9}
+.tabs.ptabs a{padding:7px 11px}
+.tabs.sub{margin-top:12px}
+h2.ph{font-size:16px;margin:14px 0 6px}
+.sec.first{margin-top:6px;padding-top:0;border-top:0}
+.lh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.lh .sp + .sp{margin-left:0}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--brand);animation:p 2s ease-out infinite}
+.dot.off{background:var(--dot-off);animation:none}
+.dot.warn{background:var(--dot-wait);animation:none}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(0,155,154,.55)}100%{box-shadow:0 0 0 9px rgba(0,155,154,0)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.lh .ghost{padding:4px 12px;font-size:13px}
+
+/* the four points, as tiles that lead to the part that shows more */
+.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 4px}
+a.tile{position:relative;display:flex;flex-direction:column;min-width:0;padding:12px 14px;color:var(--fg);text-decoration:none}
+a.tile:hover{border-color:var(--brand);background:var(--brand-soft)}
+a.tile > .ic{width:26px;height:26px;margin-bottom:6px;color:var(--brand-ink)}
+a.tile > .ic.st{position:absolute;right:12px;top:14px;width:18px;height:18px;margin:0}
+a.tile .v{font-size:16px;font-weight:700;line-height:1.4}
+a.tile.n{border-color:var(--md)} a.tile.n > .ic{color:var(--md)} a.tile.n:hover{background:var(--md-bg)}
+a.tile.q > .ic{color:var(--mut)}
+@media (max-width:1100px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* what the PC is checking right now: a bar a minute with the number over its top left (the
+   same picture as the PC's own page), then the kinds */
+.gr{position:relative;margin-top:10px}
+.tot{position:absolute;left:0;top:0;margin:0;padding:0 14px 6px 0;background:color-mix(in srgb,var(--panel) 82%,transparent);pointer-events:none}
+.tot b{font-size:30px;font-weight:400;line-height:1.2;font-variant-numeric:tabular-nums}
+.tot .sub{display:block}
+.bars{display:flex;align-items:flex-end;gap:2px;height:124px;border-bottom:1px solid var(--line)}
+.bars i{flex:1;min-width:0;background:var(--brand)}
+.bars i:hover{background:var(--brand-ink)}
+.ax{display:flex;justify-content:space-between;font-size:12px;margin-top:2px}
+table.grp{width:auto;min-width:320px;margin-top:8px;font-size:13px}
+table.grp td{padding:3px 0;border:0} table.grp td + td{text-align:right;padding-left:28px;font-variant-numeric:tabular-nums}
+
+/* the log of checked events */
+table.feed{font-size:13px}
+table.feed th{font-weight:400;font-size:12px;padding:5px 8px}
+table.feed td{padding:5px 8px;vertical-align:top;overflow-wrap:anywhere}
+table.feed td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
+table.feed td:last-child{white-space:nowrap;color:var(--mut)}
+table.feed tr.hit td{background:var(--md-bg)}
+table.feed tr.hit td:last-child{color:var(--fg);font-weight:700}
+table.feed a{color:inherit}
+
+/* the detections: a line each; opened, what is known about it */
+.dets{margin-top:10px}
+details.det{margin:0;padding:0;border-top:0;border-bottom:1px solid var(--line)}
+details.det:first-child{border-top:1px solid var(--line)}
+.det summary{display:flex;gap:10px;align-items:baseline;padding:10px 6px;color:var(--fg);list-style:none}
+.det summary::-webkit-details-marker{display:none}
+.det summary:hover,.det[open] > summary{background:var(--bg)}
+.det .tt{font-weight:700;flex:1;min-width:0}
+.det .dt{color:var(--mut);font-size:12px;white-space:nowrap}
+.det .facts{padding:10px 12px 12px;grid-template-columns:120px minmax(0,1fr);gap:6px 14px}
+
+/* the PC's own protection: the picture of the thing, its name, what was found, and a mark */
+h3.gh{margin:18px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.gd{list-style:none;margin:0;padding:0}
+.gd.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+@media (max-width:1100px){.gd.two{grid-template-columns:minmax(0,1fr)}}
+.gd li{display:flex;align-items:flex-start;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.gd li > .ic{width:28px;height:28px;margin-top:1px;color:var(--brand-ink)}
+.gd li.n > .ic{color:var(--md)}
+.gd li.q > .ic{color:var(--mut)}
+.gd li > .ic.st{width:18px;height:18px;margin-top:5px}
+.gd div{flex:1;min-width:0}
+.gd b{display:block;font-size:15px;font-weight:400}
+.gd .n b{color:var(--md-fg);font-weight:700}
+.gd span{display:block;font-size:13px;color:var(--mut)}
+
+/* the programs of a PC, laid out as on the PC's own page (ui/app.css): a line each - picture,
+   name, who made it - and the rest when the line is opened; what one program started is one
+   line to open; the lists as tabs, the ones looked at less often in a line under the list */
+.hd{display:flex;align-items:center;gap:8px;position:relative;flex-wrap:wrap}
+.hd h2.ph{margin-bottom:6px}
+button.info{display:none;padding:2px;border:0;background:none;color:var(--mut);line-height:0;cursor:pointer}
+button.info .ic{width:20px;height:20px}
+button.info:hover,button.info[aria-expanded=true]{color:var(--brand-ink);background:none}
+.js button.info{display:inline-flex}
+.pop{flex-basis:100%;color:var(--mut)}
+.pop p{margin:0 0 8px}
+.pop ul{margin:0}
+.js .pop{display:none;position:absolute;left:0;top:36px;z-index:6;max-width:min(620px,100%);max-height:70vh;overflow:auto;padding:12px 16px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-top:3px solid var(--brand);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.js .pop.on{display:block}
+.tabs.sub .ic{width:18px;height:18px}
+.tabs .c{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--line);color:var(--fg);font-size:12px;font-weight:700;line-height:20px;text-align:center}
+.tabs .c.mid{background:var(--md-bg)}
+.afind{position:relative;margin-top:10px}
+.afind .ic{position:absolute;left:10px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--mut)}
+.afind input{width:100%;font-size:14px;padding:8px 12px 8px 36px;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:0}
+.afind + [data-live-box] .tabs.sub{margin-top:10px}
+.agh{padding:14px 2px 6px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mut)}
+.progs > details{margin:0;padding:0;border-top:0;border-bottom:1px solid var(--line)}
+.tabs + .progs > details:first-child{border-top:0}
+.prog.unk{box-shadow:inset 3px 0 0 var(--md)}
+.prog > summary,details.grp > summary{display:flex;align-items:center;gap:12px;padding:10px 6px 10px 10px;cursor:pointer;list-style:none}
+.prog > summary,details.grp > summary{color:var(--fg);font-weight:400}
+.prog > summary::-webkit-details-marker,details.grp > summary::-webkit-details-marker{display:none}
+.prog > summary:hover,.prog[open],details.grp > summary:hover,details.grp[open] > summary{background:var(--bg)}
+.prog > summary:focus-visible,details.grp > summary:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.prog > summary > .pic,details.grp > summary > .pic{flex:none;width:32px;height:32px}
+.prog > summary > svg.pic,details.grp > summary > svg.pic{color:var(--mut)}
+.prog[open] > summary > .chev,details.grp[open] > summary > .chev{transform:rotate(90deg)}
+.ab{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.an{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.an b{font-size:15px;overflow-wrap:anywhere}
+.lv.new{background:var(--brand-ink);color:var(--panel)}
+.am{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;color:var(--mut)}
+.am span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am .ic{width:16px;height:16px;color:var(--md)}
+.prog.unk .am .pb,details.grp > summary .am .pb{color:var(--md)}
+.am .fr::before{content:"・";margin-right:6px}
+.ar{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:12px;color:var(--mut);white-space:nowrap}
+.rn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--fg)}
+.rn i{width:8px;height:8px;border-radius:50%;background:var(--dot-ok)}
+.rn.off{font-weight:400;color:var(--mut)}
+.rn.off i{background:none;border:1.5px solid var(--mut)}
+details.grp .gc{font-size:13px;color:var(--fg)}
+details.grp .gb{margin-left:25px;border-left:2px solid var(--line)}
+details.grp .gb > details{margin:0;padding:0;border-top:1px solid var(--line);border-bottom:0}
+details.grp .gpick{padding:10px 12px}
+.prog > dl.kv{grid-template-columns:110px 1fr;padding:4px 14px 12px 54px}
+.prog .pacts{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px 54px}
+.others{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:16px;font-size:13px;color:var(--mut)}
+.others a{color:var(--brand-ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.others a:hover{border-bottom-color:var(--brand)}
+.others a.on{font-weight:700;border-bottom:2px solid var(--brand)}
+@media (max-width:560px){.prog > summary,details.grp > summary{flex-wrap:wrap}.ar{flex-basis:100%;flex-direction:row;padding-left:44px}.prog > dl.kv,.prog .pacts{padding-left:12px}}
+/* a stopped program in its table: its picture, then its name over its place */
+.swho{display:flex;align-items:center;gap:12px}
+.swho > .pic{flex:none;width:32px;height:32px}
+.swho > svg.pic{color:var(--mut)}
+.swho > span{min-width:0}
+.swho > span > span{display:block;overflow-wrap:anywhere}
+/* the settings: the list of their parts on the left (as the list of PCs), one part on the right */
+.setlist .pc{padding-top:11px;padding-bottom:11px}
+.setlist .pc.all .ic{width:22px;height:22px;margin-left:0}
+.setlist .pc.on .ic{color:var(--brand-ink)}
+.setp{max-width:720px;margin:0 0 30px}
+.setp > h2{font-size:18px;font-weight:600;margin:0 0 6px}
+.setp > .lead{margin:0 0 14px;font-size:13px;color:var(--mut)}
+.setp .kv{margin:12px 0}
+.setp .warnbox{margin:0 0 12px}
+/* Settings -> Plan -> Purchase history: one row for each thing bought */
+.setp table.buys{margin:4px 0 12px;font-size:14px}
+.setp table.buys th,.setp table.buys td{padding:8px 10px 8px 0;vertical-align:top}
+.setp table.buys td:first-child,.setp table.buys td:nth-child(n+4){white-space:nowrap;color:var(--mut)}
+.setp table.buys .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:18px}
+.setp table.buys td small{display:block;font-size:12px;color:var(--mut)}
+.setf{margin:0 0 6px}
+.setf > input[type=text],.setf > textarea{width:100%}
+.setf .hint{margin:5px 0 0;font-size:12px;color:var(--mut)}
+.setf .acts{display:flex;gap:8px;margin:12px 0 0}
+.setf.invite{padding:12px 14px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel)}
+.setf .ft{display:block;font-size:14px;margin-bottom:6px}
+.setf .pick{margin:0 0 12px}.setf .pick label{display:block;margin:0;color:var(--fg);font-size:15px}.setf .pick small{display:block;margin:2px 0 0 24px;font-size:13px;color:var(--mut)}
+/* Settings -> AI analysis: what is left of the month's readings (a meter: what was used against what the
+   month holds, the track a lighter step of the fill) and the readings on top (a figure) */
+.quota{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);border:1px solid var(--line);background:var(--panel);margin:12px 0 0}
+.quota > div{padding:12px 14px;min-width:0}
+.quota > div + div{border-left:1px solid var(--line)}
+.quota .ql,.quota .qs{display:block;font-size:12.5px;color:var(--mut)}
+.quota .qs{margin-top:3px}
+.quota .qv{display:block;font-size:26px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+.quota .qv small{font-size:13px;font-weight:400;color:var(--mut)}
+.qbar{height:8px;background:var(--brand-soft);margin:8px 0 6px}
+.qbar i{display:block;height:100%;background:var(--brand)}
+.qbar.low{background:var(--md-bg)} .qbar.low i{background:var(--md)}
+@media (max-width:640px){.quota{grid-template-columns:1fr} .quota > div + div{border-left:0;border-top:1px solid var(--line)}}
+.onoff{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 14px;border:1px solid var(--line);background:var(--panel)}
+.onoff form{margin:0 0 0 auto}
+.notes{margin:14px 0 0;padding:0 0 0 18px;font-size:12.5px;color:var(--mut)}
+.notes li{margin:3px 0}
+@media (max-width:760px){.setlist .rows{max-height:none}}
+/* a notice read by an AI, and the command unpacked (alerts.html) */
+.aibox{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);background:var(--panel);overflow-wrap:anywhere}
+.aibox h3{font-size:15px;font-weight:600;margin:0 0 8px}
+.aibox p{margin:0 0 8px} .aibox > :last-child{margin-bottom:0}
+.aibox .v{font-size:16px;font-weight:700}
+/* what the plan would add, for an organization that uses sheepdog without paying */
+.invite{border-left:3px solid var(--brand)}
+.card.invite p{margin:0 0 10px;max-width:70ch} .card.invite > :last-child{margin-bottom:0}
+.aibox ul,.aibox ol{margin:2px 0 10px;padding-left:1.5em} .aibox li{margin:2px 0}
+h3.sub{font-size:14px;font-weight:600;margin:18px 0 4px}
+pre.unp{white-space:pre-wrap;margin:6px 0 0;max-height:320px;overflow:auto}
+.planmsg{margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);background:var(--panel);font-size:13px}
+.planmsg.warn{border-color:var(--danger-bg)}
+.setp .onoff select{font:inherit;padding:5px 8px;margin-left:6px}
+/* what the PCs do about devices nobody has vouched for: the choices, each with what it would block now */
+.nopts{border:1px solid var(--line);margin:0 0 12px;padding:0;background:var(--panel)}
+.nopt{display:flex;gap:10px;align-items:flex-start;margin:0;padding:11px 14px;border-bottom:1px solid var(--line);font-weight:400;color:var(--fg);cursor:pointer}
+.nopt:last-child{border-bottom:0} .nopt:hover{background:var(--bg)}
+.nopt:has(input:checked){background:var(--bg);box-shadow:inset 3px 0 0 var(--brand)}
+.nopt input{flex:none;width:auto;margin:4px 0 0;accent-color:var(--brand)} .nopt > span{flex:1;min-width:0}
+.nopt b{font-size:14px} .nopt small{display:block;font-size:13px;color:var(--mut)}
+.nopt em{display:block;margin-top:5px;font-style:normal;font-size:13px;font-weight:600}
+.nods{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.nods i{font-style:normal;font-size:12px;padding:1px 8px;border:1px solid var(--line);background:var(--panel);overflow-wrap:anywhere}
+.nask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px} .nask span{flex:1;min-width:220px}
+.nrule{margin:10px 0 4px} .nrule > span{flex:1;min-width:200px} .nrule small{display:block;font-size:12px} .nrule b{font-size:14px}
+/* a choice between two ways of using it (signing up, the settings) */
+.pick{border:0;margin:14px 0 4px;padding:0;display:grid;gap:6px}
+.pick legend{padding:0;margin:0 0 6px;font-size:13px;color:var(--mut)}
+.pick label{display:flex;align-items:baseline;gap:8px;margin:0;font-weight:400;cursor:pointer}
+.pick input{width:auto;margin:0}
+
+/* What became of a detection: found -> sent -> judged -> the result (app/attention.py; the same as ui/app.css). A point for each,
+ * filled where somebody decided; the line to what has not come yet is dashed. Narrow: downwards. */
+.wayb{container-type:inline-size}
+.way{--w:var(--brand-ink);--ws:var(--brand-soft);--ww:var(--md);--wws:var(--md-bg);
+  list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.6fr) minmax(0,1fr);margin:0;padding:18px 12px 16px}
+.way li{position:relative;min-width:0;padding-right:14px;line-height:1.45}
+.way li::after{content:"";position:absolute;left:44px;right:4px;top:20px;border-top:2px solid var(--w);transform-origin:0 0}
+.way li:last-child::after{display:none}
+.way li:has(+ .off)::after,.way li:has(+ .now)::after{border-top-style:dashed;border-color:var(--ww)}
+.way li:has(+ .rec)::after{border-color:var(--line)}
+.way .nd{position:relative;display:grid;place-items:center;width:42px;height:42px;margin-bottom:9px;border:1px solid var(--w);background:var(--ws);color:var(--w)}
+.way .nd .ic{width:23px;height:23px}
+.way li:nth-child(n+3).on .nd{background:var(--w);color:var(--panel)}
+.way .now .nd{border:1px solid var(--ww);background:var(--wws);color:var(--ww)}
+.way .now .nd::after{content:"";position:absolute;inset:-1px;border:1px solid var(--ww);animation:way-wait 2s ease-out infinite}
+.way .off .nd{border:1px dashed var(--mut);background:none;color:var(--mut)}
+.way .rec .nd{border-color:var(--line);background:none;color:var(--mut)}
+.way b{display:block;font-size:14px;font-weight:700;color:var(--fg);overflow-wrap:anywhere}
+.way li:nth-child(n+3).on b{color:var(--w)}
+.way .off b,.way .rec b{font-weight:400;color:var(--mut)}
+.way small{display:block;font-size:12px;color:var(--mut)}
+.way .by{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin:4px 0 3px;padding:2px 8px 2px 6px;border-left:3px solid var(--w);background:var(--ws);color:var(--w);font-size:12px;font-weight:700}
+.way .by .ic{width:15px;height:15px}
+@container (max-width:560px){
+  .way{grid-template-columns:minmax(0,1fr);padding:14px 12px 4px}
+  .way li{min-height:64px;padding:0 0 14px 56px}
+  .way .nd{position:absolute;left:0;top:0;margin:0}
+  .way li::after{left:20px;right:auto;top:44px;bottom:2px;border-top:0;border-left:2px solid var(--w)}
+  .way li:has(+ .off)::after,.way li:has(+ .now)::after{border-left-style:dashed}
+}
+@keyframes way-wait{from{transform:scale(1);opacity:.9}to{transform:scale(1.45);opacity:0}}
+/* opened by hand (.go, app.js): one after the other */
+.go .way li{animation:way-in .3s ease-out both}
+.go .way li::after{animation:way-on .3s ease-out both}
+.go .way li:nth-child(1)::after{animation-delay:.12s}
+.go .way li:nth-child(2){animation-delay:.2s}.go .way li:nth-child(2)::after{animation-delay:.32s}
+.go .way li:nth-child(3){animation-delay:.4s}.go .way li:nth-child(3)::after{animation-delay:.52s}
+.go .way li:nth-child(4){animation-delay:.6s}
+@keyframes way-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes way-on{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.way li,.way li::after,.way .now .nd::after{animation:none !important}}
+
+/* Support (support.html): the conversation, one side at each edge; the box to write in under it */
+.st.new{--d:var(--brand);color:var(--brand-ink);font-weight:700}
+.chathd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.chathd h2{margin:0;font-size:18px;overflow-wrap:anywhere}
+.chat{display:flex;flex-direction:column;gap:12px;max-width:820px;padding:16px;border:1px solid var(--line);background:var(--bg)}
+.cm{flex:none;align-self:flex-start;max-width:min(560px,86%)}
+.cm small{display:block;margin:0 0 3px;font-size:12px;color:var(--mut)}
+.cm p{margin:0;padding:9px 13px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);background:var(--panel)}
+.cm.mine{align-self:flex-end}
+.cm.mine small{text-align:right}
+.cm.mine p{background:var(--brand-soft);border-color:var(--brand)}
+.chatbox{display:flex;align-items:flex-end;gap:8px;max-width:820px;margin:10px 0 0}
+.chatbox textarea,.setf label > textarea,.setf label > input[name=subject]{flex:1;min-width:0;width:100%;padding:9px 12px;font:inherit;font-size:14px;line-height:1.6;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:0;resize:vertical}
+@media (min-width:761px){.only-narrow{display:none}}
+/* the content of a notice that support may see: as the organization is shown it, before and after */
+.shownc dd.mono,.shownc .mono{overflow-wrap:anywhere;white-space:pre-wrap}
+.shownc dd > div.mono,.shownc dd.mono{max-height:260px;overflow:auto}
+.shownc .plain{margin:6px 0 0}
+.showit{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line)}
+.showit label{display:flex;gap:8px;align-items:flex-start;margin:0;font-weight:700} .showit label input{width:auto;margin:.3em 0 0}
+.showit p{margin:4px 0 0} .showit details{margin-top:8px;padding-top:8px} .showit .shownc{margin-top:10px}
+/* Records received: each event the PCs sent, one line each (templates/received.html) */
+.rcf{margin:0 0 10px} .rcf input,.rcf select{width:100%}
+.rcn{display:flex;align-items:center;gap:12px;font-size:13px} .rcn .ghost{margin-left:auto}
+.rcd .det .tt .muted{font-weight:400}
+.rcd .says{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:12px;font-weight:400;overflow-wrap:anywhere}
+.rcd .det[open] .says{display:none}
+.rcd .rcm{flex:none;display:flex;align-items:baseline;gap:14px;font-size:12px} .rcd .rcm .dt{max-width:150px;overflow:hidden;text-overflow:ellipsis} .rcd .rcm .st{min-width:96px}
+.rcd .shownc{padding:10px 12px;grid-template-columns:190px minmax(0,1fr)} .rcd .fn{display:block;font-size:11px;opacity:.75}
+.rcd .rca{margin:0;padding:0 12px 14px}
+.rcp{display:flex;gap:10px;margin-top:14px}
+@media (max-width:760px){.rcd .det summary{flex-wrap:wrap}.rcd .det .tt{flex-basis:70%}.rcd .rcm{flex-basis:100%;flex-wrap:wrap;gap:2px 12px}.rcd .shownc{grid-template-columns:1fr}}
+
+/* ---- the home page, for who is not signed in (front.html): what a part is about on the left,
+   thin lines between the parts, and the same band of colour as inside ---- */
+.front{max-width:1080px;margin:0 auto;padding:0 24px}
+.fbar{display:flex;align-items:center;gap:12px;min-height:64px}
+.fbar .brand{margin:0}
+.fbar .ghost{white-space:nowrap}
+.front h1{max-width:20em;margin:0 0 14px;font-size:38px;font-weight:700;line-height:1.35;text-wrap:balance}
+.front h2{margin:0;font-size:19px;line-height:1.5}
+.front p{margin:0 0 16px;line-height:1.8}
+.front .lead{max-width:44em;font-size:16.5px}
+.front .first{padding:44px 0 56px}
+.front .first .btn{padding:11px 26px;font-size:16px}
+.front figure{margin:32px 0 0}
+.front figure img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.front figcaption{margin-top:8px;font-size:12.5px;color:var(--mut)}
+.front section + section{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px 40px;padding:40px 0;border-top:1px solid var(--line)}
+.front .hero{margin-bottom:20px}
+.flines{margin:0}
+.flines > div{display:grid;grid-template-columns:230px minmax(0,1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
+.flines > div:first-child{padding-top:2px} .flines > div:last-child{border-bottom:0}
+.flines dt{font-weight:700} .flines dd{margin:0;line-height:1.75}
+.fsteps{list-style:none;counter-reset:s;margin:0 0 18px;padding:0}
+.fsteps li{counter-increment:s;position:relative;padding:0 0 14px 42px}
+.fsteps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;border-bottom:2px solid var(--brand);color:var(--brand-ink);font-size:18px;line-height:1.35;font-weight:700}
+.fsteps b,.fsteps span{display:block} .fsteps span{line-height:1.75}
+.front footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:24px 0 40px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+@media (max-width:760px){
+  .front{padding:0 16px} .front .first{padding:24px 0 36px} .front h1{font-size:27px}
+  .front section + section{grid-template-columns:minmax(0,1fr);gap:14px;padding:30px 0}
+  .flines > div{grid-template-columns:minmax(0,1fr)}
+}
