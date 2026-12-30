@@ -1,9 +1,9 @@
 # sheepdog
 
-[English](README.md) · [ホームページ](https://sheepdog.paps.jp/)
+[English](README.md) · [ホームページ](https://sheepdog.paps.jp/) · [使い方](https://sheepdog.paps.jp/manual?lang=ja) · [Windows 用をダウンロード](https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe)
 
-認定 NPO 法人ぱっぷす (PAPS, N.P.O.) が作っている、Windows 向けの軽い EDR です。
-専任の IT 担当がいない NPO や小さな組織に配ることを目的にしています。
+NPO 法人ぱっぷす (PAPS, N.P.O.) が作っている、Windows 向けの軽い EDR です。
+IT 担当者がいない組織や職場、学校などの公的機関に配ることを目的にしています。
 対応しているのは Windows 11 (Intel / AMD の 64 ビット) です。
 
 ## 何をするものか
@@ -317,7 +317,7 @@ SHA256SUMS
   その秘密で自分を登録します (`server/app/routes/start.py`、`src/enroll.c` の `start_*`)。
 - **組織・職場アカウントで使う (登録コードを持っている)**: 登録コードを入れます。
 
-「個人で使う」では、**登録しないで使う** ことも選べます。見つかったことはこのパソコンの中だけに置き、サーバには送りません。
+「個人で使う」では、**登録しないで使う** ことも選べます。最新版のインストーラーは [sheepdog-setup.exe](https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe) です。見つかったことはこのパソコンの中だけに置き、サーバには送りません。
 
 - 鍵の代わりに、PC が自分で作った番号 (`local-` と 64 桁) を持ちます (`src/enroll.c` の `agent_local`)。番号の頭が印を兼ねるので、
   「登録なし」の設定と鍵が食い違うことはありません。コマンドでは `sheepdog setup --quiet --server … --token local`。
@@ -588,7 +588,7 @@ python dev_server.py        # http://127.0.0.1:8099 (SQLite)
 
 # 決まり (ルール) だけを配るとき: rules\sheepdog.rules の "# rules-version:" を上げてから
 .\scripts\make-rules-pack.ps1
-.\scripts\sign-release.ps1 -Rules           # dist\sheepdog-rules-<版>.dll
+.\scripts\sign-release.ps1 -Rules           # dist\sheepdog-rules-<版>.dll (別に置く定義があれば、登録したパソコン用の -registered.dll も)
 ```
 
 - 各 PC へ自動で配る手順 (まず数台 → 全部) は `docs/server-ops.ja.md` の 4.7。
@@ -619,7 +619,8 @@ or       = " -encodedcommand "
 ```
 
 同梱のルールは、自前のものが 75 本、Sigma をもとにしたものが 1,024 本です (`rules/sheepdog.rules`。書式の説明はファイルの先頭にもあります)。
-ぱっぷすが配る定義には、このほかに、このリポジトリに入れていないものが数本あります (`tools/rules_all.py` が合わせます)。
+ぱっぷすのサーバに登録したパソコンには、このほかに、このリポジトリに入れていない定義が数本届きます (`tools/rules_all.py` が
+合わせます)。インストーラーに入っているものと、登録しないで使うパソコンに届くものは、このリポジトリにあるものと同じです。
 
 - `[rule]` ブロック内の `match` は AND。OR (別条件) は別ブロックに分ける。
 - `matchnot = <項目>[|op] <値>` は否定の条件 (項目が無いか、一致しないときに真)。

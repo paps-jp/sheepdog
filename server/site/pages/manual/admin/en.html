@@ -1,0 +1,22 @@
+{% from "_manual_parts.html" import fig %}
+<p class="lead">The admin page shows all your registered PCs in one place. <a href="/login">Log in</a> with your browser. It works on a phone too.</p>
+<h2>Overview</h2>
+<p>The first page after logging in: how many PCs are protected, what needs action, and what happened lately. Choose a PC in the list on the left to open its page.</p>
+{{ fig("home", "The overview.") }}
+<h2>One PC</h2>
+<p>It has the same parts as the page on the PC itself. The running apps and the network devices are sent by the PC only while an administrator has this page open.</p>
+{{ fig("pc_page", "The page of one PC, after suspicious activity was found.") }}
+<h2>Notices</h2>
+<p>Suspicious activity arrives under “Notices”. What to do is in “<a href="/manual/found">When suspicious activity is found</a>”. If the same activity keeps coming up in everyday work, you can choose “Treat as no problem from now on”. You can undo that at any time.</p>
+<h2>Search records</h2>
+<p>Each PC keeps 7 days of its everyday activity on itself. Enter a file name, for example, and only the matching lines are sent by the PCs.</p>
+{{ fig("search", "Search records: choose the words, the period and the PC.") }}
+<h2>Settings</h2>
+<dl class="flines">
+<div><dt>What staff see on their PCs</dt><dd>The administrator's name and phone number shown under “Need help?”, and a notice to staff. Fill this in first.</dd></div>
+<div><dt>sheepdog automatic updates</dt><dd>Whether the PCs get new versions by themselves. Normally, leave it on.</dd></div>
+<div><dt>Network devices</dt><dd>What to do when an unknown device appears.</dd></div>
+<div><dt>People who can use this page</dt><dd>Invite other administrators.</dd></div>
+{% if sells %}<div><dt>Plan</dt><dd>Signing up for the Standard plan, vouchers and cancellation. See “<a href="/manual/plans">What is free and what is paid</a>”.</dd></div>{% endif %}
+</dl>
+{{ fig("settings", "Settings. Choose an item on the left.") }}

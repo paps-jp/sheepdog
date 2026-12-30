@@ -114,7 +114,7 @@ def compose(tenant: Tenant, agent: Agent, items: list[tuple[Notification, Alert 
               tr("If the same activity continues on the same PC, it is put into one email for {notifywindowmin} minutes.", notifywindowmin=settings.notify_window_min)]
     if last_before_pause:
         lines.append(tr("Notices keep coming, so no more email is sent for the next hour. Check the admin page."))
-    lines += ["", "-- ", tr("sheepdog (PAPS, a certified NPO in Japan)")]
+    lines += ["", "-- ", tr("sheepdog (PAPS, an NPO in Japan)")]
     return subject, "\n".join(lines) + "\n"
 
 

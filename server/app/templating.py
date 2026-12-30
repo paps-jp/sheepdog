@@ -4,11 +4,12 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
-from . import i18n, plain
+from . import i18n, plain, sitefiles
+from .config import settings
 from .security import new_csrf
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
-templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+templates = Jinja2Templates(directory=[str(TEMPLATES_DIR), str(sitefiles.PAGES)])       # the website's own are apart
 templates.env.filters["when"] = plain.when          # {{ t|when(now) }}
 templates.env.filters["full_time"] = plain.full_time
 templates.env.filters["exact_time"] = plain.exact_time
@@ -24,8 +25,14 @@ def _static_version() -> str:
         return "0"
 
 
+def site() -> dict[str, str]:
+    """The addresses that the pages for everybody name (config.py); "" = not to be spoken of."""
+    return {"public": settings.public_url, "source": settings.source_url, "download": settings.download_url}
+
+
 templates.env.globals.update(
-    static_v=_static_version(),
+    site=site,
+    static_v=_static_version(), site_v=sitefiles.version, site_pages=sitefiles.pages,
     pc_label=plain.pc_label, pc_person=plain.pc_person,
     SENSOR_WORDS=plain.SENSOR_WORDS, SENSOR_DETAIL=plain.SENSOR_DETAIL, ROLE_WORDS=plain.ROLE_WORDS,
     # what a page says is written in English; these say it in the reader's language (app/i18n.py)

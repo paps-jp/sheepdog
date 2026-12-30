@@ -23,11 +23,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 LANG = APP / "lang"
+SITE = ROOT / "site"        # the website: its own sentences are in site/lang/ (app/sitefiles.py)
 CTX = " ##"
 
-# operator's tools (a terminal, Japanese only) and the two pages of Japanese law
+# operator's tools (a terminal, Japanese only) and the page of Japanese law
 NOT_PAGES_PY = {"known.py", "support_hook.py", "voucher.py"}
-NOT_PAGES_HTML = {"legal.html", "terms.html"}
+NOT_PAGES_HTML = {"legal.html"}
 
 _T_CALL = re.compile(r"""(?<![\w.])_h?\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')""")
 _HOLE = re.compile(r"\{(\w*)[^{}]*\}")
@@ -39,10 +40,10 @@ def _unescape(s: str) -> str:
     return s.replace('\\"', '"').replace("\\'", "'").replace("\\n", "\n").replace("\\\\", "\\")
 
 
-def template_keys() -> dict[str, str]:
+def template_keys(folder: Path = APP / "templates") -> dict[str, str]:
     """{sentence: where} for every _("...") and _h("...") of the templates."""
     out = {}
-    for f in sorted((APP / "templates").glob("*.html")):
+    for f in sorted(folder.glob("*.html")):
         if f.name in NOT_PAGES_HTML:
             continue
         src = f.read_text(encoding="utf-8")
@@ -70,8 +71,18 @@ def python_keys() -> dict[str, str]:
     return out
 
 
-def load(name: str) -> dict:
-    return json.loads((LANG / name).read_text(encoding="utf-8"))
+def site_keys() -> dict[str, str]:
+    """{sentence: where} for the templates of the website, and the titles in its pages.json."""
+    out = template_keys(SITE / "pages")
+    for p in json.loads((SITE / "pages.json").read_text(encoding="utf-8")):
+        for k in ("title", "about", "short"):
+            if p.get(k):
+                out.setdefault(p[k], "site/pages.json")
+    return out
+
+
+def load(name: str, folder: Path = LANG) -> dict:
+    return json.loads((folder / name).read_text(encoding="utf-8"))
 
 
 def holes(text: str) -> list[str]:
@@ -102,6 +113,16 @@ def check() -> list[str]:
     for k in i18n.JS_WORDS:
         used.setdefault(k, "i18n.JS_WORDS")
     ja, ko = load("ja.json"), load("ko.json")
+    # the website: a sentence the program has too is said as there; the others are in its own files
+    of_site = {k: w for k, w in site_keys().items() if k not in used}
+    for code, words in (("ja", ja), ("ko", ko)):
+        own = load(f"{code}.json", SITE / "lang")
+        for k in sorted(set(own) & set(words)):
+            bad.append(f"{code}: {k!r} is in app/lang and in site/lang")
+        for k in sorted(set(own) - set(of_site)):
+            bad.append(f"{code}: {k!r} is in site/lang but no page of the website uses it")
+        words.update({k: w for k, w in own.items() if k in of_site})
+    used.update(of_site)
 
     for k, where in sorted(used.items()):
         for code, words in (("ja", ja), ("ko", ko)):
@@ -120,7 +141,7 @@ def check() -> list[str]:
         en = k.split(CTX)[0]
         if _KANA.search(en) or _HANGUL.search(en):
             bad.append(f"en: not English: {k!r}")
-        low = _plain(en).lower()
+        low = _plain(en).lower().replace("endpoint detection and response", "")      # what the letters EDR stand for
         for w in JARGON_EN:
             if re.search(rf"\b{w}s?\b", low):
                 bad.append(f"en: the word {w!r} in {k!r}")

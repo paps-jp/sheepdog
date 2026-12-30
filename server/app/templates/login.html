@@ -2,7 +2,7 @@
 {% set title = _("Log in") %}
 {% block auth %}
 <div class="card">
-<h2>{{ _("Log in") }}</h2>
+<h1>{{ _("Log in") }}</h1>
 <form method="post" action="/login">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <label for="email">{{ _("Email address") }}</label><input id="email" name="email" type="email" autocomplete="username" required>

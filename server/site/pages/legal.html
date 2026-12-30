@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% set title = "特定商取引法に基づく表記" %}
+{% set about = "sheepdog の特定商取引法に基づく表記。販売事業者 (特定非営利活動法人ぱっぷす)、料金、支払い方法、解約と返金について。" %}
+{% set one_lang = true %}
 {% set nav = "settings" %}
 {% set wide = true %}
 {% macro table() %}
@@ -27,7 +29,7 @@
 {% endblock %}
 {% block auth %}
 <div class="card">
-  <h2 style="font-size:17px;margin:0 0 10px">特定商取引法に基づく表記</h2>
+  <h1>特定商取引法に基づく表記</h1>
   {{ table() }}
   <p class="small" style="margin:14px 0 0"><a href="/login">ログインの画面へ</a></p>
 </div>

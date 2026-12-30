@@ -1,0 +1,21 @@
+{# What a search engine is told. A page that says what it is about (`about`) may be found; every other
+   one for who is not signed in (a login, an invitation, a setup link) asks to be left out.
+   The address without ?lang= is in the reader's own language; with it, in that one (app/i18n.py). #}
+{% if about and site().public %}
+{% set at = site().public ~ here %}{% set asked = request.query_params.get("lang") %}
+<meta name="description" content="{{ about }}">
+<link rel="canonical" href="{{ at }}{% if asked in LANG_NAMES and not one_lang %}?lang={{ asked }}{% endif %}">
+{% if not one_lang %}{% for code in LANG_NAMES %}<link rel="alternate" hreflang="{{ code }}" href="{{ at }}?lang={{ code }}">
+{% endfor %}<link rel="alternate" hreflang="x-default" href="{{ at }}">
+{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sheepdog">
+<meta property="og:title" content="{{ full_title or title }}">
+<meta property="og:description" content="{{ about }}">
+<meta property="og:url" content="{{ at }}">
+<meta property="og:image" content="{{ site().public }}/site/home-{{ lang() }}.webp">
+<meta property="og:locale" content="{{ {'ja': 'ja_JP', 'ko': 'ko_KR'}.get(lang(), 'en_US') }}">
+<meta name="twitter:card" content="summary_large_image">
+{% else %}
+<meta name="robots" content="noindex">
+{% endif %}

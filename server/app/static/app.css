@@ -79,7 +79,6 @@ h1,h2,h3,p{overflow-wrap:anywhere}
 .langs{display:flex;gap:6px;margin:0}
 .langs select{width:auto;font-size:12px;padding:3px 6px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:0}
 .langs select:hover{border-color:var(--brand-ink)}
-.auth .langs{justify-content:center;margin:16px 0 0}
 .body{flex:1 1 auto;display:flex;min-width:0}
 .col{flex:1 1 auto;min-width:0}
 
@@ -311,10 +310,10 @@ input[type=text],input[type=email],input[type=password],input[type=number],input
 .fields > div{flex:1;min-width:150px}
 .fields > .fit{flex:none;min-width:0}
 
-/* ---- pages before login ---- */
-.auth{max-width:400px;margin:48px auto;padding:0 16px}
-.auth .brand{justify-content:center;margin:0 0 18px}
-.auth.wide{max-width:720px}
+/* ---- pages before login (their head and foot are the website's: server/site/static/site.css) ---- */
+.auth{width:100%;max-width:432px;margin:44px auto 72px;padding:0 16px}
+.auth h1{margin:0 0 10px;font-size:19px;font-weight:700;line-height:1.5}
+.auth.wide{max-width:752px}
 .terms{font-size:13.5px;line-height:1.75}
 .terms h3{font-size:14px;font-weight:700;margin:18px 0 6px}
 .terms p{margin:0 0 8px}
@@ -678,35 +677,3 @@ pre.unp{white-space:pre-wrap;margin:6px 0 0;max-height:320px;overflow:auto}
 .rcd .rca{margin:0;padding:0 12px 14px}
 .rcp{display:flex;gap:10px;margin-top:14px}
 @media (max-width:760px){.rcd .det summary{flex-wrap:wrap}.rcd .det .tt{flex-basis:70%}.rcd .rcm{flex-basis:100%;flex-wrap:wrap;gap:2px 12px}.rcd .shownc{grid-template-columns:1fr}}
-
-/* ---- the home page, for who is not signed in (front.html): what a part is about on the left,
-   thin lines between the parts, and the same band of colour as inside ---- */
-.front{max-width:1080px;margin:0 auto;padding:0 24px}
-.fbar{display:flex;align-items:center;gap:12px;min-height:64px}
-.fbar .brand{margin:0}
-.fbar .ghost{white-space:nowrap}
-.front h1{max-width:20em;margin:0 0 14px;font-size:38px;font-weight:700;line-height:1.35;text-wrap:balance}
-.front h2{margin:0;font-size:19px;line-height:1.5}
-.front p{margin:0 0 16px;line-height:1.8}
-.front .lead{max-width:44em;font-size:16.5px}
-.front .first{padding:44px 0 56px}
-.front .first .btn{padding:11px 26px;font-size:16px}
-.front figure{margin:32px 0 0}
-.front figure img{display:block;width:100%;height:auto;border:1px solid var(--line)}
-.front figcaption{margin-top:8px;font-size:12.5px;color:var(--mut)}
-.front section + section{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px 40px;padding:40px 0;border-top:1px solid var(--line)}
-.front .hero{margin-bottom:20px}
-.flines{margin:0}
-.flines > div{display:grid;grid-template-columns:230px minmax(0,1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
-.flines > div:first-child{padding-top:2px} .flines > div:last-child{border-bottom:0}
-.flines dt{font-weight:700} .flines dd{margin:0;line-height:1.75}
-.fsteps{list-style:none;counter-reset:s;margin:0 0 18px;padding:0}
-.fsteps li{counter-increment:s;position:relative;padding:0 0 14px 42px}
-.fsteps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;border-bottom:2px solid var(--brand);color:var(--brand-ink);font-size:18px;line-height:1.35;font-weight:700}
-.fsteps b,.fsteps span{display:block} .fsteps span{line-height:1.75}
-.front footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:24px 0 40px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
-@media (max-width:760px){
-  .front{padding:0 16px} .front .first{padding:24px 0 36px} .front h1{font-size:27px}
-  .front section + section{grid-template-columns:minmax(0,1fr);gap:14px;padding:30px 0}
-  .flines > div{grid-template-columns:minmax(0,1fr)}
-}

@@ -1,5 +1,5 @@
 # sheepdog baseline rules (v1)
-# rules-version: 2026.12.30.3
+# rules-version: 2026.12.30.4
 #   (year.month.day.issue of the day. Raise it whenever a rule changes: PCs take a rules pack
 #    only when its version is higher than the one they have. scripts\make-rules-pack.ps1 reads it.)
 #
@@ -53,8 +53,9 @@
 # says of itself (company | product | description | built as | internal name), which its maker can
 # write as they like; Image = C:\...; StartName = the entry it starts from.
 #
-# The definitions the PCs fetch hold some that are not in this file (tools/rules_all.py puts them
-# after it). Without them everything here works as it is.
+# Registered PCs fetch a few definitions that are not in this file (tools/rules_all.py puts them
+# after it). Without them everything here works as it is. The last number of the version above is
+# always even: the odd one after it is the set with those.
 
 # ============================================================ PowerShell
 

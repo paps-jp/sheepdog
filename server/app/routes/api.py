@@ -257,7 +257,7 @@ def heartbeat(
 
 
 # a PC used without registering takes updates as one of an organization that left them on
-_TAKES_UPDATES = SimpleNamespace(auto_update=1)
+_TAKES_UPDATES = SimpleNamespace(auto_update=1, registered=False)
 LOCAL_FORGOTTEN = dt.timedelta(days=180)
 
 

@@ -14,6 +14,8 @@ COPY requirements.txt deploy/constraints.txt ./
 RUN pip install --no-cache-dir -r requirements.txt -c constraints.txt
 
 COPY app ./app
+# the website. deploy/compose.yml lays the folder of the server over it, so that it can be changed while this runs
+COPY site ./site
 
 # non-root runtime. app/static must exist already: main.py creates it when missing,
 # and this user cannot write under /app (the workers would all die at import).

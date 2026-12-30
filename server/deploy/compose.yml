@@ -56,6 +56,7 @@ x-app-env: &app-env
   SHEEPDOG_NOTIFY_MAX_PER_HOUR: ${SHEEPDOG_NOTIFY_MAX_PER_HOUR:-20}
   SHEEPDOG_SUPPORT_EMAIL: ${SHEEPDOG_SUPPORT_EMAIL:-}
   SHEEPDOG_SOURCE_URL: ${SHEEPDOG_SOURCE_URL:-}
+  SHEEPDOG_DOWNLOAD_URL: ${SHEEPDOG_DOWNLOAD_URL:-}
   # "Support" on the console: 1 = shown. How soon an answer can be expected (business days)
   SHEEPDOG_SUPPORT_CHAT: ${SHEEPDOG_SUPPORT_CHAT:-}
   SHEEPDOG_SUPPORT_DAYS: ${SHEEPDOG_SUPPORT_DAYS:-2}
@@ -164,6 +165,8 @@ services:
       # where the installer to hand out is (read only). Put sheepdog-<version>.zip here and it can be taken from the console.
       # The app is not root, so the file has to be readable by everybody (chmod 644). docs/server-ops.ja.md section 4.5
       - ${INSTALLER_DIR:-./installer}:/srv/installer:ro
+      # the website (server/site/): changed there, it is on the pages a few seconds later, with nothing restarted
+      - ../site:/app/site:ro
     read_only: true
     tmpfs:
       - /tmp

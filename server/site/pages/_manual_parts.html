@@ -1,0 +1,3 @@
+{# what the chapters of the manual are written with: {% from "_manual_parts.html" import fig with context %} #}
+{% from "_shots.html" import SHOTS %}
+{% macro fig(name, words) %}<figure class="shot"><img src="/site/manual/{{ lang() }}/{{ name }}.webp?v={{ site_v() }}" width="{{ SHOTS[name][0] }}" height="{{ SHOTS[name][1] }}" loading="lazy" alt="{{ words }}"><figcaption>{{ words }}</figcaption></figure>{% endmacro %}

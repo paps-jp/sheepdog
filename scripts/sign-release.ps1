@@ -16,10 +16,11 @@
 #                                           file unpacks itself (installing nothing) and every file inside
 #                                           is compared with what make-release.ps1 recorded.
 #                                           With -VerifyOnly: only that comparison and the signature.
-#   .\scripts\sign-release.ps1 -Rules       sign the rules pack made by make-rules-pack.ps1:
+#   .\scripts\sign-release.ps1 -Rules       sign the rules packs made by make-rules-pack.ps1:
 #                                           dist\sheepdog-rules-<ver>-unsigned.dll is copied to
 #                                           dist\sheepdog-rules-<ver>.dll and the copy is signed.
 #                                           <ver> is the "# rules-version:" of rules\sheepdog.rules.
+#                                           The same for sheepdog-rules-<ver>-registered, where there is one.
 #                                           Refused when the rules file changed after the pack was made.
 #
 # Order for a release:
@@ -94,14 +95,14 @@ function Test-Signature($path) {
 }
 
 # ---------------------------------------------------------------- the one-file installer
-if ($Rules) {
-    $rulesFile = & (Join-Path $PSScriptRoot 'rules-all.ps1')
+# One rules pack: signs dist\sheepdog-rules-<Name>.dll, or says why not. Returns $true when it is ready
+function Confirm-Pack([string]$rulesFile, [string]$Name) {
     $text = [IO.File]::ReadAllText($rulesFile, (New-Object Text.UTF8Encoding($false)))
     $m = [regex]::Match($text, '(?m)^\s*# rules-version:[ \t]*(\S+)[ \t]*\r?$')
     if (-not $m.Success) { throw 'rules\sheepdog.rules has no "# rules-version:" line' }
     $ver = $m.Groups[1].Value
-    $src = Join-Path $Root "dist\sheepdog-rules-$ver-unsigned.dll"
-    $dst = Join-Path $Root "dist\sheepdog-rules-$ver.dll"
+    $src = Join-Path $Root "dist\sheepdog-rules-$Name-unsigned.dll"
+    $dst = Join-Path $Root "dist\sheepdog-rules-$Name.dll"
     if (-not (Test-Path -LiteralPath "$src.json")) { throw "missing: $src.json (run make-rules-pack.ps1 first)" }
     $meta = Get-Content -LiteralPath "$src.json" -Raw | ConvertFrom-Json
     if ($meta.version -ne $ver) { throw "the pack on disk is version $($meta.version), the rules file says $ver" }
@@ -116,21 +117,35 @@ if ($Rules) {
         if (-not (Test-Path -LiteralPath $Signtool)) { throw "signtool not found: $Signtool" }
         Copy-Item -LiteralPath $src -Destination $dst -Force
         Write-Host "Signing: $dst" -ForegroundColor Cyan
-        & $Signtool sign /v /sha1 $Thumbprint /fd SHA256 /tr $TsaUrl /td SHA256 $dst
+        & $Signtool sign /v /sha1 $Thumbprint /fd SHA256 /tr $TsaUrl /td SHA256 $dst | Out-Host
         if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $dst -Force; throw "signtool failed on $dst (exit $LASTEXITCODE)" }
     }
-    if (-not (Test-Path -LiteralPath $dst)) { Write-Host "MISSING    $dst" -ForegroundColor Red; exit 1 }
+    if (-not (Test-Path -LiteralPath $dst)) { Write-Host "MISSING    $dst" -ForegroundColor Red; return $false }
     Write-Host "`n--- Verification ---" -ForegroundColor Green
     if (-not (Test-Signature $dst)) {
         if (-not $VerifyOnly) { Remove-Item -LiteralPath $dst -Force }
         Write-Host "`nThe rules pack is not ready to ship." -ForegroundColor Red
-        exit 1
+        return $false
     }
     $hash = (Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash.ToLowerInvariant()
     [IO.File]::WriteAllText("$dst.sha256", ("{0}  {1}`n" -f $hash, (Split-Path -Leaf $dst)), (New-Object Text.UTF8Encoding($false)))
     Write-Host "`nReady: $dst" -ForegroundColor Green
     Write-Host "       version $ver, $($meta.rules) rules, SHA-256 $hash"
-    Write-Host '       Put this file into the console''s installer folder (docs\server-ops.ja.md 4.7).'
+    return $true
+}
+
+if ($Rules) {
+    $plain = & (Join-Path $PSScriptRoot 'rules-all.ps1') -Plain
+    $m = [regex]::Match([IO.File]::ReadAllText($plain), '(?m)^\s*# rules-version:[ \t]*(\S+)[ \t]*\r?$')
+    if (-not $m.Success) { throw 'rules\sheepdog.rules has no "# rules-version:" line' }
+    $name = $m.Groups[1].Value
+    if (-not (Confirm-Pack $plain $name)) { exit 1 }
+    # the definitions that are kept apart, for registered PCs (make-rules-pack.ps1)
+    $both = & (Join-Path $PSScriptRoot 'rules-all.ps1')
+    if ((Get-FileHash -LiteralPath $both).Hash -ne (Get-FileHash -LiteralPath $plain).Hash) {
+        if (-not (Confirm-Pack $both "$name-registered")) { exit 1 }
+    }
+    Write-Host "`nPut every pack above into the console's installer folder (docs\server-ops.ja.md 4.7) and roll out $name."
     exit 0
 }
 

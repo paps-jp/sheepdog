@@ -1,0 +1,38 @@
+{% from "_manual_parts.html" import fig %}
+<p class="lead">It takes about 5 minutes for each PC. sheepdog runs on Windows 11 (64-bit, Intel or AMD).</p>
+<h2>Which way to install</h2>
+<dl class="flines">
+{% if site().download %}<div><dt>Without registering</dt><dd>Watches over one PC, your own. No name or email address is needed.</dd></div>{% endif %}
+<div><dt>Registered, for yourself</dt><dd>You can also see the state of your PC from another device, such as your phone.</dd></div>
+<div><dt>For an organization</dt><dd>An administrator sees all the PCs on one admin page.</dd></div>
+</dl>
+{% if site().download %}<h2>Using it without registering</h2>
+<ol class="fsteps">
+<li><b><a href="{{ site().download }}">Download the installer</a> and open it</b><span>If Windows says “Windows protected your PC”, press “More info”. Check that the publisher is PAPS, N.P.O., then press “Run anyway”.</span></li>
+<li><b>Choose “Personal use”</b></li></ol>
+{{ fig("setup_use", "The first page: choose how the PC is used.") }}
+<ol class="fsteps" style="counter-reset:s 2"><li><b>Choose “Use it without registering”</b><span>You can register later.</span></li></ol>
+{{ fig("setup_account", "Choose whether to register.") }}
+<ol class="fsteps" style="counter-reset:s 3"><li><b>Read the licence agreement and tick the items to confirm</b></li></ol>
+{{ fig("setup_consent", "Confirm the consent of the owner and what is sent, one at a time.") }}
+<ol class="fsteps" style="counter-reset:s 4"><li><b>Press “Install”</b><span>It takes about a minute. A shield icon appears next to the clock.</span></li></ol>
+{{ fig("setup_done", "Installed. Monitoring has already started.") }}{% endif %}
+<h2>Registering</h2>
+<p>On the <a href="/signup">registration page</a>, enter how you will use it, a name, an email address and a password. The person who registers becomes the main administrator.</p>
+{{ fig("signup", "The registration page, for organizations and for one person.") }}
+<h2>Installing on the PCs of an organization</h2>
+<p>On the admin page, open “PCs” and press “Add”. There are two ways.</p>
+<h3>Send instructions to the person</h3>
+<p>Enter the person's name and press “Make the instructions”. You get a link just for that person and a message to send. When they open the link and follow the steps, the PC is registered without a registration code. The link is for one PC and works for 7 days.</p>
+{{ fig("add_link", "Making the instructions to send to a person.") }}
+<h3>Install it yourself</h3>
+<ol class="fsteps">
+<li><b>Press “Issue a registration code”</b><span>The code is shown only this once. It works for 7 days, on any number of PCs.</span></li></ol>
+{{ fig("add_code", "A registration code has been issued.") }}
+<ol class="fsteps" style="counter-reset:s 1"><li><b>Open the installer on the PC</b><span>You can get it from “Get the installer” on the admin page. Choose “Organization or work account: I have a registration code”.</span></li>
+<li><b>Enter the registration code and press “Install”</b></li></ol>
+{{ fig("setup_code", "Entering the registration code.") }}
+<h2>Checking that it is installed</h2>
+<ul><li>A teal shield icon is next to the clock. If you do not see it, press “∧”.</li><li>For an organization, the PC appears in the list on the admin page within a few minutes.</li></ul>
+<h2>What to tell the people using the PCs</h2>
+<ol class="fsteps"><li><b>While the shield is teal, you have nothing to do</b></li><li><b>If the shield turns red, tell the administrator</b></li><li><b>If it says “This PC is disconnected from the network”, leave the PC on and call the administrator</b></li></ol>

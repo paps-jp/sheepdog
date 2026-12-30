@@ -297,7 +297,11 @@ foreach ($old in $pkg, $zip, "$zip.sha256", $setupUnsigned, "$setupUnsigned.json
 New-Item -ItemType Directory -Path $pkg, (Join-Path $pkg 'rules'), (Join-Path $pkg 'driver') | Out-Null
 
 foreach ($n in $exeNames) { Copy-Item -LiteralPath (Join-Path $buildDir $n) -Destination $pkg }
-Copy-Item -LiteralPath (& (Join-Path $PSScriptRoot 'rules-all.ps1')) -Destination (Join-Path $pkg 'rules')
+# Anybody may have the installer: only the definitions that are in the repository go in. A registered PC
+# fetches the others (server\app\rollout.py)
+$plainRules = & (Join-Path $PSScriptRoot 'rules-all.ps1') -Plain
+if (Select-String -LiteralPath $plainRules -Pattern '^\s*private\s*=' -Quiet) { throw "$plainRules holds a definition that is only for registered PCs" }
+Copy-Item -LiteralPath $plainRules -Destination (Join-Path $pkg 'rules')
 foreach ($ext in 'inf', 'cat', 'sys') { Copy-Item -LiteralPath $drv[$ext] -Destination (Join-Path $pkg 'driver') }
 
 $utf8Bom = New-Object System.Text.UTF8Encoding($true)

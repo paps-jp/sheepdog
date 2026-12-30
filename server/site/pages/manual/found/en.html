@@ -1,0 +1,18 @@
+{% from "_manual_parts.html" import fig %}
+<p class="lead">When suspicious activity is found, a notice appears on the PC. In an organization it also reaches the administrator's page.</p>
+<h2>If you are using the PC</h2>
+<p>The record has already been sent to your administrator. You can go on using the PC until you hear from them. If you use sheepdog alone, open “Detection history” and check whether it was something you did yourself.</p>
+{{ fig("pc_found", "The page on the PC when suspicious activity was found.") }}
+<h2>If you are the administrator</h2>
+<ol class="fsteps"><li><b>Open “Notices” on the admin page</b><span>It says what happened, why it needs attention and what we recommend.{% if mail %} Important notices also arrive by email.{% endif %}</span></li></ol>
+{{ fig("alert", "One notice. The list is on the left, its content on the right.") }}
+<ol class="fsteps" style="counter-reset:s 1"><li><b>Ask the person using the PC whether they know about it</b><span>“Fetch the records around it” shows what else happened on the PC just before and after.</span></li>
+<li><b>Choose the result</b><span>If it was everyday work, press “It was an ordinary operation”. If you have taken action, press “It has been dealt with”. The page on the PC goes back to normal in about a minute.</span></li></ol>
+<h2>Disconnecting a PC from the network</h2>
+<p>If you suspect an infection, for example, you can disconnect the PC from the network. That keeps it from spreading to other PCs while you look into it. The PC stays in contact with the management server.</p>
+{{ fig("isolate", "The question before disconnecting. Tell the person by phone or face to face.") }}
+<p>The disconnected PC shows how to reach the administrator. Leave the PC on: turning it off can erase clues.</p>
+{{ fig("pc_cut", "The page on the PC while it is disconnected.") }}
+<h2>Reconnecting it</h2>
+<p>When you have made sure the PC is safe, press “Release the disconnection” on its page. It is back in about a minute. Restarting the PC does not reconnect it.</p>
+{{ fig("undo", "Releasing the disconnection.") }}

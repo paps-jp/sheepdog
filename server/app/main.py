@@ -14,8 +14,8 @@ from . import models  # noqa: F401  (register tables for create_all)
 from .config import settings
 from .db import engine, init_schema
 from .deps import RedirectException
-from . import billing, i18n
-from .routes import api, apps, auth, autoruns, console, lookup, members, pay, pcview, received, setup, start, support, vault
+from . import billing, i18n, sitefiles
+from .routes import api, apps, auth, autoruns, console, lookup, members, pay, pcview, received, setup, site, start, support, vault
 
 
 log = logging.getLogger("sheepdog")
@@ -107,8 +107,11 @@ app.include_router(pay.router)
 app.include_router(support.router)
 app.include_router(setup.router)
 app.include_router(start.router)
+app.include_router(site.router)
 app.include_router(api.router)
 
 _static = Path(__file__).parent / "static"
 _static.mkdir(exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(_static)), name="static")
+app.mount("/site", StaticFiles(directory=str(sitefiles.STATIC), check_dir=False), name="site")
+app.include_router(site.pages)      # last: it takes every address that is left

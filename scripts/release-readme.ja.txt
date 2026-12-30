@@ -1,5 +1,5 @@
 sheepdog {VERSION} 導入手順
-発行: 認定 NPO 法人ぱっぷす (PAPS, N.P.O.)
+発行: NPO 法人ぱっぷす (PAPS, N.P.O.)
 {UNSIGNED_NOTE}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ■ これは何か

@@ -7,6 +7,8 @@
   1. The release before is installed and registered. "first" reaches only the PC that is marked for it.
   2. That PC fetches the new release, checks who signed it, and replaces itself: registration, driver and rules.
   3. Another PC (the same one, installed anew) gets the rules pack while it still has the release before, then the program.
+  4. The rest of the rules (sheepdog-rules-<version>-registered.dll), where dist\ has it, reaches a registered PC by itself.
+  5. The new release on a PC that is used without registering: it watches, sends nothing of what it finds, and asks for updates.
 
   Needs in dist\, all signed: sheepdog-setup-<version>.exe of this source and of an earlier version, and the rules pack.
   The management server also runs in the virtual machine (127.0.0.1); the real one is not asked anything.
@@ -21,6 +23,7 @@ param(
     [pscredential]$Credential,
     [int]$Port = 8119,
     [string]$From,                  # the earlier installer; as a rule the newest one in dist\
+    [switch]$LocalOnly,             # only 5 of the list above (about 3 minutes)
     [switch]$Prepare
 )
 $ErrorActionPreference = 'Stop'
@@ -57,7 +60,13 @@ if (-not $From) {
     if (-not $From) { throw "$new より前の sheepdog-setup-<版>.exe が dist\ にありません (-From で場所を渡せます)。" }
 }
 $old = (Split-Path -Leaf $From) -replace '^sheepdog-setup-|\.exe$'
-foreach ($f in $From, $to, $pack) {
+$more = Join-Path $Dist "sheepdog-rules-$rules-registered.dll"
+$moreRules = ''; $moreCount = 0
+if (Test-Path -LiteralPath $more) {
+    $about = Get-Content -LiteralPath (Join-Path $Dist "sheepdog-rules-$rules-registered-unsigned.dll.json") -Raw | ConvertFrom-Json
+    $moreRules = $about.version; $moreCount = [int]$about.rules
+} else { $more = $null }
+foreach ($f in @($From, $to, $pack, $more | Where-Object { $_ })) {
     if (-not (Test-Path -LiteralPath $f)) { throw "$f がありません。" }
     if ((Get-AuthenticodeSignature -LiteralPath $f).Status -ne 'Valid') { throw "$f の署名が有効ではありません。" }
 }
@@ -68,7 +77,7 @@ if ($Prepare) { Say "一式: $Zip"; return }
 
 # ------------------------------------------------------------------ in the virtual machine
 $walk = {
-    param($d, $port, $old, $new, $rules, $count)
+    param($d, $port, $old, $new, $rules, $count, $moreRules, $moreCount, $localOnly)
     $ErrorActionPreference = 'Stop'
     $base = "http://127.0.0.1:$port"
     $pf = Join-Path $env:ProgramFiles 'sheepdog'
@@ -105,6 +114,7 @@ $walk = {
     function Get-Running([string]$name) { (Get-CimInstance Win32_BaseService -Filter "Name='$name'").State -eq 'Running' }
     function Show-Pc($p) { "(版 $($p.version)、定義データ $($p.rules)、見張り $($p.sensor)$(if ($p.note) { "、更新の失敗 $($p.note)" }))" }
 
+    if (-not $localOnly) {
     "== 1. 前の版 $old を入れて登録する"
     Set-Rollout 'installer', $new, 'first'
     Install-Old (Ask-Server "$d\server\update.py", 'start', $base)
@@ -161,6 +171,53 @@ $walk = {
     Check "印がなくても $new になった" ($p.version -eq $new -and $p.sensor -eq 'kernel' -and -not $p.note) "$(Show-Pc $p) $($script:waited) 秒"
     Check "   定義データは同じ版のまま、$count 本とも読めるようになった" ($p.rules -eq $rules -and (Get-Log) -match "loaded $count rules from")
 
+    if ($moreRules) {
+        "== 5. 登録したパソコンに、残りの定義データ $moreRules が届く"
+        Get-ChildItem -LiteralPath "$d\more" | Move-Item -Destination "$d\releases"
+        $p = Wait-Pc { param($p) $p.rules -eq $moreRules } 300
+        Check "定義データが $moreRules になった" ($p.rules -eq $moreRules -and $p.version -eq $new -and -not $p.note) "$(Show-Pc $p) $($script:waited) 秒"
+        Check "   $moreCount 本とも読めている" ((Get-Log) -match "update: rules $([regex]::Escape($moreRules)) are in place \($moreCount rules\)" -and (Get-Running 'sheepdog'))
+        Wait-Contact 3
+        $p = Get-Pc
+        Check '   そのまま変わらない (元の版との間を行き来しない)' ($p.rules -eq $moreRules -and -not $p.note -and [regex]::Matches((Get-Log), "update: rules $([regex]::Escape($moreRules)) are in place").Count -eq 1) (Show-Pc $p)
+    }
+    }
+
+    "== 6. $new を入れて、登録しないで使う"
+    if ($localOnly) { $null = Ask-Server "$d\server\update.py", 'start', $base; Set-Rollout 'rules', $rules, 'all'; Get-ChildItem -LiteralPath "$d\more" | Move-Item -Destination "$d\releases" }
+    if (Test-Path -LiteralPath $pf) {
+        $u = Start-Process "$pf\sheepdogw.exe" -ArgumentList 'uninstall', '--quiet' -PassThru
+        if (-not $u.WaitForExit(120000)) { throw '取り外しが 2 分で終わりません。' }
+        for ($i = 0; $i -lt 15 -and (Test-Path -LiteralPath $pf); $i++) { Start-Sleep 2 }
+        if (Test-Path -LiteralPath $pf) { throw '取り外したあとに、フォルダが残っています。' }
+    }
+    $before = Look
+    $asked = @(Get-Content -LiteralPath "$d\server\server.log").Count
+    $p = Start-Process "$d\releases\sheepdog-setup-$new.exe" -ArgumentList '--quiet', '--server', $base, '--token', 'local' -PassThru
+    if (-not $p.WaitForExit(240000)) { throw 'インストールが 4 分で終わりません。' }
+    Check "$new が、登録なしで入った" ($p.ExitCode -eq 0) "(終了コード $($p.ExitCode))"
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    do { Start-Sleep 2; $st = Get-Content -LiteralPath "$pf\status.json" -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json } until (($st.sensor -eq 'kernel' -and "$($st.local)" -eq '1') -or $sw.Elapsed.TotalSeconds -gt 90)
+    Check '   カーネルの見張りが動いて、「登録しないで使う」になっている' ($st.sensor -eq 'kernel' -and "$($st.local)" -eq '1' -and (Get-Running 'sheepdog') -and (Get-Running 'sheepdogsensor')) "(見張り $($st.sensor)、local $($st.local))"
+    Check "   中に入っている決まりを $count 本とも読めている" ((Get-Log) -match "loaded $count rules from")
+    $null = Start-Process "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList '-w', 'hidden', '-enc', 'ZQBjAGgAbwAgAGgAaQA=' -PassThru
+    $sw = [Diagnostics.Stopwatch]::StartNew(); $seen = $false; $calls = @()
+    while ((-not $seen -or -not $calls.Count) -and $sw.Elapsed.TotalSeconds -lt 120) {
+        Start-Sleep 3
+        foreach ($f in Get-ChildItem -LiteralPath "$pf\data" -File -Filter '*alert*') {
+            $fs = New-Object IO.FileStream($f.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]'ReadWrite, Delete')
+            try { if ((New-Object IO.StreamReader($fs, [Text.Encoding]::UTF8)).ReadToEnd() -match 'ps_encoded_hidden') { $seen = $true } } finally { $fs.Dispose() }
+        }
+        $calls = @(Get-Content -LiteralPath "$d\server\server.log" | Select-Object -Skip $asked | Select-String -Pattern '"[A-Z]+ /api/[^ ?"]+' | ForEach-Object { $_.Matches[0].Value.Trim('"') })
+    }
+    Check '   検出が、このパソコンの記録に残る' $seen
+    Start-Sleep 20                  # time enough for a detection to be sent, if it were
+    $calls = @(Get-Content -LiteralPath "$d\server\server.log" | Select-Object -Skip $asked | Select-String -Pattern '"[A-Z]+ /api/[^ ?"]+' | ForEach-Object { $_.Matches[0].Value.Trim('"') } | Select-Object -Unique)
+    Check '   サーバへは、更新の問い合わせだけが届いた' ($calls.Count -eq 1 -and $calls[0] -eq 'POST /api/v1/updates') "($($calls -join ', '))"
+    $after = Look
+    Check '   検出もパソコンの登録も、サーバに増えていない' (@($after.alerts).Count -eq @($before.alerts).Count -and @($after.pcs).Count -eq @($before.pcs).Count) "(検出 $(@($after.alerts).Count) 件、パソコン $(@($after.pcs).Count) 台)"
+    Check "   登録した PC 向けの定義データは届かない ($rules のまま)" ((Get-Log) -notmatch 'update: rules .* are in place')
+
     $bad = @(Select-String -LiteralPath "$d\server\server.log" -Pattern '" 5\d\d |Traceback' | Select-Object -First 3 | ForEach-Object { $_.Line })
     Check '試験用のサーバにエラーがない' ($bad.Count -eq 0) ($bad -join ' / ')
 }
@@ -213,10 +270,11 @@ try {
     $s = New-PSSession -VMName $VMName -Credential $Credential
 
     Say '仮想マシンへ届ける (1 分ほど)' Cyan
-    Invoke-Command -Session $s -ArgumentList $There { param($d) $null = New-Item -ItemType Directory -Force $d, "$d\old", "$d\releases" }
+    Invoke-Command -Session $s -ArgumentList $There { param($d) $null = New-Item -ItemType Directory -Force $d, "$d\old", "$d\more", "$d\releases" }
     Copy-Item -LiteralPath $Zip -Destination "$There\kit.zip" -ToSession $s
     Copy-Item -LiteralPath $From -Destination "$There\old\sheepdog-setup-$old.exe" -ToSession $s
     Copy-Item -LiteralPath $to, $pack -Destination "$There\releases" -ToSession $s
+    if ($more) { Copy-Item -LiteralPath $more -Destination "$There\more" -ToSession $s }
     Invoke-Command -Session $s -ArgumentList $There {
         param($d)
         Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -239,7 +297,7 @@ try {
         $false
     }
     if (-not $up) { throw '仮想マシンの中で、試験用のサーバが起きませんでした。' }
-    Invoke-Command -Session $s -ArgumentList $There, $Port, $old, $new, $rules, $count -ScriptBlock $walk | ForEach-Object { Show $_ }
+    Invoke-Command -Session $s -ArgumentList $There, $Port, $old, $new, $rules, $count, $moreRules, $moreCount, $LocalOnly.IsPresent -ScriptBlock $walk | ForEach-Object { Show $_ }
 } catch {
     $script:ng++
     Say "[NG] 途中で止まりました: $($_.Exception.Message)" Red

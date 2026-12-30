@@ -1003,8 +1003,7 @@ def _front(request: Request):
     token into the session, and somebody who only reads needs no cookie."""
     sells = billing.ready()
     return templates.TemplateResponse(request, "front.html", {
-        "here": "/", "shot": f"home-{i18n.lang()}.webp", "public_url": settings.public_url,
-        "source_url": settings.source_url, "sells": sells,
+        "here": "/", "sells": sells,
         "price": billing.yen(billing.price(settings.stripe_price_pc)) if sells else ""})
 
 

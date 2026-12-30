@@ -1,0 +1,23 @@
+{% from "_manual_parts.html" import fig %}
+<h2>The shield icon is red</h2>
+<p>Press the icon and see what the band on the page says.</p>
+<dl class="flines">
+<div><dt>Suspicious activity was found</dt><dd>Follow “<a href="/manual/found">When suspicious activity is found</a>”. It goes back to normal about a minute after the administrator chooses the result.</dd></div>
+<div><dt>This PC is disconnected from the network</dt><dd>Your administrator has disconnected it. Leave the PC on and call them.</dd></div>
+<div><dt>Monitoring has stopped</dt><dd>Restart the PC. If that does not help, install sheepdog again. The PC stays registered.</dd></div>
+</dl>
+<h2>The shield icon is missing</h2>
+<ul><li>Press “∧” next to the clock and see whether it is hidden there.</li><li>Sign out of Windows and sign in again.</li><li>If sheepdog is not under “Settings”, “Apps”, “Installed apps” in Windows, it is not installed.</li></ul>
+<h2>It says “Windows protected your PC”</h2>
+<p>Windows shows this for software that was released recently. Press “More info”, check that the publisher is <b>PAPS, N.P.O.</b>, then press “Run anyway”. If it says “Unknown publisher” or any other name, do not open it.</p>
+<h2>The registration code does not work</h2>
+<p>Check it for typing mistakes. If it is right, its 7 days are over. Issue a new one under “Add a PC” on the admin page.</p>
+<h2>Getting a new version</h2>
+<p>Normally you have nothing to do. The PCs get new versions and detection rules by themselves. Only what carries the verified signature of PAPS is installed.</p>
+<h2>Removing sheepdog</h2>
+<ol class="fsteps"><li><b>Open “Settings”, “Apps”, “Installed apps” in Windows</b></li><li><b>Press “…” next to sheepdog and choose “Uninstall”</b><span>If it asks you to restart the PC, do so.</span></li></ol>
+<p>“Remove from the list” on the admin page only takes the PC off the list. sheepdog stays on the PC, so remove it there.</p>
+<h2>What to use with it</h2>
+<p>sheepdog cannot find or stop every attack. Use it together with antivirus software, Windows updates and backups.</p>
+{% if support %}<h2>Asking us</h2>
+<p>If you are registered, you can write to sheepdog support from “Support” on the admin page.</p>{% endif %}

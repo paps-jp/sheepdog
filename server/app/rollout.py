@@ -4,6 +4,8 @@ Two kinds of file live in SHEEPDOG_INSTALLER_DIR next to the installer the conso
 
     sheepdog-setup-<version>.exe   the program (scripts/sign-release.ps1 -Setup)
     sheepdog-rules-<version>.dll   the rules  (scripts/sign-release.ps1 -Rules)
+    sheepdog-rules-<version>-registered.dll
+                                   the same rules and a few more, for registered PCs only
 
 Putting a file there does not send it to anybody. `rollout.json` in the same folder says what
 is being rolled out, and to whom:
@@ -14,6 +16,14 @@ is being rolled out, and to whom:
     "first"  only PCs an administrator marked "新しい版を先に受け取る" (a few, to try it)
     "all"    every PC of every organization that has not switched updates off
     anything else, or no entry: nobody
+
+The installer holds the rules without those few, since anybody may have it. The set with them says
+a version one higher in the last number than the one in its name (tools/rules_all.py), so that a PC
+with the one takes the other. A registered PC gets it in place of <version> when that is rolled out;
+and at once, whoever goes first and whether or not its organization has switched updates off, when
+what it has is exactly <version>: that is the rest of the rules it was installed with, not newer
+ones. A PC used without registering is only ever offered <version> itself. Without a -registered
+file there is no difference.
 
 server/tools/rollout.py writes the file. A version that has no file in the folder is offered
 to nobody.
@@ -27,7 +37,7 @@ import json
 import logging
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 try:
@@ -47,6 +57,7 @@ KINDS = {
     "installer": ("sheepdog-setup-{v}.exe", b"MZ", 64 * 1024 * 1024),
     "rules": ("sheepdog-rules-{v}.dll", b"MZ", 4 * 1024 * 1024),
 }
+REGISTERED = "sheepdog-rules-{v}-registered.dll"
 TARGETS = ("first", "all")
 _VERSION = re.compile(r"^\d{1,5}(?:\.\d{1,5}){0,3}$")
 # what an agent may say about its last attempt (src/update.c, sd_upd_word)
@@ -111,11 +122,12 @@ def plan() -> dict[str, tuple[str, str]]:
     return out
 
 
-def file_for(kind: str, version: str) -> UpdateFile | None:
+def file_for(kind: str, version: str, name: str = "") -> UpdateFile | None:
     """The file of this kind and version in the folder, or None."""
     if kind not in KINDS or version_key(version) is None or not settings.installer_dir:
         return None
-    name, magic, largest = KINDS[kind]
+    usual, magic, largest = KINDS[kind]
+    name = name or usual
     p = Path(settings.installer_dir) / name.format(v=version)
     try:
         if p.is_symlink() or not p.is_file():
@@ -146,14 +158,30 @@ def file_for(kind: str, version: str) -> UpdateFile | None:
         return None
 
 
+def registered_rules(version: str) -> UpdateFile | None:
+    """The set for registered PCs that is made from these rules, under the version it says itself."""
+    key = version_key(version)
+    f = file_for("rules", version, REGISTERED) if key else None
+    return replace(f, version=".".join(map(str, key[:3] + (key[3] + 1,)))) if f else None
+
+
+def _registered(tenant) -> bool:
+    return getattr(tenant, "registered", True)      # not so for a PC used without registering (routes/api.py)
+
+
 def _for_this_pc(kind: str, agent, tenant) -> UpdateFile | None:
     entry = plan().get(kind)
-    if not entry or not tenant or not tenant.auto_update:
+    if not entry or not tenant:
         return None
     version, to = entry
-    if to == "first" and not agent.update_first:
-        return None
-    return file_for(kind, version)
+    f = None
+    if tenant.auto_update and (to == "all" or agent.update_first):
+        f = (registered_rules(version) if kind == "rules" and _registered(tenant) else None) or file_for(kind, version)
+    if kind == "rules" and _registered(tenant):
+        have = version_key(agent.rules_version or "")
+        if have and not (f and version_key(f.version) > have):
+            f = registered_rules(agent.rules_version) or f          # the rest of the rules it has
+    return f
 
 
 def offer(agent, tenant) -> dict[str, str]:
@@ -179,6 +207,11 @@ def rules_current(agent, tenant) -> dict[str, str]:
     if not entry or have is None:
         return {}
     version, to = entry
+    if _registered(tenant):
+        if registered_rules(agent.rules_version):
+            return {"rules_current": "0"}
+        more = registered_rules(version)
+        version = more.version if more else version
     waits = to == "first" and not agent.update_first        # still being tried elsewhere
     return {"rules_current": "1" if waits or have >= version_key(version) else "0"}
 

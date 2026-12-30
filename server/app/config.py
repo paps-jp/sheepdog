@@ -82,6 +82,10 @@ class Settings:
         # speak of the source: set it only once that page can be opened by everybody.
         source = os.environ.get("SHEEPDOG_SOURCE_URL", "").strip()
         self.source_url = source if source.startswith("https://") else ""
+        # The installer for who uses it without registering, linked from the home page. Empty = the
+        # home page speaks of registering only: set it once that address gives a signed installer.
+        download = os.environ.get("SHEEPDOG_DOWNLOAD_URL", "").strip()
+        self.download_url = download if download.startswith("https://") else ""
 
         # --- mail to the tenant's contact when a high/critical alert arrives ---
         # Unset host or from-address = nothing is sent; the message goes to the log.

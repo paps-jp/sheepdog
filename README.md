@@ -1,10 +1,10 @@
 # sheepdog
 
-[日本語](README.ja.md) · [Home page](https://sheepdog.paps.jp/)
+[日本語](README.ja.md) · [Home page](https://sheepdog.paps.jp/) · [Manual](https://sheepdog.paps.jp/manual?lang=en) · [Download for Windows](https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe)
 
 sheepdog is a lightweight EDR (endpoint detection and response) for Windows, made by
-PAPS, N.P.O. (特定非営利活動法人ぱっぷす), a certified non-profit organization in Japan.
-It is meant for non-profits and small organizations that have no full-time IT staff.
+PAPS, N.P.O. (特定非営利活動法人ぱっぷす), a non-profit organization in Japan.
+It is meant for organizations and workplaces with no IT staff, and for schools and other public institutions.
 It runs on Windows 11 (64-bit Intel or AMD).
 
 This page is the overview. [README.ja.md](README.ja.md) has the full design notes, feature by
@@ -134,7 +134,13 @@ Make an organization at `http://127.0.0.1:8099/signup`, then issue a registratio
 
 ## Install and remove
 
-The installer is part of the exe. In a release folder, double-click `setup.cmd`. The window asks how sheepdog
+**To use it on a PC of your own**, download the newest
+[sheepdog-setup.exe](https://github.com/paps-jp/sheepdog/releases/latest/download/sheepdog-setup.exe) and open it (Windows 11, 64-bit Intel or AMD). Choose to use it as an individual, and
+"Use it without registering". No name, no mail address and no registration code is needed. Windows may say that it
+protected your PC, because few people have downloaded the file yet: choose "More info", check that the publisher is
+**PAPS, N.P.O.**, then "Run anyway". New versions come by themselves. You can register later from the status page.
+
+**From a release folder you built**: the installer is part of the exe. There, double-click `setup.cmd`. The window asks how sheepdog
 will be used, shows the licence agreement, asks for consent to each kind of data that is sent, registers the PC
 if you choose to, and installs.
 
@@ -201,7 +207,8 @@ or       = " -encodedcommand "
 The full description is at the top of [rules/sheepdog.rules](rules/sheepdog.rules). The file holds 75 rules of
 sheepdog's own and 1,024 made from 589 [Sigma](https://github.com/SigmaHQ/sigma) rules by
 `tools/sigma2sheepdog.py`. The Sigma ones are all at `low`. After changing a rule, run `tools\rules_test.py`.
-The definitions that PAPS delivers to the PCs hold a few more that are not in this repository.
+PCs that are registered with PAPS's server get a few more that are not in this repository. The installer and PCs
+used without registering have the ones that are here.
 
 ## Status
 

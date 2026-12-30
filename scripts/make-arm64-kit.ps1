@@ -33,7 +33,7 @@ if (-not $NoBuild) {
     if ($LASTEXITCODE -ne 0) { Fail 'エージェントのビルドに失敗しました。' }
 }
 $agent = Join-Path $Root 'build\sheepdog.exe'
-$rules = & (Join-Path $PSScriptRoot 'rules-all.ps1')
+$rules = & (Join-Path $PSScriptRoot 'rules-all.ps1') -Plain
 foreach ($f in $Sys, $agent, $rules) { if (-not (Test-Path -LiteralPath $f)) { Fail "ありません: $f" } }
 $b = [IO.File]::ReadAllBytes($Sys); $pe = [BitConverter]::ToInt32($b, 0x3C); $machine = [BitConverter]::ToUInt16($b, $pe + 4)
 $wantMachine = @{ arm64 = 0xAA64; amd64 = 0x8664 }[$Arch]

@@ -1,0 +1,135 @@
+{# The home page of this address: for who is not signed in (routes/console.py home). What it says about
+   the plan comes from the same places as the pages inside: the amount is the Price's at Stripe.
+   It sets no cookie. The link to the source and the one to the installer are there only where SHEEPDOG_SOURCE_URL and
+   SHEEPDOG_DOWNLOAD_URL are set. #}
+<!doctype html>
+<html lang="{{ lang() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% set full_title = "sheepdog — " ~ _("Watching over your PC") %}
+<title>{{ full_title }}</title>
+{% set about = _("sheepdog is a lightweight, open source EDR that finds suspicious activity on Windows PCs and tells you. For organizations and workplaces with no IT staff, for schools and other public institutions, and for your own PC. Made by PAPS, a non-profit in Japan.") %}
+{% include "_site_meta.html" %}
+{% if site().public %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "sheepdog",
+  "description": about, "url": site().public ~ "/", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "SecurityApplication",
+  "image": site().public ~ "/site/home-" ~ lang() ~ ".webp", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
+  "publisher": {"@type": "NGO", "name": "PAPS, N.P.O.", "url": "https://www.paps.jp/"}}|tojson }}</script>{% endif %}
+<link rel="stylesheet" href="/static/app.css?v={{ static_v }}">
+<link rel="stylesheet" href="/site/site.css?v={{ site_v() }}">
+<script src="/static/app.js?v={{ static_v }}"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+<symbol id="i-shield" viewBox="0 0 24 24"><path class="a" d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M12 8v5.5M12 16v1"/></symbol>
+</svg>
+<div class="site">
+{% include "_site_head.html" %}
+<main class="front">
+<section class="first">
+  <h1>{{ _("Finds suspicious activity on your PC, and tells you.") }}</h1>
+  <p class="lead">{{ _("sheepdog is a lightweight, open source EDR for Windows. It is for organizations and workplaces with no IT staff, for schools and other public institutions, and for anyone who wants their own PC watched over. It is made by PAPS, a non-profit in Japan.") }}</p>
+  <p class="row">{% if site().download %}<a class="btn" href="{{ site().download }}">{{ _("Download without registering") }}</a><a class="ghost" href="/signup">{{ _("Register for free") }}</a>{% else %}<a class="btn" href="/signup">{{ _("Register for free") }}</a>{% endif %}<span class="muted">{{ _("Windows 10 and 11 (64-bit). Monitoring is free.") }}</span></p>
+  <figure><video controls muted playsinline preload="metadata" width="1600" height="900" poster="/site/demo-{{ lang() }}.webp?v={{ site_v() }}" aria-label="{{ _('sheepdog at work: a PC is watched over, suspicious activity is found, and the administrator reads what happened, disconnects the PC from the network, and later undoes it.') }}"><source src="/site/demo-{{ lang() }}.mp4?v={{ site_v() }}" type="video/mp4"></video><figcaption>{{ _("How it works, in one minute. There is no sound. The data is made up.") }}</figcaption></figure>
+</section>
+
+<section id="edr">
+  <h2>{{ _("What is an EDR?") }}</h2>
+  <div>
+    <p>{{ _("An EDR (Endpoint Detection and Response) watches what happens inside a PC: which app started, what it did and where it connected. It notices suspicious activity, tells you, and lets you stop it.") }}</p>
+    <h3>{{ _("How it differs from antivirus software") }}</h3>
+    <dl class="flines">
+      <div><dt>{{ _("Antivirus software") }}</dt><dd>{{ _("Mainly checks files, and stops known viruses before they run. It guards the door.") }}</dd></div>
+      <div><dt>{{ _("EDR (sheepdog)") }}</dt><dd>{{ _("Watches what apps do. It is there to notice what got past the door, and to stop it before it spreads.") }}</dd></div>
+    </dl>
+    <h3>{{ _("Why antivirus software alone is not enough") }}</h3>
+    <dl class="flines">
+      <div><dt>{{ _("Attacks without a virus file") }}</dt><dd>{{ _("Some attacks give their commands to tools that come with Windows, such as PowerShell. The tool itself is genuine, so checking files finds little. What it was made to do gives it away.") }}</dd></div>
+      <div><dt>{{ _("Viruses made just now") }}</dt><dd>{{ _("One that nobody knows yet can be missed. Even then, its behaviour, such as reading saved passwords, can be noticed.") }}</dd></div>
+      <div><dt>{{ _("What happened before and after") }}</dt><dd>{{ _("Removing a virus does not always show where it came from or what it did. An EDR keeps a record, so you can look into it.") }}</dd></div>
+    </dl>
+    <h3>{{ _("Being ready for ransomware") }}</h3>
+    <p>{{ _("Ransomware makes your files unreadable and asks for money. Before that, it often deletes the backups Windows keeps for restoring files, or turns off the repair functions of Windows. sheepdog notices this and tells you. It looks at what is done, not at a name, so it can find even the newest ransomware, which nobody has listed yet, when it does such things.") }}</p>
+    <p>{{ _("When you are told, disconnect the PC from the network right there, and you keep it from spreading to other PCs. Files that are already unreadable cannot be brought back, so keep a backup in another place too.") }}</p>
+    <p>{{ _("An EDR does not replace antivirus software. Use the two together, for example with Microsoft Defender, which comes with Windows. Neither finds every attack, so keep Windows up to date and make backups as well.") }}</p>
+  </div>
+</section>
+
+<section id="find">
+  <h2>{{ _("What it finds") }}</h2>
+  <dl class="flines">
+    <div><dt>{{ _("Hidden commands") }}</dt><dd>{{ _("A command ran whose contents were made hard to read.") }}</dd></div>
+    <div><dt>{{ _("Activity that starts from a document") }}</dt><dd>{{ _("A Word or Excel document, or a mail attachment, started another app.") }}</dd></div>
+    <div><dt>{{ _("Reading of saved passwords") }}</dt><dd>{{ _("Another app read the passwords that the browser remembers.") }}</dd></div>
+    <div><dt>{{ _("New devices") }}</dt><dd>{{ _("A device not seen before joined the same network.") }}</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h2>{{ _("When something is found") }}</h2>
+  <div>
+    <div class="hero mid"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg><div><div class="big">{{ _("Suspicious activity was found") }}</div><div>{{ _("The record was sent to your administrator. You can go on using the PC until they contact you.") }}</div></div></div>
+    <ol class="fsteps">
+      <li><b>{{ _("The PC shows a notification") }}</b><span>{{ _("There is one thing to remember: if the icon turns red, tell your administrator.") }}</span></li>
+      <li><b>{{ _("The administrator checks it on the admin page") }}</b><span>{{ _("What happened, why it needs attention and what to do are written in everyday words. If you use sheepdog alone, you check it yourself.") }}</span></li>
+      <li><b>{{ _("You can act right there") }}</b><span>{{ _("End the app, quarantine the file, or disconnect the PC from the network. Quarantine and disconnection can be undone later.") }}</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="data">
+  <h2>{{ _("What it collects") }}</h2>
+  <div>
+    <p>{{ _("When there is suspicious activity, only the minimum data needed is sent.") }}</p>
+    <dl class="flines">
+      <div><dt>{{ _("Looked at on the PC") }}</dt><dd>{{ _("Apps that start and their commands, the places they connect to, and changes to important settings.") }}</dd></div>
+      <div><dt>{{ _("Not collected") }}</dt><dd>{{ _("The contents of documents and mail, the screen, and what is typed.") }}</dd></div>
+      <div><dt>{{ _("Kept on the PC") }}</dt><dd>{{ _("A record of ordinary activity, for 7 days. When the administrator searches it, only the lines that match are sent.") }}</dd></div>
+      <div><dt>{{ _("While the administrator has the PC's page open") }}</dt><dd>{{ _("How the PC is at that moment, such as the running apps and the devices on the network.") }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="price">
+  <h2>{{ _("Price") }}</h2>
+  <dl class="flines">
+    <div><dt>{{ _("Free ##price") }}</dt><dd>{{ _("Monitoring, notifications and the admin page. The detection definitions and updates are the same as for paying users.") }}</dd></div>
+    {% if sells %}<div><dt>{{ _("Standard plan") }}<br>{% if price %}{{ _("{price} a month for each PC", price=price) }}{% else %}<span class="muted small">{{ _("The price is shown when you sign up.") }}</span>{% endif %}</dt><dd>{{ _("An AI reads the suspicious activity, says whether it looks dangerous, and marks ordinary operations as handled. Names and mail addresses are replaced as far as they can be recognized before the data goes to Anthropic's AI.") }}</dd></div>{% endif %}
+  </dl>
+  <p><a href="/manual/plans">{{ _("Compare free and paid") }}</a></p>
+</section>
+
+<section id="start">
+  <h2>{{ _("Getting started") }}</h2>
+  <p><a href="/manual/install">{{ _("Installing it, with pictures") }}</a></p>
+  <div>
+    {% if site().download %}
+    <h3>{{ _("Use it without registering") }}</h3>
+    <p>{{ _("For your own PC. No name and no email address is needed. What was found stays on that PC only.") }}</p>
+    <ol class="fsteps">
+      <li><b>{{ _("Download the installer and open it") }}</b><span>{{ _("If a blue screen says “Windows protected your PC”, press “More info”, check that the publisher is PAPS, N.P.O., and press “Run anyway”. It appears for software that has only recently started to be distributed.") }}</span></li>
+      <li><b>{{ _("Choose “Personal use”, then “Use it without registering”") }}</b><span>{{ _("Some of what is found reaches only those who registered. You can also register later.") }}</span></li>
+    </ol>
+    <p><a class="btn" href="{{ site().download }}">{{ _("Download without registering") }}</a></p>
+    <h3>{{ _("Register and use it") }}</h3>
+    <p>{{ _("For organizations, and for who wants to see what was found from a phone or by email.") }}</p>
+    {% endif %}
+    <ol class="fsteps">
+      <li><b>{{ _("Register") }}</b><span>{{ _("As an organization, or alone.") }}</span></li>
+      <li><b>{{ _("Get the installer from the admin page") }}</b></li>
+      <li><b>{{ _("Install it on the PC") }}</b></li>
+    </ol>
+    <p><a class="{{ 'ghost' if site().download else 'btn' }}" href="/signup">{{ _("Register for free") }}</a></p>
+    <p class="muted">{{ _("sheepdog cannot find or stop every attack. Use it together with antivirus software, Windows updates and backups.") }}</p>
+  </div>
+</section>
+
+{% if site().source %}<section>
+  <h2>{{ _("Source code") }}</h2>
+  <p>{{ _("The source code of sheepdog is open, under the MIT License.") }} <a href="{{ site().source }}">{{ _("See how it is made") }}</a></p>
+</section>{% endif %}
+</main>
+{% include "_site_foot.html" %}
+</div>
+</body>
+</html>

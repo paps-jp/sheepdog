@@ -1,0 +1,32 @@
+{% from "_manual_parts.html" import fig %}
+<p class="lead">Monitoring, notices and the admin page are free.{% if sells %} What the paid Standard plan adds is <b>AI analysis</b>.{% endif %}</p>
+<p>Paying does not make sheepdog find more. Everyone who registers, free or paid, gets the same detection rules and app updates at the same time.</p>
+<h2>Side by side</h2>
+<div class="mscroll"><table class="plans"><thead><tr><th></th>{% if site().download %}<th>Not registered<small>Free</small></th>{% endif %}<th>Registered<small>Free</small></th>{% if sells %}<th>Standard plan<small>{% if price %}{{ price }} a month for each PC{% else %}The price is shown when you sign up{% endif %}</small></th>{% endif %}</tr></thead><tbody>
+{% macro r(name, alone, free, paid) %}<tr><th>{{ name }}</th>{% if site().download %}<td{% if alone == "No" %} class="no"{% endif %}>{{ alone }}</td>{% endif %}<td{% if free == "No" %} class="no"{% endif %}>{{ free }}</td>{% if sells %}<td>{{ paid }}</td>{% endif %}</tr>{% endmacro %}
+{{ r("Monitoring and notices", "Yes", "Yes", "Yes") }}
+{{ r("Updates of the detection rules", "Yes (some reach only those who register)", "Yes", "Yes (the same as free)") }}
+{{ r("Preventing apps from starting, quarantine", "Yes", "Yes", "Yes") }}
+{{ r("Admin page", "No", "Yes", "Yes") }}
+{{ r("Disconnecting a PC from a distance", "No", "Yes", "Yes") }}
+{{ r("Search records", "No", "Yes", "Yes") }}
+{% if sells %}{{ r("AI analysis", "No", "No", per_pc ~ " a month for each PC (at least " ~ at_least ~ " a month)") }}
+{{ r("Who looks at the notices", "You, one by one", "The administrator, one by one", "The AI reads them first and marks ordinary operations as handled. The administrator looks at the rest") }}{% endif %}
+</tbody></table></div>
+{% if sells %}<h2>What AI analysis does</h2>
+<p>When suspicious activity is found, an AI (Claude, by Anthropic) reads it. It writes in everyday words what the activity does, whether it looks dangerous and what you could do.</p>
+{{ fig("plan_reading", "What the AI wrote, with its reasons and what it suggests.") }}
+<ul><li>What it sees as an ordinary operation is marked as handled automatically. You can review it later and move it back.</li><li>The AI never operates a PC. Disconnecting one, for example, is for the administrator to decide.</li><li>The AI can be wrong.</li></ul>
+<h3>What is sent to the AI</h3>
+<p>Something is sent only when there was suspicious activity: the name and location of the app, the content of the command and so on. Names of people, PC names and email addresses are replaced with other words first, as far as they can be recognized. A person's name written inside a command, for example, may not be replaced.</p>
+<h2>Signing up</h2>
+<ol class="fsteps"><li><b>On the admin page, open “Settings”, then “Plan”</b><span>Only the main administrator can sign up or make changes.</span></li><li><b>Press “Sign up for the Standard plan”</b><span>You enter your card number on the page of Stripe, the payment company. It is not kept on the sheepdog server.</span></li><li><b>Turn on AI analysis</b><span>Signing up does not start it. Choose it under “Settings”, then “AI analysis”.</span></li></ol>
+{{ fig("plan_free", "The plan page before signing up.") }}
+{{ fig("plan_ai", "The settings of AI analysis, with how many are left this month.") }}
+<h3>Vouchers</h3>
+<p>If PAPS gave you a voucher code, enter it under “Plan”, “Voucher” to use the Standard plan without a card. When it runs out, you go back to the free plan. Nothing is charged.</p>
+{% if pack_price %}<h3>If you need more readings</h3>
+<p>You can buy {{ pack }} more for {{ pack_price }}. They are used after the month's share is gone, and what is left stays when the month changes.</p>{% endif %}
+<h2>Cancelling</h2>
+<p>You can cancel at any time from “Payment method, receipts and cancellation” on the plan page. The plan works until the end of the period you paid for, then you go back to free. Monitoring does not stop.</p>
+<p>The rules on payment and refunds are in the <a href="/legal">legal notice (in Japanese)</a> and the <a href="/terms">terms of use</a>.</p>{% endif %}

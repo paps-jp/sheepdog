@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{# the text itself is in terms/<language>.html: the Japanese one is the original, the others follow it #}
+{% set title = _("Terms of use") %}
+{% set about = _("The terms of use of sheepdog: price and payment, how data is handled, warranty and liability.") %}
+{% set nav = "settings" %}
+{% set wide = true %}
+{% macro text() %}
+<div class="terms">
+{% include "terms/" ~ lang() ~ ".html" %}
+</div>
+{% endmacro %}
+{% block body %}
+<div class="card" style="max-width:760px">{{ text() }}</div>
+{% endblock %}
+{% block auth %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  {{ text() }}
+  <p class="small" style="margin:14px 0 0"><a href="/login">{{ _("Go to the login page") }}</a></p>
+</div>
+{% endblock %}

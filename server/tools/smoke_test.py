@@ -46,7 +46,7 @@ from app.main import app  # noqa: E402
 from app.db import Base, SessionLocal, engine  # noqa: E402
 from app.config import settings  # noqa: E402
 from app.models import Agent, Alert, Command, Invite, Notification, Tenant, User, utcnow  # noqa: E402
-from app import mailer, ratelimit  # noqa: E402
+from app import billing, mailer, ratelimit, sitefiles  # noqa: E402
 from app.routes.console import ISOLATION_NOTE as _ISOLATION_NOTE  # noqa: E402
 ISOLATION_NOTE = i18n.tr(_ISOLATION_NOTE)      # the code holds the English; this is what a Japanese page shows
 
@@ -1838,6 +1838,30 @@ try:
     check(rollout_tool.main(["--dir", str(inst_dir), "rules", "stop"]) == 0 and "rules_version" not in beat()
           and "upd_version" in beat(), "'stop' ends one roll-out and leaves the other")
 
+    # the set for registered PCs: the rules of the same name and a few more, one higher in the last number
+    more_rules = b"MZ the next rules and more " * 900
+    (inst_dir / "sheepdog-rules-2026.12.27.2.dll").write_bytes(new_rules)
+    (inst_dir / "sheepdog-rules-2026.12.27.2-registered.dll").write_bytes(more_rules)
+    rollout_tool.main(["--dir", str(inst_dir), "rules", "2026.12.27.2", "first"])
+    j = beat()
+    check(j["rules_version"] == "2026.12.27.3" and j["rules_sha256"] == hashlib.sha256(more_rules).hexdigest() and j["rules_current"] == "0"
+          and agent.get("/api/v1/update/rules?version=2026.12.27.3", headers=AUTH).content == more_rules
+          and agent.get("/api/v1/update/rules?version=2026.12.27.2", headers=AUTH).status_code == 404,
+          "a registered PC is offered the set for registered PCs, under its own version, and fetches it")
+    check("rules_version" not in beat(rules="2026.12.27.3") and beat(rules="2026.12.27.3")["rules_current"] == "1", "...and with it has the newest")
+    check("rules_version" not in beat(AUTH_B) and agent.get("/api/v1/update/rules?version=2026.12.27.3", headers=AUTH_B).status_code == 404,
+          "a PC it is not rolled out to is not offered it")
+    j = beat(AUTH_B, rules="2026.12.27.2")
+    check(j["rules_version"] == "2026.12.27.3" and j["rules_current"] == "0"
+          and agent.get("/api/v1/update/rules?version=2026.12.27.3", headers=AUTH_B).content == more_rules,
+          "...but one installed with those very rules gets the rest of them at once")
+    post(A, "/settings/update", "/settings", auto="0")
+    check("rules_version" not in beat() and beat(rules="2026.12.27.2")["rules_version"] == "2026.12.27.3",
+          "also where updates are switched off: nothing newer, but the rest of what it has")
+    post(A, "/settings/update", "/settings", auto="1")
+    rollout_tool.main(["--dir", str(inst_dir), "rules", "stop"])
+    check("rules_version" not in beat(rules="2026.12.27.2"), "'stop' stops that too")
+
     # a PC used without registering: told of updates by the number it made for itself, and nothing else
     from app.models import LocalPc
     LK = {"Authorization": "Bearer local-" + "ab" * 32}
@@ -1872,6 +1896,15 @@ try:
     check(ask().json()["rules_current"] == "0" and ask().json()["rules_version"] == "2026.12.27.1"
           and ask(rules="2026.12.27.1").json()["rules_current"] == "1" and beat(rules="2026.12.27.1")["rules_current"] == "1"
           and "rules_current" not in ask(rules="").json(), "for everybody: older ones are not the newest, that issue is")
+    rollout_tool.main(["--dir", str(inst_dir), "rules", "2026.12.27.2", "all"])
+    j = ask().json()
+    check(j["rules_version"] == "2026.12.27.2" and j["rules_sha256"] == hashlib.sha256(new_rules).hexdigest()
+          and agent.get("/api/v1/update/rules?version=2026.12.27.2", headers=LK).content == new_rules,
+          "one used without registering is offered the rules anybody may have")
+    check([ask(rules=v).json()["rules_current"] for v in ("2026.12.27.2", "2026.12.27.3")] == ["1", "1"]
+          and not any("rules_version" in ask(rules=v).json() for v in ("2026.12.27.2", "2026.12.27.3"))
+          and agent.get("/api/v1/update/rules?version=2026.12.27.3", headers=LK).status_code == 404,
+          "...and never the set for registered PCs, nor can it fetch that")
     rollout_tool.main(["--dir", str(inst_dir), "rules", "stop"])
     check("rules_current" not in beat() and "rules_current" not in ask().json(), "nothing rolled out: nobody can say")
     # forgotten after half a year, when another one comes
@@ -4989,10 +5022,80 @@ check('href="https://example.org/sheepdog/"' in r.text and "MIT ライセンス"
 settings.source_url = ""
 for _l in ("ja", "en", "ko"):
     _r = TestClient(app, lang=_l).get("/")
-    _img = re.search(r'<img src="(/static/home-[a-z]+\.webp)', _r.text).group(1)
-    check(f"home-{_l}.webp" in _img and f'<html lang="{_l}">' in _r.text and A.get(_img).headers["content-type"] == "image/webp", f"...in {_l}, with the picture in that language")
+    _film = re.search(r'poster="(/site/demo-[a-z]+)\.webp.*?<source src="(/site/demo-[a-z]+)\.mp4', _r.text)
+    _part = A.get(_film.group(2) + ".mp4", headers={"Range": "bytes=0-99"})
+    check(_film.group(1) == _film.group(2) == f"/site/demo-{_l}" and f'<html lang="{_l}">' in _r.text and A.get(_film.group(1) + ".webp").headers["content-type"] == "image/webp"
+          and _part.status_code == 206 and _part.headers["content-type"] == "video/mp4" and len(_part.content) == 100 and A.get(f"/site/home-{_l}.webp").status_code == 200,
+          f"...in {_l}, with the film in that language, handed out in the parts a browser asks for")
+check("登録せずにダウンロード" not in page, "...nor of a download where there is none")
+settings.download_url = "https://example.org/sheepdog-setup.exe"
+r = TestClient(app).get("/")
+check(r.text.count('href="https://example.org/sheepdog-setup.exe"') == 3 and "登録しないで使う" in visible(r.text) and "set-cookie" not in r.headers,
+      "...with SHEEPDOG_DOWNLOAD_URL the installer can be had without registering")
+settings.download_url = ""
+
+# one head with one menu on every page for who is not signed in, and what a search engine is told
+_was, settings.public_url = settings.public_url, "https://console.example.org"
+_open = {p: TestClient(app).get(p, follow_redirects=False).text for p in ("/", "/terms", "/legal", "/signup", "/login")}
+_menu = {re.search(r'<nav class="fmenu".*?</nav>', t, re.S).group(0) for t in _open.values()}
+check(len(_menu) == 1 and all(t.count('class="fbar"') == t.count('<footer class="ffoot">') == t.count("<h1") == 1 for t in _open.values()),
+      "the pages for everybody have the same head, menu and foot, and one heading each")
+check(all(f'id="{i}"' in _open["/"] for i in re.findall(r'href="/#(\w+)"', _menu.pop())), "...and every entry of the menu is on the home page")
+for p in ("/", "/terms", "/legal", "/signup"):
+    check('name="description"' in _open[p] and f'<link rel="canonical" href="https://console.example.org{p}">' in _open[p] and "noindex" not in _open[p],
+          f"a search engine may show {p}, and is told what it is about")
+check("noindex" in _open["/login"] and "canonical" not in _open["/login"] and "hreflang" not in _open["/legal"] and "noindex" not in A.get("/").text,
+      "...not the login page; the page of Japanese law is in one language")
+check(all(_open[p].count('rel="alternate" hreflang=') == 4 for p in ("/", "/terms", "/signup")), "the others name an address for each language")
+r = TestClient(app).get("/terms?lang=ko")
+check('<html lang="ko">' in r.text and 'canonical" href="https://console.example.org/terms?lang=ko"' in r.text, "...which is in that language, whatever the browser asks for")
+check('<html lang="ja">' in TestClient(app).get("/terms?lang=xx").text and '<html lang="ja">' in TestClient(app).get("/login?lang=ko").text, "...an unknown language, or another page: as before")
+_ld = _json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', _open["/"], re.S).group(1))
+check(_ld["@type"] == "SoftwareApplication" and _ld["url"] == "https://console.example.org/", "the home page says in the common form what sheepdog is")
+r = TestClient(app).get("/sitemap.xml")
+import xml.etree.ElementTree as _ET
+_loc = [e.text for e in _ET.fromstring(r.text).iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+check(len(_loc) == 13 + 4 * len(sitefiles.pages()) and all(TestClient(app).get(u.replace("https://console.example.org", ""), follow_redirects=False).status_code == 200 for u in _loc),
+      "the list for search engines holds the pages for everybody, and each of them opens")
+# the website is apart from the program (server/site/): its pages, and that a change there needs no restart
+_man = {(p["path"], l): TestClient(app).get(p["path"] + "?lang=" + l) for p in sitefiles.pages() for l in ("ja", "en", "ko")}
+check(len(_man) == 21 and all(r.status_code == 200 and f'<html lang="{l}">' in r.text and r.text.count("<h1") == 1 and 'class="fbar"' in r.text
+                              and "set-cookie" not in r.headers and 'rel="canonical"' in r.text for (_, l), r in _man.items()),
+      "the manual opens in the three languages, without a cookie, and may be found")
+_pics = {u for r in _man.values() for u in re.findall(r'<img src="(/site/manual/[^"?]+)', r.text)}
+check(len(_pics) > 50 and all(TestClient(app).get(u).headers["content-type"] == "image/webp" for u in _pics), "...and every picture in it is there")
+_plans = re.search(r"<article>.*?</article>", _man["/manual/plans", "ja"].text, re.S).group(0)
+check("標準プラン" not in _plans and "登録しない" not in visible(_plans), "...it speaks of no plan where none is sold, and of no download where there is none")
+_ready, _price, billing.ready, billing.price = billing.ready, billing.price, lambda: True, lambda i: {"amount": 300, "currency": "jpy", "monthly": True, "tax": ""}
+r = TestClient(app).get("/manual/plans?lang=ja")
+billing.ready, billing.price = _ready, _price
+check("パソコン 1 台につき 月 300 円" in r.text and f"月 {settings.ai_per_pc} 回" in r.text, "...where it is sold, the price and the readings are those of the settings")
+check(TestClient(app).get("/manual/", follow_redirects=False).headers.get("location") == "/manual" and TestClient(app).get("/manual/nothing").status_code == 404
+      and TestClient(app).get("http://testserver//example.org/", follow_redirects=False).headers.get("location", "/x") in ("/x", "/example.org") and TestClient(app).get("/site/../pages.json").status_code == 404,
+      "an address with a stroke at its end is led on, never to another site; one that is not there is not found")
+import shutil as _sh, tempfile as _tf
+_site = pathlib.Path(_tf.mkdtemp()) / "site"
+_sh.copytree(sitefiles.DIR, _site, ignore=_sh.ignore_patterns("static"))
+_dir, sitefiles.DIR = sitefiles.DIR, _site
+sitefiles._held.clear()
+check(TestClient(app).get("/new-page").status_code == 404, "a page that is not in the list is not there")
+_list = _json.loads((_site / "pages.json").read_text(encoding="utf-8"))
+_w = _json.loads((_site / "lang" / "ja.json").read_text(encoding="utf-8"))
+(_site / "pages.json").write_text(_json.dumps(_list + [{**_list[0], "path": "/new-page", "title": "A new title"}]), encoding="utf-8")
+(_site / "lang" / "ja.json").write_text(_json.dumps({**_w, "A new title": "新しい題"}), encoding="utf-8")
+time.sleep(sitefiles.LOOK_EVERY + .2)
+check("<h1>新しい題</h1>" in TestClient(app).get("/new-page?lang=ja").text and "https://console.example.org/new-page" in TestClient(app).get("/sitemap.xml").text,
+      "...put there while the server runs, it is, with its words, and in the list for search engines")
+(_site / "pages.json").write_text("[{", encoding="utf-8")
+time.sleep(sitefiles.LOOK_EVERY + .2)
+check(TestClient(app).get("/new-page").status_code == 200, "...a list that cannot be read leaves the pages as they were")
+sitefiles.DIR = _dir
+sitefiles._held.clear()
+r = TestClient(app).get("/robots.txt")
+check("Sitemap: https://console.example.org/sitemap.xml" in r.text and "Disallow: /\n" not in r.text, "robots.txt names that list")
+settings.public_url = _was
 r = A.get("/")
-check("ログアウト" in r.text and 'class="front"' not in r.text, "...and who is signed in sees the console there, as before")
+check("ログアウト" in r.text and 'class="front"' not in r.text and 'class="fbar"' not in r.text, "...and who is signed in sees the console there, as before")
 
 # --- the notation under the Act on Specified Commercial Transactions: readable before paying, by anybody
 r = TestClient(app).get("/legal", follow_redirects=False)
@@ -5005,9 +5108,16 @@ check(r.status_code == 200 and "販売事業者" in visible(r.text) and "ログ�
 
 r = TestClient(app).get("/terms", follow_redirects=False)
 page = visible(r.text)
-check(r.status_code == 200 and "利用規約" in page and "返金しません" in page and "保証するものではありません" in page
+check(r.status_code == 200 and "利用規約" in page and "返金しません" in page and "責任を負いません" in page and "運営" not in page and "保証するものではありません" in page
       and "東京地方裁判所" in page and 'href="/legal"' in r.text and not [w for w in JARGON if w in page],
       "the terms of use are open without a login, in plain words, and point to the page of who sells")
+_terms = {}
+for _l, _w in (("ja", ("故意または重大な過失", "消費者")), ("en", ("PAPS is not liable", "gross negligence", "consumer", "the Japanese text applies")),
+               ("ko", ("책임을 지지 않습니다", "중대한 과실", "소비자", "일본어 본문을 따릅니다"))):
+    _t = TestClient(app).get("/terms", headers={"Accept-Language": _l}).text
+    _terms[_l] = _t[_t.index('<div class="terms">'):]
+    check(all(w in _terms[_l] for w in _w), f"the terms of use in the reader's language: {_l}")
+check(len({(t.count("<h3>"), t.count("<li>")) for t in _terms.values()}) == 1, "...and the three have the same sections and points")
 r = TestClient(app).get("/signup", follow_redirects=False)
 check('href="/terms"' in r.text and "同意" in visible(r.text), "who registers is told of the terms before the button")
 r = A.get("/terms")

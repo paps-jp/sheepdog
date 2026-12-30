@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ title or 'sheepdog' }}{% endblock %} — sheepdog</title>
 <link rel="stylesheet" href="/static/app.css?v={{ static_v }}">
+{% if not user %}<link rel="stylesheet" href="/site/site.css?v={{ site_v() }}">
+{% include "_site_meta.html" %}{% endif %}
 <script id="words" type="application/json">{{ js_words()|tojson }}</script>
 <script src="/static/app.js?v={{ static_v }}"></script>
 {% block head %}{% endblock %}
@@ -94,13 +96,15 @@
 </div>
 </div>
 {% else %}
-<div class="auth{% if wide %} wide{% endif %}">
-  <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5 27 6.5v8.2c0 7-4.6 11.6-11 14.8C9.6 26.3 5 21.7 5 14.7V6.5z"/><path d="m10.5 15.5 4 4 7-8"/></svg><span><b>sheepdog</b><small>{{ _("the admin page") }}</small></span></div>
+<div class="site">
+{% include "_site_head.html" %}
+<main class="auth{% if wide %} wide{% endif %}">
   {% for f in flashes if f.level in ('info', 'error') %}
     <div class="flash {{ f.level }}" role="{{ 'alert' if f.level == 'error' else 'status' }}">{{ f.msg }}</div>
   {% endfor %}
   {% block auth %}{% endblock %}
-  {% include "_lang.html" %}
+</main>
+{% include "_site_foot.html" %}
 </div>
 {% endif %}
 </body>

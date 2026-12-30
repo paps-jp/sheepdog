@@ -73,6 +73,8 @@ for line in open(sys.argv[1], encoding='utf-8'):
     Remove-Item -LiteralPath $list
     & robocopy.exe (Join-Path $Root 'server\app') "$Kit\server\app" /E /NFL /NDL /NJH /NJS /NP /XD __pycache__ | Out-Null
     if ($LASTEXITCODE -ge 8) { throw 'サーバを写せませんでした。' }
+    & robocopy.exe (Join-Path $Root 'server\site') "$Kit\server\site" /E /NFL /NDL /NJH /NJS /NP | Out-Null      # the public pages, which are apart
+    if ($LASTEXITCODE -ge 8) { throw 'ホームページの一式を写せませんでした。' }
     [IO.File]::WriteAllText("$Kit\server\run.py", @"
 import os, pathlib, sys
 here = pathlib.Path(__file__).resolve().parent

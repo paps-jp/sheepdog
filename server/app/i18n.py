@@ -30,6 +30,8 @@ from pathlib import Path
 
 from markupsafe import Markup
 
+from . import sitefiles
+
 LANGS = ("en", "ja", "ko")
 NAMES = {"en": "English", "ja": "日本語", "ko": "한국어"}
 COOKIE = "sheepdog_lang"
@@ -114,6 +116,8 @@ def of_tenant(db, tenant_id: int) -> str:
 
 def _in(code: str, text: str) -> str:
     said = WORDS[code].get(text) if code != "en" else None
+    if said is None and code != "en":
+        said = sitefiles.words(code).get(text)      # a sentence of the website only
     if said is None:
         cut = text.find(_CTX)
         said = text[:cut] if cut >= 0 else text
@@ -244,6 +248,16 @@ def year_month_day(year: int, month: int, day: int) -> str:
 
 # ---- the request ----
 
+# The pages for everybody that a search engine may show (routes/site.py). With ?lang=ja they are in
+# that language whatever the browser asks for, so that each language has an address of its own.
+OPEN_PAGES = ("/", "/signup", "/terms")
+
+
+def open_pages() -> list[str]:
+    """Those, and the pages that the website adds by itself (site/pages.json)."""
+    return [*OPEN_PAGES, *(p["path"] for p in sitefiles.pages())]
+
+
 class LangMiddleware:
     """Says which language this request is read in, before anything of ours runs."""
 
@@ -254,13 +268,17 @@ class LangMiddleware:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         cookie = accept = None
+        asked = ""
+        if b"lang=" in (scope.get("query_string") or b"") and scope["path"] in open_pages():
+            m = re.search(rb"(?:^|&)lang=([a-z]{2})(?:&|$)", scope.get("query_string") or b"")
+            asked = known(m.group(1).decode()) if m else ""
         for name, value in scope.get("headers") or ():
             if name == b"cookie":
                 m = re.search(rb"(?:^|;\s*)" + COOKIE.encode() + rb"=([a-z]{2})(?:;|$)", value)
                 cookie = m.group(1).decode() if m else None
             elif name == b"accept-language":
                 accept = value.decode("latin-1")
-        token = _cur.set(of_request(cookie, accept))
+        token = _cur.set(asked or of_request(cookie, accept))
         try:
             await self.app(scope, receive, send)
         finally:

@@ -1,0 +1,25 @@
+{% from "_manual_parts.html" import fig %}
+<p class="lead">Press the shield icon next to the clock to open the page of this PC. Use the list on the left to choose what to look at.</p>
+<h2>Home</h2>
+<p>The band at the top says in one sentence how things are. The four boxes below show the monitoring, the detection data, the connection with the management server, and what was found in the last 24 hours. Press a box marked “!” to see more.</p>
+{{ fig("pc_home", "Home. The graph shows how much activity was checked in the last 30 minutes.") }}
+<p>“Test detection” gives a harmless signal, so that you can check that the monitoring works.</p>
+<h2>Activity log</h2>
+<p>The activity sheepdog has just checked, newest first. It shows only the names of apps, not the names of files or the content of commands.</p>
+{{ fig("pc_log", "The activity log. Lines that matched a detection rule are coloured.") }}
+<h2>Detection history</h2>
+<p>What was recorded as suspicious activity. Press a line to see when it was found, where the app is, what started it and what sheepdog did.</p>
+{{ fig("pc_hist", "The detection history, with one entry open.") }}
+<h2>Running apps</h2>
+<p>The apps running now and who published them. Apps whose publisher is unknown, and those first seen in the last 7 days, are under “To check”.</p>
+<ul><li><b>Prevent from starting</b>: from now on, the app is stopped as soon as it starts.</li><li><b>Quarantine</b>: the file is put away in a form that cannot run. It is not deleted, so you can put it back.</li></ul>
+{{ fig("pc_apps", "Running apps. Those to check come first.") }}
+<h2>Network devices</h2>
+<p>The devices on the same network. A device seen for the first time is marked. If you do not know a device, press “Block” and it can no longer communicate with this PC.</p>
+{{ fig("pc_net", "Network devices. Names and kinds are shown where they are known.") }}
+<h2>PC security</h2>
+<p>Checks that virus protection, the firewall, Windows updates and disk encryption are working. Settings that make attacks easier are also shown here when there are any.</p>
+{{ fig("pc_guard", "PC security, with everything turned on.") }}
+<h2>Details</h2>
+<p>The version, how the monitoring works and what is collected. You can also change the language of the page here.</p>
+{{ fig("pc_about", "Details.") }}

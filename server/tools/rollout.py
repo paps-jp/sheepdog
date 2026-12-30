@@ -12,6 +12,7 @@ nothing is restarted. A version is accepted only when its file is in the folder:
 
     sheepdog-setup-<version>.exe     (scripts/sign-release.ps1 -Setup)
     sheepdog-rules-<version>.dll     (scripts/sign-release.ps1 -Rules)
+    sheepdog-rules-<version>-registered.dll     (the same command, where it makes one: put both there)
 
 Roll out to "first", look at those PCs for a day, then to "all". "stop" does not undo an update
 a PC has already taken: PCs never go back to an older version by themselves.
@@ -50,6 +51,10 @@ def main(argv=None) -> int:
                 f = rollout.file_for(kind, version)
                 where = f"{f.path.name}, {f.size} bytes, sha256 {f.sha256}" if f else "ITS FILE IS NOT IN THE FOLDER: offered to nobody"
                 print(f"{kind:9} {version} -> {to}   ({where})")
+                if kind == "rules":
+                    f = rollout.registered_rules(version)
+                    print(f"{'':9} registered PCs get {f.version}   ({f.path.name}, {f.size} bytes, sha256 {f.sha256})" if f
+                          else f"{'':9} registered PCs get the same: there is no {rollout.REGISTERED.format(v=version)}")
             else:
                 print(f"{kind:9} nobody")
         return 0

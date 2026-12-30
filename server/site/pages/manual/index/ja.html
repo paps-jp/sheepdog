@@ -1,0 +1,9 @@
+{% from "_manual_parts.html" import fig %}
+<p class="lead">sheepdog は、Windows パソコンの不審な動きを見つけて知らせます。このマニュアルでは、入れ方から、見つかったときの対応までを、画面の写しと一緒に説明します。</p>
+{{ fig("pc_home", "パソコンに出る画面です。緑の帯が出ていれば、何もしなくて大丈夫です。") }}
+<h2>章の一覧</h2>
+<dl class="flines">
+{% for p in chapters if p.id != "index" %}<div><dt><a href="{{ p.path }}">{{ _(p.title) }}</a></dt><dd>{{ _(p.about) }}</dd></div>
+{% endfor %}</dl>
+<h2>使う人が覚えること</h2>
+<p>時計の横に、盾のアイコンが出ます。<b>青緑色なら、何もしなくて大丈夫です。赤くなったら、担当者に知らせてください。</b>ひとりで使っているときは、アイコンを押して中身を確かめます。</p>
