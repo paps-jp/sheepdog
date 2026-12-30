@@ -92,17 +92,19 @@
 
 <section id="price">
   <h2>{{ _("Price") }}</h2>
+  <div>
   <dl class="flines">
     <div><dt>{{ _("Free ##price") }}</dt><dd>{{ _("Monitoring, notifications and the admin page. The detection definitions and updates are the same as for paying users.") }}</dd></div>
     {% if sells %}<div><dt>{{ _("Standard plan") }}<br>{% if price %}{{ _("{price} a month for each PC", price=price) }}{% else %}<span class="muted small">{{ _("The price is shown when you sign up.") }}</span>{% endif %}</dt><dd>{{ _("An AI reads the suspicious activity, says whether it looks dangerous, and marks ordinary operations as handled. Names and mail addresses are replaced as far as they can be recognized before the data goes to Anthropic's AI.") }}</dd></div>{% endif %}
   </dl>
   <p><a href="/manual/plans">{{ _("Compare free and paid") }}</a></p>
+  </div>
 </section>
 
 <section id="start">
   <h2>{{ _("Getting started") }}</h2>
-  <p><a href="/manual/install">{{ _("Installing it, with pictures") }}</a></p>
   <div>
+    <p><a href="/manual/install">{{ _("Installing it, with pictures") }}</a></p>
     {% if site().download %}
     <h3>{{ _("Use it without registering") }}</h3>
     <p>{{ _("For your own PC. No name and no email address is needed. What was found stays on that PC only.") }}</p>
