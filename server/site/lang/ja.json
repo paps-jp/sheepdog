@@ -56,7 +56,7 @@
  "When something is found": "見つかったとき",
  "When there is suspicious activity, only the minimum data needed is sent.": "不審な動きがあった場合、必要最小限のデータを送ります。",
  "While the administrator has the PC's page open": "担当者がページを開いているあいだ送るもの",
- "Windows 10 and 11 (64-bit). Monitoring is free.": "Windows 10・11 (64 ビット)。見守りは無料です。",
+ "Windows 11 (64-bit). Monitoring is free.": "Windows 11 (64 ビット)。見守りは無料です。",
  "You can act right there": "その場で対応できます",
  "sheepdog at work: a PC is watched over, suspicious activity is found, and the administrator reads what happened, disconnects the PC from the network, and later undoes it.": "sheepdog の動作のようす。パソコンを見守り、不審な動きを見つけると、管理者が何が起きたかを読み、パソコンをネットワークから切り離し、あとで元に戻します。",
  "sheepdog cannot find or stop every attack. Use it together with antivirus software, Windows updates and backups.": "sheepdog は、すべての攻撃を見つけたり止めたりできるものではありません。ウイルス対策ソフト、Windows の更新、バックアップと一緒に使ってください。",

@@ -14,7 +14,7 @@
 {% include "_site_meta.html" %}
 {% if site().public %}{% set maker = {"@type": "NGO", "name": _("PAPS, N.P.O."), "url": "https://www.paps.jp/"} %}
 {% set app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "sheepdog",
-  "description": about, "url": site().public ~ "/", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "SecurityApplication",
+  "description": about, "url": site().public ~ "/", "operatingSystem": "Windows 11", "applicationCategory": "SecurityApplication",
   "image": site().public ~ "/site/home-" ~ lang() ~ ".webp", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
   "license": "https://opensource.org/license/mit", "publisher": maker} %}
 {% if site().download %}{% set done = app.update({"downloadUrl": site().download}) %}{% endif %}
@@ -34,7 +34,7 @@
 <section class="first">
   <h1>{{ _("Finds suspicious activity on your PC, and tells you.") }}</h1>
   <p class="lead">{{ _("sheepdog is a lightweight, open source EDR for Windows. It is for organizations and workplaces with no IT staff, for schools and other public institutions, and for anyone who wants their own PC watched over. It is made by PAPS, a non-profit in Japan.") }}</p>
-  <p class="row">{% if site().download %}<a class="btn" href="{{ site().download }}">{{ _("Download without registering") }}</a><a class="ghost" href="{{ to('/signup') }}">{{ _("Register for free") }}</a>{% else %}<a class="btn" href="{{ to('/signup') }}">{{ _("Register for free") }}</a>{% endif %}<span class="muted">{{ _("Windows 10 and 11 (64-bit). Monitoring is free.") }}</span></p>
+  <p class="row">{% if site().download %}<a class="btn" href="{{ site().download }}">{{ _("Download without registering") }}</a><a class="ghost" href="{{ to('/signup') }}">{{ _("Register for free") }}</a>{% else %}<a class="btn" href="{{ to('/signup') }}">{{ _("Register for free") }}</a>{% endif %}<span class="muted">{{ _("Windows 11 (64-bit). Monitoring is free.") }}</span></p>
   <figure><video controls muted playsinline preload="metadata" width="1600" height="900" poster="/site/demo-{{ lang() }}.webp?v={{ site_v() }}" aria-label="{{ _('sheepdog at work: a PC is watched over, suspicious activity is found, and the administrator reads what happened, disconnects the PC from the network, and later undoes it.') }}"><source src="/site/demo-{{ lang() }}.mp4?v={{ site_v() }}" type="video/mp4"></video><figcaption>{{ _("How it works, in one minute. There is no sound. The data is made up.") }}</figcaption></figure>
 </section>
 
