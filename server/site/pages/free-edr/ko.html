@@ -1,0 +1,47 @@
+{% from "_links.html" import to with context %}
+<p class="lead">무료로 쓸 수 있는 EDR 네 가지를 공식 정보를 바탕으로 비교합니다. 요금이 없어도 서버 준비와 알림을 읽는 수고는 서로 다릅니다.</p>
+<p>이 페이지는 네 가지 중 하나인 sheepdog를 만드는 일본의 비영리단체 PAPS가 썼습니다. 다른 제품이 더 맞는 경우도 그대로 적었습니다.</p>
+<h2>네 가지 비교</h2>
+<div class="mscroll"><table class="plans many"><thead><tr><th></th><th>OpenEDR</th><th>Wazuh</th><th>Elastic Security</th><th>sheepdog</th></tr></thead><tbody>
+<tr><th>종류</th><td>EDR</td><td>XDR과 SIEM</td><td>SIEM, EDR, XDR</td><td>경량 EDR</td></tr>
+<tr><th>지켜볼 수 있는 것</th><td>Windows(지원 버전 목록은 공식 사이트에서 찾지 못했습니다)</td><td>Windows, macOS, Linux</td><td>Windows, macOS, Linux</td><td>Windows 11만</td></tr>
+<tr><th>직접 준비할 것</th><td>Elasticsearch와 Kibana를 실행할 서버</td><td>Linux 서버. 25대까지 4 vCPU, 메모리 8 GB, 저장 공간 120 GB</td><td>Elastic을 실행할 서버 또는 유료 클라우드</td><td>없음</td></tr>
+<tr><th>무료 범위</th><td>EDR의 소스 코드. 개발사가 운영하는 무료 버전은 ‘출시 예정’</td><td>소프트웨어 전체. 클라우드 버전과 지원은 유료</td><td>‘Basic’ 범위. 분리 등의 대응은 구독 종류에 따라 다릅니다</td><td>모니터링, 알림, 관리 화면, 분리. AI 분석만 유료</td></tr>
+<tr><th>언어</th><td>공식 문서는 영어</td><td>공식 문서는 영어</td><td>영어, 일본어 등. 한국어 화면은 목록에 없음</td><td>한국어, 영어, 일본어</td></tr>
+<tr><th>라이선스</th><td>개발사의 자체 라이선스(CASL)</td><td>주로 GPLv2</td><td>무료 Basic과 유료 구독</td><td>MIT</td></tr>
+</tbody></table></div>
+<p>2026년 12월 31일에 아래 ‘확인한 곳’의 페이지에서 확인한 내용입니다. 바뀔 수 있으므로 설치하기 전에 공식 페이지를 확인해 주세요.</p>
+<h2>어느 것이 맞을까</h2>
+<dl class="flines">
+<div><dt>IT 담당자가 없다</dt><dd>sheepdog를 생각해 보세요. 서버를 준비하지 않아도 되고, 무슨 일이 있었는지 한국어로 알립니다. 지켜볼 수 있는 것은 Windows 11뿐입니다.</dd></div>
+<div><dt>Mac이나 Linux도 보고 싶다</dt><dd>Wazuh나 Elastic Security입니다. 둘 다 서버를 운용하고 설정할 수 있는 사람이 필요합니다.</dd></div>
+<div><dt>여러 기기의 기록을 모으고 싶다</dt><dd>Wazuh나 Elastic Security입니다. PC뿐 아니라 서버와 클라우드의 기록도 모을 수 있습니다.</dd></div>
+<div><dt>직접 만들어 쓰고 싶다</dt><dd>OpenEDR은 소스 코드에서 직접 빌드해 쓸 수 있습니다. 기술자에게 맞습니다.</dd></div>
+<div><dt>밤이나 휴일에도 사람이 봐 주면 좋겠다</dt><dd>무료 제품으로는 부족합니다. 전문 회사가 지켜보는 유료 MDR을 생각해 보세요.</dd></div>
+</dl>
+<h2>각각의 특징</h2>
+<h3>OpenEDR</h3>
+<p>Xcitium(이전 Comodo)이 시작한 EDR입니다. 찾아낸 동작을 공격 수법 목록(MITRE ATT&amp;CK)과 연결해 보여 줍니다. 기록을 모아서 보는 부분은 Elasticsearch와 Kibana를 직접 준비합니다.</p>
+<h3>Wazuh</h3>
+<p>PC와 서버의 기록을 모아 의심스러운 동작, 파일 변경, 취약점을 조사합니다. 할 수 있는 일이 많은 만큼 익힐 것도 많습니다. Windows에서는 정한 조건에 맞는 통신 상대를 막는 기능이 준비되어 있습니다.</p>
+<h3>Elastic Security</h3>
+<p>검색 소프트웨어 Elasticsearch의 회사가 만듭니다. 이미 Elastic을 쓰는 조직이라면 같은 화면에서 PC 모니터링을 시작할 수 있습니다. 어떤 기능이 무료인지는 구독 목록에서 확인해 주세요.</p>
+<h3>sheepdog</h3>
+<p>IT 담당자가 없는 조직과 직장, 학교 등 공공기관, 그리고 개인 PC를 위해 만듭니다. 알림은 무슨 일이 있었는지, 어떻게 하면 되는지를 쉬운 말로 적습니다.</p>
+<p>할 수 없는 것도 있습니다. Mac, 스마트폰, 서버의 기록은 볼 수 없습니다. 사람이 24시간 대신 지켜보는 서비스도 없습니다. 2026년 12월에 공개되어 아직 사용 실적이 많지 않습니다.</p>
+<h2>EDR과 함께 이름이 나오는 소프트웨어</h2>
+<ul><li><b>osquery:</b> PC의 상태를 데이터베이스처럼 질문해서 조사하는 도구입니다. Windows, macOS, Linux에서 동작합니다. 찾아서 알리는 부분은 직접 조합합니다.</li><li><b>OSSEC:</b> 기록과 파일 변경을 보고 침입을 알아차리기 위한 소프트웨어(HIDS)입니다. 무료로 쓸 수 있습니다.</li></ul>
+<h2>‘무료’에서 놓치기 쉬운 것</h2>
+<ul><li><b>서버:</b> 직접 운용하는 것은 기계나 클라우드 요금과 업데이트하는 수고가 듭니다.</li><li><b>알림을 읽는 사람:</b> 영어나 전문 용어로 나오면 읽을 수 있는 사람이 한정됩니다.</li><li><b>잘못된 알림:</b> 자신의 업무에 맞춰 줄여 가는 작업이 필요합니다.</li><li><b>곤란할 때:</b> 전화로 물어볼 창구는 대부분 유료 계약에 포함됩니다.</li></ul>
+<h2>유료 제품이 맞을 때</h2>
+<p>거래처나 보험에서 제품이나 체제를 지정할 때, 스마트폰도 함께 보고 싶을 때, 밤에도 사람이 대응해 주기를 원할 때는 유료 제품을 골라 주세요.</p>
+<h2>자주 묻는 질문</h2>
+<h3>무료 EDR을 업무에 쓸 수 있나요?</h3>
+<p>Wazuh, Elastic Security의 Basic, sheepdog는 업무에도 무료로 쓸 수 있습니다. OpenEDR에는 ‘사용해서 요금을 받지 않는다’ 등의 자체 조건이 있으므로 라이선스를 읽고 해당하는지 확인해 주세요.</p>
+<h3>Windows에 들어 있는 Microsoft Defender는 EDR인가요?</h3>
+<p>처음부터 들어 있는 것은 백신 기능입니다. EDR 기능은 유료인 Microsoft Defender for Business 등에서 더해집니다.</p>
+<h3>EDR 두 개를 함께 설치해도 되나요?</h3>
+<p>권하지 않습니다. PC가 느려지거나 서로를 의심스러운 동작으로 볼 수 있습니다.</p>
+<h2>확인한 곳</h2>
+<ul><li><a href="https://www.openedr.com/" rel="noopener">OpenEDR 공식 사이트</a>, <a href="https://github.com/ComodoSecurity/openedr" rel="noopener">소스 코드</a></li><li><a href="https://documentation.wazuh.com/current/quickstart.html" rel="noopener">Wazuh 시작하기와 필요한 서버</a>, <a href="https://github.com/wazuh/wazuh" rel="noopener">소스 코드</a></li><li><a href="https://www.elastic.co/endpoint-detection-response" rel="noopener">Elastic Security의 EDR</a>, <a href="https://www.elastic.co/subscriptions" rel="noopener">구독 목록</a>, <a href="https://www.elastic.co/docs/solutions/security/endpoint-response-actions/isolate-host" rel="noopener">분리의 조건</a></li><li><a href="https://github.com/osquery/osquery" rel="noopener">osquery</a>, <a href="https://www.ossec.net/" rel="noopener">OSSEC</a>, <a href="https://www.microsoft.com/ja-jp/security/business/endpoint-security/microsoft-defender-business" rel="noopener">Microsoft Defender for Business(일본어)</a></li></ul>
+<p><a href="{{ to('/edr') }}">EDR이란? 백신 프로그램과의 차이</a><br><a href="{{ to('/organizations') }}">IT 담당자가 없는 조직, 학교, 비영리단체에서 사용하기</a><br><a href="{{ to('/manual/plans') }}">sheepdog의 무료와 유료의 차이</a></p>

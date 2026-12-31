@@ -5069,13 +5069,19 @@ check(len(_loc) == len(set(_loc)) == 1 + 3 * len(i18n.open_pages()) and all(Test
       "the list for search engines holds the pages for everybody, and each of them opens")
 # the website is apart from the program (server/site/): its pages, and that a change there needs no restart
 _man = {(p["path"], l): TestClient(app).get(p["path"] + "?lang=" + l) for p in sitefiles.pages() for l in ("ja", "en", "ko")}
-check(len(_man) == 120 and all(r.status_code == 200 and f'<html lang="{l}">' in r.text and r.text.count("<h1") == 1 and 'class="fbar"' in r.text
+check(len(_man) == 126 and all(r.status_code == 200 and f'<html lang="{l}">' in r.text and r.text.count("<h1") == 1 and 'class="fbar"' in r.text
                               and "set-cookie" not in r.headers and 'rel="canonical"' in r.text for (_, l), r in _man.items()),
       "the manual and the pages to read open in the three languages, without a cookie, and may be found")
 check(all([e["position"] for e in _json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', r.text, re.S).group(1))["itemListElement"]][:2] == [1, 2] for r in _man.values()),
       "...each says where it is on the website")
 check(all(A.get(u).headers["content-type"] == t for u, t in (("/site/icon.svg", "image/svg+xml"), *((f"/site/og-{l}.png", "image/png") for l in ("ja", "en", "ko")))),
       "the icon and the picture for who passes an address on are there")
+_dated = [p for p in sitefiles.pages() if p.get("updated")]
+check(len(_dated) == 3 and all(f'<time datetime="{p["updated"]}">' in _man[p["path"], l].text and '"dateModified"' in _man[p["path"], l].text for p in _dated for l in ("ja", "en", "ko")),
+      "a page to read says when it was changed, for a person and for a search engine")
+check(all(TestClient(app).get(h, follow_redirects=False).status_code == 200 for p in _dated for l in ("ja", "en", "ko")
+          for h in set(re.findall(r'href="(/[^"#]*)', re.search(r"<article>.*?</article>", _man[p["path"], l].text, re.S).group(0)))),
+      "...and every page of ours that it leads to is there")
 _ways = {p["path"]: p for p in sitefiles.pages() if p.get("group")}
 check(len(_ways) == 30 and all(f'href="{p}?lang={l}"' in _man["/threats", l].text for p in _ways for l in ("ja", "en", "ko")) and all('id="tech"' in _man[p, "ja"].text for p in _ways),
       "the list of the ways of attack leads to all 30 pages, each with its technical half")

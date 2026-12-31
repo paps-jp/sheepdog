@@ -1,0 +1,47 @@
+{% from "_links.html" import to with context %}
+<p class="lead">Four EDRs you can use for free, compared from what their makers publish. None costs money to start, but the server you need and the work of reading alerts differ a lot.</p>
+<p>This page is written by PAPS, the non-profit in Japan that makes one of the four, sheepdog. Where another product suits you better, we say so.</p>
+<h2>The four side by side</h2>
+<div class="mscroll"><table class="plans many"><thead><tr><th></th><th>OpenEDR</th><th>Wazuh</th><th>Elastic Security</th><th>sheepdog</th></tr></thead><tbody>
+<tr><th>Kind</th><td>EDR</td><td>XDR and SIEM</td><td>SIEM, EDR and XDR</td><td>Lightweight EDR</td></tr>
+<tr><th>What it watches</th><td>Windows (we found no list of supported versions on the official site)</td><td>Windows, macOS, Linux</td><td>Windows, macOS, Linux</td><td>Windows 11 only</td></tr>
+<tr><th>What you provide</th><td>A server running Elasticsearch and Kibana</td><td>A Linux server. For up to 25 PCs: 4 vCPU, 8 GB of memory, 120 GB of storage</td><td>A server running Elastic, or their paid cloud</td><td>Nothing</td></tr>
+<tr><th>What is free</th><td>The source code of the EDR. A free version hosted by the maker is “coming soon”</td><td>All of the software. The cloud version and support are paid</td><td>What is in “Basic”. Responses such as isolating a PC depend on the subscription</td><td>Monitoring, alerts, the admin page, disconnecting a PC. Only the AI analysis is paid</td></tr>
+<tr><th>Languages</th><td>Official documents in English</td><td>Official documents in English</td><td>Several, English and Japanese among them</td><td>English, Japanese, Korean</td></tr>
+<tr><th>Licence</th><td>The maker's own (CASL)</td><td>Mainly GPLv2</td><td>Free Basic, and paid subscriptions</td><td>MIT</td></tr>
+</tbody></table></div>
+<p>Checked on 31 December 2026 on the pages listed under “Where we looked”. Things change, so see the official pages before you install.</p>
+<h2>Which one suits you</h2>
+<dl class="flines">
+<div><dt>You have no IT staff</dt><dd>Think about sheepdog. There is no server to set up, and it says what happened in everyday words. It watches Windows 11 only.</dd></div>
+<div><dt>You also have Macs or Linux</dt><dd>Wazuh or Elastic Security. Both need somebody who can run a server and set it up.</dd></div>
+<div><dt>You want the logs of many devices</dt><dd>Wazuh or Elastic Security. They collect logs from servers and the cloud, not only from PCs.</dd></div>
+<div><dt>You want to build it yourself</dt><dd>OpenEDR can be built from its source code. It suits engineers.</dd></div>
+<div><dt>You want people watching at night</dt><dd>A free product is not enough. Think about a paid MDR, where a specialist company watches.</dd></div>
+</dl>
+<h2>What each one is like</h2>
+<h3>OpenEDR</h3>
+<p>An EDR started by Xcitium (formerly Comodo). It links what it finds to a list of attack techniques (MITRE ATT&amp;CK). To keep and view the records, you provide Elasticsearch and Kibana yourself.</p>
+<h3>Wazuh</h3>
+<p>It collects records from PCs and servers and looks for suspicious activity, changed files and weak points. It does a lot, so there is a lot to learn. On Windows it comes with a function that blocks an address when a condition you set is met.</p>
+<h3>Elastic Security</h3>
+<p>Made by the company behind the search software Elasticsearch. An organization that already uses Elastic can start watching PCs from the same screen. See the list of subscriptions for what is free.</p>
+<h3>sheepdog</h3>
+<p>Made for organizations and workplaces with no IT staff, for schools and other public institutions, and for personal PCs. Its alerts say what happened and what to do, in everyday words.</p>
+<p>There are things it cannot do. It does not watch Macs or smartphones, or collect the logs of servers. There is no service where people watch for you around the clock. It was released in December 2026, so it has not been used widely yet.</p>
+<h2>Other names you will come across</h2>
+<ul><li><b>osquery:</b> a tool for asking a PC about its state as if it were a database. It runs on Windows, macOS and Linux. You put together the part that finds things and tells you.</li><li><b>OSSEC:</b> software that watches logs and changed files to notice intrusions (a HIDS). It is free.</li></ul>
+<h2>What “free” can hide</h2>
+<ul><li><b>The server:</b> what you run yourself needs a machine or a cloud, which costs money, and somebody to update it.</li><li><b>Who reads the alerts:</b> when they are written for experts, few people can read them.</li><li><b>False alarms:</b> it takes work to reduce them to fit what you do.</li><li><b>Help:</b> a telephone number to call mostly comes with a paid contract.</li></ul>
+<h2>When a paid product is the better choice</h2>
+<p>Choose a paid product when a business partner or an insurer names what you must have, when you want to watch smartphones too, or when you need people to respond at night.</p>
+<h2>Common questions</h2>
+<h3>Can I use a free EDR at work?</h3>
+<p>Wazuh, the Basic level of Elastic Security and sheepdog are free at work too. OpenEDR has conditions of its own, such as not charging for what you do with it, so read its licence and check that you meet them.</p>
+<h3>Is the Microsoft Defender that comes with Windows an EDR?</h3>
+<p>What is there from the start is antivirus. The functions of an EDR come with paid products such as Microsoft Defender for Business.</p>
+<h3>Can I install two EDRs together?</h3>
+<p>We do not recommend it. The PC can become slow, and each may take the other for suspicious activity.</p>
+<h2>Where we looked</h2>
+<ul><li><a href="https://www.openedr.com/" rel="noopener">OpenEDR, official site</a>, <a href="https://github.com/ComodoSecurity/openedr" rel="noopener">source code</a></li><li><a href="https://documentation.wazuh.com/current/quickstart.html" rel="noopener">Wazuh, quickstart and server requirements</a>, <a href="https://github.com/wazuh/wazuh" rel="noopener">source code</a></li><li><a href="https://www.elastic.co/endpoint-detection-response" rel="noopener">Elastic Security, EDR</a>, <a href="https://www.elastic.co/subscriptions" rel="noopener">subscriptions</a>, <a href="https://www.elastic.co/docs/solutions/security/endpoint-response-actions/isolate-host" rel="noopener">requirements for isolating a host</a></li><li><a href="https://github.com/osquery/osquery" rel="noopener">osquery</a>, <a href="https://www.ossec.net/" rel="noopener">OSSEC</a>, <a href="https://www.microsoft.com/ja-jp/security/business/endpoint-security/microsoft-defender-business" rel="noopener">Microsoft Defender for Business (in Japanese)</a></li></ul>
+<p><a href="{{ to('/edr') }}">What is an EDR? How it differs from antivirus software</a><br><a href="{{ to('/organizations') }}">For organizations with no IT staff, schools and non-profits</a><br><a href="{{ to('/manual/plans') }}">What is free and what is paid in sheepdog</a></p>

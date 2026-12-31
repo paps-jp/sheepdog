@@ -101,3 +101,12 @@
 .recs{list-style:none;padding:0!important;border-top:1px solid var(--line)}
 .manual .recs li{margin:0;padding:12px 0;border-bottom:1px solid var(--line);line-height:1.65}
 .recs b,.recs span{display:block;overflow-wrap:anywhere} .recs span{color:var(--mut);font-size:13.5px}
+
+/* ---- pages to read (article.html): where in an attack each kind of software helps; a table of four products ---- */
+.cover{margin:22px 0 30px} .cover figcaption{margin-top:10px;color:var(--mut);font-size:13px;line-height:1.6}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,1fr));gap:8px 4px;align-items:center;font-size:14px;line-height:1.45}
+.cgrid b{padding:0 4px 8px;border-bottom:2px solid var(--brand);text-align:center} .cgrid strong{grid-column:1}
+.cgrid i{padding:10px 8px;border-left:3px solid var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent);font-style:normal}
+.plans.many{min-width:760px;table-layout:fixed;font-size:14px} .plans.many th,.plans.many td{padding:11px 10px;white-space:normal;overflow-wrap:anywhere} .plans.many th:first-child{width:14%}
+.plans.words th:first-child{width:18%}
+@media (max-width:600px){.cgrid{font-size:12px} .cgrid i{padding:8px 5px}}

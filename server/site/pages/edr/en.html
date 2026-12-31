@@ -1,5 +1,8 @@
 {% from "_links.html" import to with context %}
 <p class="lead">An EDR (Endpoint Detection and Response) is software that watches what happens inside a PC. It looks at which app started, what it did and where it connected, notices suspicious activity, and tells you.</p>
+<h2>How an EDR works</h2>
+<ol class="fsteps"><li><b>It records</b><span>Apps that start, commands, changes to files and settings, and connections are recorded on the PC.</span></li><li><b>It compares</b><span>What happened is checked against a list of activity that attacks often use (the detection rules).</span></li><li><b>It tells you</b><span>Suspicious activity is reported to the person using the PC or to an administrator.</span></li><li><b>You stop it and look into it</b><span>You disconnect the PC from the network, and find out from the record what happened.</span></li></ol>
+<figure class="cover"><div class="cgrid"><span></span><b>Gets in</b><b>Runs</b><b>Spreads</b><b>Destroys</b><strong>Antivirus</strong><i style="grid-column:2/4">Stops it before it runs</i><strong>EDR</strong><i style="grid-column:3/6">Notices what it does, and tells you</i><strong>Backup</strong><i style="grid-column:5/6">Restores</i></div><figcaption>The course of an attack, and where each one helps most. The borders are not sharp: they overlap.</figcaption></figure>
 <h2>How it differs from antivirus software</h2>
 <div class="mscroll"><table class="plans versus"><thead><tr><th></th><th>Antivirus software</th><th>EDR</th></tr></thead><tbody>
 <tr><th>What it looks at</th><td>Mainly files</td><td>What apps do</td></tr>
@@ -7,6 +10,16 @@
 <tr><th>What you can find out later</th><td>The name and place of the file it found</td><td>What it started from, what it did and where it connected</td></tr>
 </tbody></table></div>
 <p>An EDR does not replace antivirus software. Use the two together, for example with Microsoft Defender, which comes with Windows.</p>
+<h2>EDR, EPP, XDR and MDR</h2>
+<p>There are many similar words. What tells them apart is what is watched, and who watches.</p>
+<div class="mscroll"><table class="plans versus words"><thead><tr><th>Word</th><th>What it is</th></tr></thead><tbody>
+<tr><th>EPP</th><td>Prevents infection. A product built around antivirus software.</td></tr>
+<tr><th>EDR</th><td>Notices what happens after something got in, and helps you respond. It watches PCs and other endpoints.</td></tr>
+<tr><th>XDR</th><td>An EDR that also looks at mail, the network, the cloud and more.</td></tr>
+<tr><th>MDR</th><td>A service, not a product: a specialist company watches the alerts of an EDR for you and responds.</td></tr>
+<tr><th>SIEM</th><td>Collects the logs of many devices in one place to search them. Setting it up and running it takes expert knowledge.</td></tr>
+</tbody></table></div>
+<p>Start with antivirus software and an EDR. If there is really nobody who can read the alerts, think about an MDR.</p>
 <h2>Why antivirus software alone is not enough</h2>
 <h3>Some attacks use no virus file</h3>
 <p>They give their commands to tools that come with Windows, such as PowerShell. The tool itself is genuine, so checking files finds little. What it was made to do gives it away.</p>
@@ -17,15 +30,31 @@
 <h2>Being ready for ransomware</h2>
 <p>Ransomware makes your files unreadable and asks for money. Before that, it often deletes the backups Windows keeps for restoring files, or turns off the repair functions of Windows. An EDR is a tool for noticing such things.</p>
 <p>When you are told, disconnect that PC from the network to keep it from spreading to other PCs. Files that are already unreadable cannot be brought back, so keep a backup in another place too.</p>
+<h2>What it costs</h2>
+<ul><li><b>The EDR:</b> usually a monthly price for each PC or person. Microsoft Defender for Business, for example, costs the equivalent of 449 yen a month per user in Japan (without tax, paid yearly; <a href="https://www.microsoft.com/ja-jp/security/business/endpoint-security/microsoft-defender-business" rel="noopener">official price, in Japanese</a>, checked in December 2026).</li><li><b>Having it watched:</b> an MDR, where a specialist company watches for you, costs extra.</li><li><b>Free ones:</b> there is nothing to pay, but you may need a server of your own and somebody's time to set it up.</li></ul>
+<p><a href="{{ to('/free-edr') }}">Free EDRs compared, and how to choose</a></p>
 <h2>What to check when you choose an EDR</h2>
 <dl class="flines">
 <div><dt>Who reads the notices</dt><dd>An EDR needs somebody who reads what it says and decides. With no specialist around, check that it speaks in words you understand.</dd></div>
 <div><dt>What is sent out</dt><dd>What happens on a PC can include information about your work and about people. Look at what is sent and how long it is kept.</dd></div>
 <div><dt>Whether it can be undone</dt><dd>If something is stopped or disconnected by mistake, check that you can undo it yourselves.</dd></div>
 <div><dt>The cost</dt><dd>Besides a price for each PC, some also need a fee for a company that watches it for you.</dd></div>
+<div><dt>Whether it fits your devices</dt><dd>What you can choose depends on whether you have only Windows, or Macs and smartphones too.</dd></div>
+<div><dt>Whether it gets in the way of work</dt><dd>Try it on one PC first. See how heavy it is and how many alerts come, then add the others.</dd></div>
 </dl>
 <h2>What sheepdog does</h2>
 <p>sheepdog is a lightweight, open source EDR. PAPS, a non-profit in Japan, makes it for organizations and workplaces with no IT staff, and for schools and other public institutions.</p>
-<ul><li>It says what happened and what to do, in everyday words.</li><li>When there is suspicious activity, only the minimum data needed is sent. The contents of documents and mail, the screen and what is typed are not collected.</li><li>Quarantine and disconnection can be undone later.</li><li>Monitoring is free.</li></ul>
+<ul><li>It says what happened and what to do, in everyday words.</li><li>When there is suspicious activity, only the minimum data needed is sent. The contents of documents and mail, the screen and what is typed are not collected.</li><li>Quarantine and disconnection can be undone later.</li><li>Monitoring is free.</li><li>You do not need a server of your own.</li></ul>
 <p>It cannot find or stop every attack. Keep Windows up to date and make backups as well.</p>
-<p><a href="{{ to('/threats') }}">Techniques of attackers</a><br><a href="{{ to('/organizations') }}">For organizations with no IT staff, schools and non-profits</a><br><a href="{{ to('/manual/found') }}">What you see when suspicious activity is found, and what to do</a></p>
+<h2>Common questions</h2>
+<h3>With an EDR, do I still need antivirus software?</h3>
+<p>Yes. Antivirus software stops known viruses before they run. The EDR takes care of what comes after.</p>
+<h3>Does a workplace with few people need one?</h3>
+<p>Many attacks are sent to anybody, without choosing. Some use one workplace as a way into its business partners. Rather than the number of people, think about what you could not afford to lose or leak, such as address lists and bank details.</p>
+<h3>Do I need a specialist when an alert comes?</h3>
+<p>First ask the person using the PC: did you do this? If they did, that is often the end of it. If not, disconnect the PC from the network and ask a specialist company or the police.</p>
+<h3>Can I use one on my own PC?</h3>
+<p>Most EDRs are made for companies, but sheepdog can be installed on a personal PC too.</p>
+<h3>Does an EDR always stop ransomware?</h3>
+<p>No. It is a tool for noticing, and cannot stop everything. Keep making backups and updating as well.</p>
+<p><a href="{{ to('/free-edr') }}">Free EDRs compared, and how to choose</a><br><a href="{{ to('/hacked') }}">If your PC may have been hacked</a><br><a href="{{ to('/threats') }}">Techniques of attackers</a><br><a href="{{ to('/organizations') }}">For organizations with no IT staff, schools and non-profits</a><br><a href="{{ to('/manual/found') }}">What you see when suspicious activity is found, and what to do</a></p>

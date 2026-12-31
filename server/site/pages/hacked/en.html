@@ -1,0 +1,55 @@
+{% from "_links.html" import to with context %}
+<p class="lead">The mouse moves by itself, there is software you do not know, or you were told of a login that was not you. This page says what to do first, and how to check.</p>
+<h2>What to do first</h2>
+<ol class="fsteps">
+<li><b>Disconnect it from the network</b><span>Pull out the network cable and turn off Wi-Fi. This stops anyone controlling it from outside, and keeps it from spreading.</span></li>
+<li><b>Do not turn it off</b><span>Clues about what happened can be lost.</span></li>
+<li><b>Do not call a number shown on the screen</b><span>“Your PC is infected, call now” is a scam.</span></li>
+<li><b>Take photos of the screen with your phone</b><span>Write down when you noticed it and what you were doing before.</span></li>
+<li><b>If the PC belongs to your work or school, tell the person in charge</b><span>Tell them by phone or in person, before you try to repair it.</span></li>
+</ol>
+<h2>What the signs can mean</h2>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>What happens</th><th>What it can mean</th></tr></thead><tbody>
+<tr><th>The mouse or the screen moves by itself. There is remote control software you do not know</th><td>Somebody may be controlling it from outside.<br><a href="{{ to('/threats/remote-desktop-abuse') }}">How remote control is abused</a></td></tr>
+<tr><th>A sudden warning with a phone number, and a loud sound</th><td>Mostly a fake warning in the browser. Close it and do not call. Holding down the Esc key can bring back the close button.</td></tr>
+<tr><th>Files do not open, their names have changed, or a note asks for money</th><td>It may be ransomware. Disconnect the PC at once.<br><a href="{{ to('/threats/backup-deletion') }}">How ransomware works</a></td></tr>
+<tr><th>Logins or purchases that were not you</th><td>A password may have been stolen. Sometimes only the account is misused, not the PC.<br><a href="{{ to('/threats/saved-passwords') }}">How saved passwords are stolen</a></td></tr>
+<tr><th>Your antivirus software is off, and you did not do it</th><td>An attacker may have turned it off. It also changes when another antivirus product is installed.<br><a href="{{ to('/threats/defender-tampering') }}">How antivirus software is turned off</a></td></tr>
+<tr><th>There is a user account you do not know</th><td>It may have been made as a way back in.<br><a href="{{ to('/threats/backdoor-accounts') }}">How hidden ways in are made</a></td></tr>
+<tr><th>The PC is slow, the fan keeps running</th><td>Mostly because of an update or its age. This alone does not mean it was hacked.</td></tr>
+</tbody></table></div>
+<p>A PC can also be broken into without any sign. You cannot tell from how it looks alone.</p>
+<h2>Where to look in Windows</h2>
+<p>You can do this while it is disconnected. If you find something you do not know, take a photo before you delete it.</p>
+<dl class="flines">
+<div><dt>Installed apps</dt><dd>“Settings” → “Apps” → “Installed apps”, sorted with the newest first.</dd></div>
+<div><dt>What starts by itself</dt><dd>“Startup apps” in “Task Manager”. <a href="{{ to('/threats/startup-persistence') }}">How attackers make things start by themselves</a></dd></div>
+<div><dt>Users of the PC</dt><dd>“Settings” → “Accounts” → “Other users”: is there a name you do not know?</dd></div>
+<div><dt>The record of your antivirus</dt><dd>“Windows Security” → “Virus &amp; threat protection” → “Protection history”.</dd></div>
+</dl>
+<p>A name you do not know may belong to Windows or to the maker of the PC. Search for it to be sure.</p>
+<h2>Check your accounts</h2>
+<p>Do this on <b>another PC or your phone</b>. On the PC in question, the new password could be stolen too.</p>
+<ol class="fsteps">
+<li><b>Look at recent logins</b><span>For a Microsoft account, see <a href="https://support.microsoft.com/en-us/accounts-billing/security/what-is-the-recent-activity-page" rel="noopener">“Recent activity”</a>. For a Google account, see <a href="https://support.google.com/accounts/answer/6294825?hl=en" rel="noopener">its security events and your devices</a>.</span></li>
+<li><b>Change the password of your mail first</b><span>Whoever has your mail can change your other passwords. Then change those for your bank, shops and work.</span></li>
+<li><b>Log out the other devices</b><span>Somebody can stay logged in even after the password is changed.</span></li>
+<li><b>Use two-step verification</b><span>Then a stolen password alone is not enough to get in.</span></li>
+<li><b>Look at your payments</b><span>If there is one you did not make, call the card company or the bank at once.</span></li>
+</ol>
+<h2>Getting the PC back to normal</h2>
+<p>If it is a PC from work, or if you are going to report the damage, <b>ask for advice first.</b> Clues disappear when the PC is restored.</p>
+<ul><li>Uninstall remote control software that somebody made you install. “System Restore” can also take Windows back to how it was before.</li><li>Check all files with your antivirus software.</li><li>If you are still not sure, copy the files you need and reset Windows.</li></ul>
+<h2>Where to ask</h2>
+<dl class="flines">
+<div><dt>In Japan</dt><dd>IPA, the government's IT promotion agency, gives advice in Japanese at 03-5978-7509 (weekdays, 10:00 to 17:00). <a href="https://www.ipa.go.jp/security/anshin/about.html" rel="noopener">IPA advice desk</a>. To speak to the police, call #9110. <a href="https://www.npa.go.jp/bureau/cyber/soudan.html" rel="noopener">Police desk for cybercrime</a> (both pages in Japanese)</dd></div>
+<div><dt>In the United States</dt><dd>Report it to the <a href="https://www.ic3.gov/" rel="noopener">Internet Crime Complaint Center (IC3)</a> of the FBI.</dd></div>
+<div><dt>Elsewhere</dt><dd>Ask your local police, or the cybersecurity agency of your country.</dd></div>
+<div><dt>If personal data may have leaked</dt><dd>A company or a school may have to report it to the authority for data protection, within a time limit. Check the rules that apply to you early.</dd></div>
+</dl>
+<h2>Next time, have a record</h2>
+<p>When nobody can say afterwards what happened, it is because there is no record. An <a href="{{ to('/edr') }}">EDR</a> records what happens on the PC and tells you about suspicious activity.</p>
+<p>sheepdog is a free, lightweight EDR for Windows 11. When it notices activity such as this, it tells you in everyday words:</p>
+<ul><li>Remote control software started</li><li>Another app read the passwords saved in the browser</li><li>Something tried to turn off the antivirus software</li><li>Something tried to delete the backups for restoring files</li></ul>
+<p>It knows only what happens after it is installed, and cannot look into a break-in from before. If you already suspect a PC, check it with the steps above first. It cannot find every attack either.</p>
+<p><a href="{{ to('/threats') }}">Techniques of attackers</a><br><a href="{{ to('/free-edr') }}">Free EDRs compared, and how to choose</a></p>
