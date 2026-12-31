@@ -123,6 +123,8 @@
  "Written by PAPS, N.P.O.": "書いた人: NPO 法人ぱっぷす",
  "Updated": "更新日",
  "What to do if your PC may have been hacked": "パソコンが乗っ取られたかもしれないとき",
+ "The price of the Standard plan covers the fee for using the AI. sheepdog is made by a non-profit and is not run for profit.": "標準プランの料金は、AI の利用料を負担していただくためのものです。sheepdog は NPO 法人が作っていて、営利を目的にしていません。",
+ "Why only the AI analysis is paid": "なぜ、AI による分析だけ有料なのか",
  "Techniques of attackers: a list, and how sheepdog finds them": "サイバー攻撃の手口の一覧と、sheepdog での見つけ方",
  "Attack techniques": "攻撃の手口",
  "30 techniques of attackers, from mail attachments to ransomware, explained in everyday words, with technical notes on what sheepdog watches for each.": "メールの添付からランサムウェアまで、攻撃する人の 30 の手口を、ふだんの言葉で説明します。手口ごとに、sheepdog が見ている動きの技術資料があります。",

@@ -97,7 +97,8 @@
     <div><dt>{{ _("Free ##price") }}</dt><dd>{{ _("Monitoring, notifications and the admin page. The detection definitions and updates are the same as for paying users.") }}</dd></div>
     {% if sells %}<div><dt>{{ _("Standard plan") }}<br>{% if price %}{{ _("{price} a month for each PC", price=price) }}{% else %}<span class="muted small">{{ _("The price is shown when you sign up.") }}</span>{% endif %}</dt><dd>{{ _("An AI reads the suspicious activity, says whether it looks dangerous, and marks ordinary operations as handled. Names and mail addresses are replaced as far as they can be recognized before the data goes to Anthropic's AI.") }}</dd></div>{% endif %}
   </dl>
-  <p><a href="{{ to('/manual/plans') }}">{{ _("Compare free and paid") }}</a></p>
+  {% if sells %}<p>{{ _("The price of the Standard plan covers the fee for using the AI. sheepdog is made by a non-profit and is not run for profit.") }}</p>{% endif %}
+  <p><a href="{{ to('/manual/plans') }}">{{ _("Compare free and paid") }}</a>{% if sells %}<br><a href="{{ to('/manual/plans', 'why') }}">{{ _("Why only the AI analysis is paid") }}</a>{% endif %}</p>
   </div>
 </section>
 

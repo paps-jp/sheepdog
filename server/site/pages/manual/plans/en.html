@@ -14,7 +14,11 @@
 {% if sells %}{{ r("AI analysis", "No", "No", per_pc ~ " a month for each PC (at least " ~ at_least ~ " a month)") }}
 {{ r("Who looks at the notices", "You, one by one", "The administrator, one by one", "The AI reads them first and marks ordinary operations as handled. The administrator looks at the rest") }}{% endif %}
 </tbody></table></div>
-{% if sells %}<h2>What AI analysis does</h2>
+{% if sells %}<h2 id="why">Why only the AI analysis is paid</h2>
+<p>Each time the AI reads a notice, there is a fee to pay to the company that runs the AI (Anthropic). The price of the Standard plan is there so that those who use the AI cover this fee.</p>
+<p>sheepdog is not run for profit. It is made by PAPS, a non-profit in Japan. Monitoring, notices and the admin page are free, so that organizations and schools with no IT staff can protect their PCs too.</p>
+<p>Without the AI, sheepdog finds just as much. You are welcome to stay on the free plan.</p>
+<h2>What AI analysis does</h2>
 <p>When suspicious activity is found, an AI (Claude, by Anthropic) reads it. It writes in everyday words what the activity does, whether it looks dangerous and what you could do.</p>
 {{ fig("plan_reading", "What the AI wrote, with its reasons and what it suggests.") }}
 <ul><li>What it sees as an ordinary operation is marked as handled automatically. You can review it later and move it back.</li><li>The AI never operates a PC. Disconnecting one, for example, is for the administrator to decide.</li><li>The AI can be wrong.</li></ul>
