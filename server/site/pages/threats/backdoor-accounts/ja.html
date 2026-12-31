@@ -1,0 +1,35 @@
+{% from "_links.html" import to with context %}{# written by tools/threat_pages.py: change tools/threats/ and run it again #}
+<p><a href="#tech">技術資料を見る (ATT&amp;CK の番号、見ている動き、調べる所)</a></p>
+<h2>どんな手口か</h2>
+<p>新しい利用者を作り、管理者や、遠隔操作を許す利用者に加えます。名前は、ふつうの担当者や Windows の部品に似せます。</p>
+<p>ログイン画面の「固定キー」や「拡大鏡」を、命令を打てる画面にすり替える方法もあります。ログインしなくても操作できてしまいます。</p>
+<h2>ふだんの操作のこともある</h2>
+<p>新しい人が入ったときや、業者がパソコンを設定したときにも、利用者は増えます。設定した人に確かめてください。</p>
+<h2>心当たりがないとき</h2>
+<ol class="fsteps"><li><b>パソコンをネットワークから切り離す</b><span>ほかのパソコンや共有フォルダーへ広がるのを防ぎます。電源は切らないでください。手がかりが消えることがあります。</span></li><li><b>心当たりのない登録を止める</b><span>名前、作られた時刻、動かすファイルの場所を書き留めてから止めます。すぐに消すと、手がかりがなくなります。</span></li><li><b>パスワードを、別のパソコンから変える</b><span>問題のあるパソコンで変えると、新しいパスワードも盗まれるおそれがあります。メールと管理者のものを先に変えます。</span></li><li><b>ほかのパソコンでも同じことが起きていないか見る</b><span>同じ利用者が使ったパソコンや、つながっている共有フォルダーから確かめます。</span></li></ol>
+<h2>sheepdog でできること</h2>
+<h3>お知らせが出る動き</h3>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>見つけた動き</th><th>お知らせに出る、すすめる対応</th></tr></thead><tbody><tr><th>このパソコンに新しい利用者が作られました</th><td>管理者の作業でなければ、同じ時刻のほかのお知らせと合わせて確かめてください。</td></tr><tr><th>管理者の権限を持つ利用者が足されました</th><td>管理者の作業でなければ、乗っ取りのおそれがあります。担当者に知らせてください。</td></tr><tr><th>あるアプリを起動すると別のアプリが動くように、設定が書き換えられました</th><td>ログイン画面を乗っ取るときに使われる手口です。心当たりがなければ、担当者に知らせてください。</td></tr></tbody></table></div>
+<h3>気づいたあとにできること</h3>
+<ul><li>管理画面から、そのパソコンをネットワークから切り離せます。あとで元に戻せます。</li><li>動いているアプリを終了し、ファイルを隔離できます。</li><li>前後にパソコンで起きたことを、7 日前までさかのぼって調べられます。</li></ul>
+<h3>できないこと</h3>
+<p>作られた利用者を、自動で消すことはしません。すべての攻撃を見つけられるわけではありません。ウイルス対策ソフトと更新、バックアップも続けてください。</p>
+<p><a href="{{ to('/manual/found') }}">不審な動きが見つかったときの画面と、対応のしかた</a></p>
+<h2 id="tech">技術資料</h2>
+<p>ここからは、パソコンを管理する方と技術者に向けた内容です。</p>
+<h3>MITRE ATT&amp;CK の番号</h3>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>番号</th><th>名前</th></tr></thead><tbody><tr><th><a href="https://attack.mitre.org/techniques/T1136/001/" rel="noopener">T1136.001</a></th><td>Create Account: Local Account</td></tr><tr><th><a href="https://attack.mitre.org/techniques/T1098/" rel="noopener">T1098</a></th><td>Account Manipulation</td></tr><tr><th><a href="https://attack.mitre.org/techniques/T1546/008/" rel="noopener">T1546.008</a></th><td>Event Triggered Execution: Accessibility Features</td></tr><tr><th><a href="https://attack.mitre.org/techniques/T1546/012/" rel="noopener">T1546.012</a></th><td>Event Triggered Execution: Image File Execution Options Injection</td></tr></tbody></table></div>
+<h3>sheepdog が見ているもの</h3>
+<p>net user・net localgroup による追加、期限なしの指定、Remote Desktop Users などへの追加を見ます。</p>
+<p>sethc.exe・utilman.exe・osk.exe などのすり替えと、Image File Execution Options のデバッガー登録、winlogon.exe の子プロセスとしてのシェルの起動を見ます。</p>
+<p>見ている出来事: アプリの起動と命令、レジストリの変更</p>
+<p>条件に出てくる主なプログラム: net.exe、net1.exe、cmd.exe</p>
+<h3>調べるときに見る所</h3>
+<ul><li>管理者と Remote Desktop Users のメンバー</li><li>Windows の記録のイベント ID 4720 (作成)、4732 (グループへの追加)</li><li>sethc.exe などのファイルが、Microsoft の署名のままか</li></ul>
+<h3>お知らせが出る決まり</h3>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>決まり</th><th>重さと知らせ方</th></tr></thead><tbody><tr><th>net_user_add</th><td>medium: パソコンの通知</td></tr><tr><th>net_admin_add</th><td>high: パソコンの画面とメール</td></tr><tr><th>reg_ifeo_debugger</th><td>high: パソコンの画面とメール</td></tr></tbody></table></div>
+<h3>記録する動き (7 件)</h3>
+<p>お知らせは出さずに、記録と管理画面に残します。ふだんの操作と見分けにくいものが混ざっているためです。リンクの先に、もとの定義の条件があります。</p>
+<ul class="recs"><li><b>固定キー (sethc.exe) などのすり替え</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_cmd_sticky_keys_replace.yml" rel="noopener">Persistence Via Sticky Key Backdoor</a></span><span>アプリの起動と命令 / 作者: Sreeman</span></li><li><b>権限の強いグループへの利用者の追加</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_susp_add_user_privileged_group.yml" rel="noopener">User Added To Highly Privileged Group</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>ログイン画面の補助機能から開かれた命令の画面</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_cmd_sticky_key_like_backdoor_execution.yml" rel="noopener">Sticky Key Like Backdoor Execution</a></span><span>アプリの起動と命令 / 作者: Florian Roth (Nextron Systems), @twjackomo, Jonhnathan Ribeiro, oscd.community</span></li><li><b>net による、もとからある利用者 (Administrator など) の変更</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_net_user_default_accounts_manipulation.yml" rel="noopener">Suspicious Manipulation Of Default Accounts Via Net.EXE</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>パスワードの期限がない利用者の作成</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_net_user_add_never_expire.yml" rel="noopener">New User Created Via Net.EXE With Never Expire Option</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>スクリーン キーボードを命令の画面に結びつける操作</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_cmd_mklink_osk_cmd.yml" rel="noopener">Potential Privilege Escalation Using Symlink Between Osk and Cmd</a></span><span>アプリの起動と命令 / 作者: frack113</span></li><li><b>リモートデスクトップを使える利用者への追加</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_susp_add_user_remote_desktop_group.yml" rel="noopener">User Added to Remote Desktop Users Group</a></span><span>アプリの起動と命令 / 作者: Florian Roth (Nextron Systems)</span></li></ul>
+{% if site().source %}<p>sheepdog での条件は、<a href="{{ site().source }}/blob/main/rules/sheepdog.rules" rel="noopener">rules/sheepdog.rules</a> にすべて載っています。</p>{% endif %}
+<p class="muted">この一覧の定義は、公開されている <a href="https://github.com/SigmaHQ/sigma" rel="noopener">Sigma</a> をもとに、sheepdog に合わせて変えたものです。ライセンスは <a href="https://github.com/SigmaHQ/Detection-Rule-License" rel="noopener">Detection Rule License 1.1</a> です。MITRE ATT&amp;CK は The MITRE Corporation の登録商標です。</p>

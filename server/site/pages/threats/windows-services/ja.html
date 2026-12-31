@@ -1,0 +1,34 @@
+{% from "_links.html" import to with context %}{# written by tools/threat_pages.py: change tools/threats/ and run it again #}
+<p><a href="#tech">技術資料を見る (ATT&amp;CK の番号、見ている動き、調べる所)</a></p>
+<h2>どんな手口か</h2>
+<p>新しいサービスを作るほかに、前からあるサービスの動かすファイルを差し替えることもあります。</p>
+<p>サービスの権限を変えて、一覧に出なくしたり、管理者でも止められなくしたりする方法もあります。</p>
+<h2>ふだんの操作のこともある</h2>
+<p>アプリのインストールや更新で、サービスは増えます。その時刻に何かを入れたかを確かめてください。</p>
+<h2>心当たりがないとき</h2>
+<ol class="fsteps"><li><b>パソコンをネットワークから切り離す</b><span>ほかのパソコンや共有フォルダーへ広がるのを防ぎます。電源は切らないでください。手がかりが消えることがあります。</span></li><li><b>心当たりのない登録を止める</b><span>名前、作られた時刻、動かすファイルの場所を書き留めてから止めます。すぐに消すと、手がかりがなくなります。</span></li><li><b>ほかのパソコンでも同じことが起きていないか見る</b><span>同じ利用者が使ったパソコンや、つながっている共有フォルダーから確かめます。</span></li><li><b>専門の人に相談する</b><span>契約している IT の会社や、警察のサイバー犯罪の相談窓口に連絡します。気づいた時刻と、したことを伝えます。</span></li></ol>
+<h2>sheepdog でできること</h2>
+<h3>お知らせが出る動き</h3>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>見つけた動き</th><th>お知らせに出る、すすめる対応</th></tr></thead><tbody><tr><th>Windows のサービスが、スクリプトから登録または変更されました</th><td>居座るために使われる手口です。同じ時刻のほかのお知らせと合わせて確かめてください。</td></tr></tbody></table></div>
+<h3>気づいたあとにできること</h3>
+<ul><li>管理画面から、そのパソコンをネットワークから切り離せます。あとで元に戻せます。</li><li>動いているアプリを終了し、ファイルを隔離できます。</li><li>前後にパソコンで起きたことを、7 日前までさかのぼって調べられます。</li></ul>
+<h3>できないこと</h3>
+<p>見えなくされたサービスを、元に戻すことまではしません。すべての攻撃を見つけられるわけではありません。ウイルス対策ソフトと更新、バックアップも続けてください。</p>
+<p><a href="{{ to('/manual/found') }}">不審な動きが見つかったときの画面と、対応のしかた</a></p>
+<h2 id="tech">技術資料</h2>
+<p>ここからは、パソコンを管理する方と技術者に向けた内容です。</p>
+<h3>MITRE ATT&amp;CK の番号</h3>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>番号</th><th>名前</th></tr></thead><tbody><tr><th><a href="https://attack.mitre.org/techniques/T1543/003/" rel="noopener">T1543.003</a></th><td>Create or Modify System Process: Windows Service</td></tr><tr><th><a href="https://attack.mitre.org/techniques/T1569/002/" rel="noopener">T1569.002</a></th><td>System Services: Service Execution</td></tr></tbody></table></div>
+<h3>sheepdog が見ているもの</h3>
+<p>sc create・sc config の binPath にシェルや利用者のフォルダーが入る形、sdset と Set-Service によるアクセス権の書き換えを見ます。</p>
+<p>引用符のないパスを狙った C:\Program.exe、サービスのレジストリ キーの削除、共用フォルダーから動くサービスも記録します。</p>
+<p>見ている出来事: アプリの起動と命令、ファイルの作成、レジストリの変更</p>
+<h3>調べるときに見る所</h3>
+<ul><li>サービスの ImagePath、動かすアカウント、作られた時刻</li><li>sc sdshow で見たアクセス権の拒否 (D;;)</li><li>Windows の記録のイベント ID 7045 (サービスの登録)</li></ul>
+<h3>お知らせが出る決まり</h3>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>決まり</th><th>重さと知らせ方</th></tr></thead><tbody><tr><th>reg_service_by_script</th><td>medium: パソコンの通知</td></tr></tbody></table></div>
+<h3>記録する動き (10 件)</h3>
+<p>お知らせは出さずに、記録と管理画面に残します。ふだんの操作と見分けにくいものが混ざっているためです。リンクの先に、もとの定義の条件があります。</p>
+<ul class="recs"><li><b>引用符のない場所の指定を狙った program.exe の作成</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/file/file_event/file_event_win_creation_unquoted_service_path.yml" rel="noopener">Creation Exe for Service with Unquoted Path</a></span><span>ファイルの作成 / 作者: frack113</span></li><li><b>sc による、サービスを一覧から隠す設定</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_sc_sdset_hide_sevices.yml" rel="noopener">Service DACL Abuse To Hide Services Via Sc.EXE</a></span><span>アプリの起動と命令 / 作者: Andreas Hunkeler (@Karneades)</span></li><li><b>PowerShell による、サービスのアクセス権の変更</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_powershell_service_dacl_modification_set_service.yml" rel="noopener">Suspicious Service DACL Modification Via Set-Service Cmdlet</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>reg による、サービスの登録の削除</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_reg_delete_services.yml" rel="noopener">Service Registry Key Deleted Via Reg.EXE</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>サービスの動かすファイルを、命令の道具に変える操作</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_sc_service_path_modification.yml" rel="noopener">Suspicious Service Path Modification</a></span><span>アプリの起動と命令 / 作者: Victor Sergeev, oscd.community, Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>命令の道具などを動かす、新しいサービスの登録</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_susp_service_creation.yml" rel="noopener">Suspicious New Service Creation</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>PowerShell による、サービスを一覧から隠す設定</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_powershell_hide_services_via_set_service.yml" rel="noopener">Abuse of Service Permissions to Hide Services Via Set-Service</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>sc による、サービスの操作を広く許す設定</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_sc_sdset_allow_service_changes.yml" rel="noopener">Allow Service Access Using Security Descriptor Tampering Via Sc.EXE</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>ふだんと違う場所にあるサービスの起動</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_susp_service_dir.yml" rel="noopener">Suspicious Service Binary Directory</a></span><span>アプリの起動と命令 / 作者: Florian Roth (Nextron Systems)</span></li><li><b>sc による、サービスの操作を拒む設定</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_sc_sdset_deny_service_access.yml" rel="noopener">Deny Service Access Using Security Descriptor Tampering Via Sc.EXE</a></span><span>アプリの起動と命令 / 作者: Jonhnathan Ribeiro, oscd.community</span></li></ul>
+{% if site().source %}<p>sheepdog での条件は、<a href="{{ site().source }}/blob/main/rules/sheepdog.rules" rel="noopener">rules/sheepdog.rules</a> にすべて載っています。</p>{% endif %}
+<p class="muted">この一覧の定義は、公開されている <a href="https://github.com/SigmaHQ/sigma" rel="noopener">Sigma</a> をもとに、sheepdog に合わせて変えたものです。ライセンスは <a href="https://github.com/SigmaHQ/Detection-Rule-License" rel="noopener">Detection Rule License 1.1</a> です。MITRE ATT&amp;CK は The MITRE Corporation の登録商標です。</p>

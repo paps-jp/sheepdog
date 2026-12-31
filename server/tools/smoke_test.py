@@ -5069,13 +5069,23 @@ check(len(_loc) == len(set(_loc)) == 1 + 3 * len(i18n.open_pages()) and all(Test
       "the list for search engines holds the pages for everybody, and each of them opens")
 # the website is apart from the program (server/site/): its pages, and that a change there needs no restart
 _man = {(p["path"], l): TestClient(app).get(p["path"] + "?lang=" + l) for p in sitefiles.pages() for l in ("ja", "en", "ko")}
-check(len(_man) == 27 and all(r.status_code == 200 and f'<html lang="{l}">' in r.text and r.text.count("<h1") == 1 and 'class="fbar"' in r.text
+check(len(_man) == 120 and all(r.status_code == 200 and f'<html lang="{l}">' in r.text and r.text.count("<h1") == 1 and 'class="fbar"' in r.text
                               and "set-cookie" not in r.headers and 'rel="canonical"' in r.text for (_, l), r in _man.items()),
       "the manual and the pages to read open in the three languages, without a cookie, and may be found")
 check(all([e["position"] for e in _json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', r.text, re.S).group(1))["itemListElement"]][:2] == [1, 2] for r in _man.values()),
       "...each says where it is on the website")
 check(all(A.get(u).headers["content-type"] == t for u, t in (("/site/icon.svg", "image/svg+xml"), *((f"/site/og-{l}.png", "image/png") for l in ("ja", "en", "ko")))),
       "the icon and the picture for who passes an address on are there")
+_ways = {p["path"]: p for p in sitefiles.pages() if p.get("group")}
+check(len(_ways) == 30 and all(f'href="{p}?lang={l}"' in _man["/threats", l].text for p in _ways for l in ("ja", "en", "ko")) and all('id="tech"' in _man[p, "ja"].text for p in _ways),
+      "the list of the ways of attack leads to all 30 pages, each with its technical half")
+check(sum(_man[p, "ja"].text.count("github.com/SigmaHQ/sigma/blob/") for p in _ways) == len({t["title"] for t in _json.loads((pathlib.Path(sitefiles.DIR).parent / "app" / "rule_texts.json").read_text(encoding="utf-8")).values() if t.get("license")}),
+      "...every rule from Sigma is on one of them, with its author and where it came from")
+_made = pathlib.Path(sitefiles.DIR).parent.parent / "tools" / "threat_pages.py"
+if _made.exists():
+    import subprocess as _sp
+    r = _sp.run([sys.executable, "-X", "utf8", str(_made), "--check"], capture_output=True, text=True, encoding="utf-8")
+    check(r.returncode == 0, "...and they are what tools/threat_pages.py writes " + r.stdout[-300:] + r.stderr[-300:])
 _pics = {u for r in _man.values() for u in re.findall(r'<img src="(/site/manual/[^"?]+)', r.text)}
 check(len(_pics) > 50 and all(TestClient(app).get(u).headers["content-type"] == "image/webp" for u in _pics), "...and every picture in it is there")
 _plans = re.search(r"<article>.*?</article>", _man["/manual/plans", "ja"].text, re.S).group(0)

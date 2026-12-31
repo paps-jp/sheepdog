@@ -1,0 +1,651 @@
+# Which page each rule from Sigma is on, and one line on it: the title in English (as at Sigma) | in Japanese | in Korean.
+# tools/threat_pages.py reads this, and says which rules of rules/sheepdog.rules are missing here.
+
+=== active-directory-database
+HackTool - Quarks PwDump Execution | パスワードを抜き取る道具 Quarks PwDump の起動 | 비밀번호를 빼내는 도구 Quarks PwDump 실행
+NTDS.DIT Creation By Uncommon Process | ふだん作らないアプリによる NTDS.DIT の作成 | 평소 만들지 않는 앱의 NTDS.DIT 생성
+PowerShell SAM Copy | PowerShell による SAM ファイルのコピー | PowerShell로 SAM 파일 복사
+Sensitive File Dump Via Print.EXE | 印刷の命令 (print) を使った、パスワードの保管ファイルのコピー | 인쇄 명령(print)으로 비밀번호 보관 파일 복사
+NTDS Exfiltration Filename Patterns | NTDS.DIT の持ち出しで付けられるファイル名 | NTDS.DIT 유출에 쓰이는 파일 이름
+VolumeShadowCopy Symlink Creation Via Mklink | シャドウコピーへの近道 (シンボリック リンク) の作成 | 섀도 복사본으로 가는 심볼릭 링크 생성
+Potential SAM Database Dump | SAM を書き出したとみられるファイルの作成 | SAM을 내보낸 것으로 보이는 파일 생성
+HackTool - Typical HiveNightmare SAM File Export | SAM を読む弱点 (HiveNightmare) の道具が作るファイル | SAM 읽기 약점(HiveNightmare) 도구가 만드는 파일
+DPAPI Backup Keys And Certificate Export Activity IOC | ドメインの DPAPI バックアップ キーや証明書の書き出し | 도메인 DPAPI 백업 키나 인증서 내보내기
+Exports Critical Registry Keys To a File | 大事なレジストリをファイルに書き出す操作 | 중요한 레지스트리를 파일로 내보내기
+HackTool - QuarksPwDump Dump File | Quarks PwDump が作る書き出しファイル | Quarks PwDump가 만드는 덤프 파일
+Sensitive File Recovery From Backup Via Wbadmin.EXE | wbadmin を使った、バックアップからの保管ファイルの取り出し | wbadmin으로 백업에서 보관 파일 꺼내기
+Sensitive File Dump Via Wbadmin.EXE | wbadmin を使った、保管ファイルのバックアップ | wbadmin으로 비밀번호 보관 파일 백업
+Suspicious Process Patterns NTDS.DIT Exfil | NTDS.DIT を持ち出すときの命令の形 | NTDS.DIT를 유출할 때의 명령 형태
+Copy From VolumeShadowCopy Via Cmd.EXE | cmd を使ったシャドウコピーからのコピー | cmd로 섀도 복사본에서 복사
+PUA - DIT Snapshot Viewer | NTDS.DIT の中身を見る道具 DIT Snapshot Viewer の起動 | NTDS.DIT 내용을 보는 도구 DIT Snapshot Viewer 실행
+Copying Sensitive Files with Credential Data | esentutl などによる、パスワードの保管ファイルのコピー | esentutl 등으로 비밀번호 보관 파일 복사
+Suspicious Active Directory Database Snapshot Via ADExplorer | ADExplorer による、組織の利用者情報の丸ごとの保存 | ADExplorer로 조직의 사용자 정보 통째로 저장
+Sensitive File Access Via Volume Shadow Copy Backup | シャドウコピーの中の保管ファイルを直接指す命令 | 섀도 복사본 안의 보관 파일을 직접 가리키는 명령
+Dumping of Sensitive Hives Via Reg.EXE | reg による SAM・SECURITY・SYSTEM の書き出し | reg로 SAM·SECURITY·SYSTEM 내보내기
+
+=== attack-frameworks
+PCRE.NET Package Image Load | 攻撃用の部品 PCRE.NET の読み込み | 공격용 구성 요소 PCRE.NET 읽기
+CobaltStrike Load by Rundll32 | rundll32 による Cobalt Strike の部品の読み込み (StartW) | rundll32로 Cobalt Strike 구성 요소 읽기(StartW)
+HackTool - F-Secure C3 Load by Rundll32 | rundll32 による攻撃ツール C3 の部品の読み込み | rundll32로 공격 도구 C3의 구성 요소 읽기
+NtdllPipe Like Activity Execution | ntdll.dll の中身を通信の口 (パイプ) に流す操作 | ntdll.dll의 내용을 파이프로 보내는 동작
+Adwind RAT / JRAT File Artifact | 遠隔操作のウイルス Adwind (jRAT) が残すファイル | 원격 조작 악성코드 Adwind(jRAT)가 남기는 파일
+Potential Winnti Dropper Activity | Winnti というウイルスが置くとされるファイル | Winnti 악성코드가 두는 것으로 알려진 파일
+Potential Meterpreter/CobaltStrike Activity | Meterpreter や Cobalt Strike が強い権限を得るときの形 | Meterpreter나 Cobalt Strike가 강한 권한을 얻을 때의 형태
+HackTool - Sliver C2 Implant Activity Pattern | 攻撃ツール Sliver が命令を動かすときの形 | 공격 도구 Sliver가 명령을 실행할 때의 형태
+Python Spawning Pretty TTY on Windows | Python を使った、遠隔操作用の画面の準備 | Python으로 원격 조작용 화면 준비
+Operator Bloopers Cobalt Strike Modules | Cobalt Strike を使う人の打ち間違い (追加の機能の名前) | Cobalt Strike 조작자의 오타(추가 기능 이름)
+HackTool - Koadic Execution | 攻撃ツール Koadic の起動の形 | 공격 도구 Koadic의 실행 형태
+Operator Bloopers Cobalt Strike Commands | Cobalt Strike を使う人の打ち間違い (命令の名前) | Cobalt Strike 조작자의 오타(명령 이름)
+HackTool - Empire PowerShell Launch Parameters | 攻撃ツール Empire が PowerShell に付ける決まった指定 | 공격 도구 Empire가 PowerShell에 붙이는 정해진 옵션
+Octopus Scanner Malware | 開発の道具に感染する Octopus Scanner が残すファイル | 개발 도구를 감염시키는 Octopus Scanner가 남기는 파일
+HackTool - RedMimicry Winnti Playbook Execution | 攻撃をまねる道具 RedMimicry の Winnti の手順 | 공격을 흉내 내는 도구 RedMimicry의 Winnti 절차
+HackTool - Covenant PowerShell Launcher | 攻撃ツール Covenant の PowerShell の起動の形 | 공격 도구 Covenant의 PowerShell 실행 형태
+AADInternals PowerShell Cmdlets Execution - ProccessCreation | クラウドの利用者管理を操作する道具 AADInternals の命令 | 클라우드 사용자 관리를 조작하는 도구 AADInternals의 명령
+HackTool - DInjector PowerShell Cradle Execution | ほかのアプリに入り込む道具 DInjector の PowerShell の形 | 다른 앱에 주입하는 도구 DInjector의 PowerShell 형태
+Potential CobaltStrike Process Patterns | Cobalt Strike によく見られる親子関係と命令 | Cobalt Strike에서 자주 보이는 부모·자식 관계와 명령
+Suspicious Program Names | 弱点の番号 (CVE-…) が名前に入ったアプリの起動 | 이름에 약점 번호(CVE-…)가 들어간 앱 실행
+Suspicious Execution Location Of Wermgr.EXE | 本来と違う場所からの wermgr.exe の起動 | 원래와 다른 위치에서 wermgr.exe 실행
+PCRE.NET Package Temp Files | 攻撃用の部品 PCRE.NET が一時フォルダーに作るファイル | 공격용 구성 요소 PCRE.NET이 임시 폴더에 만드는 파일
+Suspicious Child Process Of Wermgr.EXE | wermgr.exe から起動された、ふだんはない命令 | wermgr.exe가 실행한 평소에 없는 명령
+Mavinject Inject DLL Into Running Process | mavinject による、動いているアプリへの部品の差し込み | mavinject로 실행 중인 앱에 DLL 주입
+Suspicious Process Parents | 子を起動しないはずのアプリからの起動 (winver など) | 다른 앱을 실행하지 않는 앱에서의 실행(winver 등)
+Dllhost.EXE Execution Anomaly | 引数のない dllhost.exe の起動 | 인수 없는 dllhost.exe 실행
+
+=== backdoor-accounts
+Persistence Via Sticky Key Backdoor | 固定キー (sethc.exe) などのすり替え | 고정 키(sethc.exe) 등의 바꿔치기
+User Added To Highly Privileged Group | 権限の強いグループへの利用者の追加 | 권한이 강한 그룹에 사용자 추가
+Sticky Key Like Backdoor Execution | ログイン画面の補助機能から開かれた命令の画面 | 로그인 화면의 접근성 기능에서 열린 명령 창
+Suspicious Manipulation Of Default Accounts Via Net.EXE | net による、もとからある利用者 (Administrator など) の変更 | net으로 기본 계정(Administrator 등) 변경
+New User Created Via Net.EXE With Never Expire Option | パスワードの期限がない利用者の作成 | 만료 없는 새 사용자 생성
+Potential Privilege Escalation Using Symlink Between Osk and Cmd | スクリーン キーボードを命令の画面に結びつける操作 | 화면 키보드를 명령 창에 연결하는 동작
+User Added to Remote Desktop Users Group | リモートデスクトップを使える利用者への追加 | 원격 데스크톱 사용자 그룹에 추가
+
+=== backup-deletion
+Suspicious Reg Add BitLocker | ドライブの暗号化 (BitLocker) の設定の書き換え | 드라이브 암호화(BitLocker) 설정 변경
+Boot Configuration Tampering Via Bcdedit.EXE | 起動に失敗したときの修復機能の停止 | 시작 실패 시 복구 기능 끄기
+Deletion of Volume Shadow Copies via WMI with PowerShell | PowerShell と WMI によるシャドウコピーの削除 | PowerShell과 WMI로 섀도 복사본 삭제
+Suspicious Volume Shadow Copy VSS_PS.dll Load | ふだん使わないアプリによる、シャドウコピーの部品の読み込み (vss_ps.dll) | 평소 쓰지 않는 앱의 섀도 복사본 구성 요소 읽기(vss_ps.dll)
+Suspicious Volume Shadow Copy Vssapi.dll Load | ふだん使わないアプリによる、シャドウコピーの部品の読み込み (vssapi.dll) | 평소 쓰지 않는 앱의 섀도 복사본 구성 요소 읽기(vssapi.dll)
+All Backups Deleted Via Wbadmin.EXE | wbadmin によるバックアップの全削除 | wbadmin으로 모든 백업 삭제
+Raccine Uninstall | ランサムウェア対策の道具 Raccine の取り外し | 랜섬웨어 방지 도구 Raccine 제거
+Fsutil Suspicious Invocation | fsutil による変更の記録の削除や、中身のゼロ埋め | fsutil로 변경 기록 삭제 또는 내용을 0으로 채우기
+Load Of RstrtMgr.DLL By A Suspicious Process | 使用中のファイルを閉じさせる部品 (RstrtMgr) の読み込み | 사용 중인 파일을 닫게 하는 구성 요소(RstrtMgr) 읽기
+Shadow Copies Deletion Using Operating Systems Utilities | Windows の道具によるシャドウコピーの削除 | Windows 도구로 섀도 복사본 삭제
+Disabled Volume Snapshots | シャドウコピーの機能を止める設定 | 섀도 복사본 기능을 끄는 설정
+
+=== data-exfiltration
+Exchange PowerShell Snap-Ins Usage | メールサーバー (Exchange) を操作する PowerShell の部品の利用 | 메일 서버(Exchange)를 다루는 PowerShell 구성 요소 사용
+Potential Data Exfiltration Activity Via CommandLine Tools | 命令の画面からの、パソコンの情報の送信 | 명령줄에서 PC 정보 전송
+Suspicious PowerShell Mailbox Export to Share | メールの箱を共有フォルダーへ書き出す操作 | 메일함을 공유 폴더로 내보내기
+Suspicious Greedy Compression Using Rar.EXE | rar による、フォルダーを丸ごと集める圧縮 | rar로 폴더를 통째로 모으는 압축
+File Encryption/Decryption Via Gpg4win From Suspicious Locations | ふだんと違う場所にある gpg での暗号化や復号 | 평소와 다른 위치의 gpg로 암호화·복호화
+PUA - Rclone Execution | クラウドへまとめて送る道具 Rclone の起動 | 클라우드로 한꺼번에 보내는 도구 Rclone 실행
+Rar Usage with Password and Compression Level | パスワードと圧縮の強さを指定した rar の利用 | 비밀번호와 압축 수준을 지정한 rar 사용
+Email Exifiltration Via Powershell | PowerShell によるメールでのファイルの送信 | PowerShell로 메일에 파일을 붙여 전송
+Potential Crypto Mining Activity | 暗号資産を掘るソフトの起動の指定 | 가상 자산 채굴 프로그램의 실행 옵션
+
+=== defender-tampering
+DumpStack.log Defender Evasion | Defender が調べない名前 (DumpStack.log) でのアプリの起動 | Defender가 검사하지 않는 이름(DumpStack.log)으로 앱 실행
+Tamper Windows Defender Remove-MpPreference | Defender の設定を取り除く命令 | Defender 설정을 제거하는 명령
+Powershell Defender Disable Scan Feature | PowerShell による Defender の検査の停止 | PowerShell로 Defender 검사 끄기
+Potential AMSI Bypass Via .NET Reflection | スクリプトの検査 (AMSI) をすり抜ける操作 | 스크립트 검사(AMSI)를 우회하는 동작
+Suspicious Windows Defender Registry Key Tampering Via Reg.EXE | reg による Defender の設定の書き換え | reg로 Defender 설정 변경
+Taskkill Symantec Endpoint Protection | Symantec のウイルス対策を強制終了する命令 | Symantec 백신을 강제 종료하는 명령
+Sysinternals PsSuspend Suspicious Execution | PsSuspend によるセキュリティソフトの一時停止 | PsSuspend로 보안 프로그램 일시 중지
+Potential Windows Defender Tampering Via Wmic.EXE | wmic による Defender の設定の変更 | wmic으로 Defender 설정 변경
+Security Service Disabled Via Reg.EXE | reg によるセキュリティのサービスの無効化 | reg로 보안 서비스 사용 안 함 설정
+HackTool - Stracciatella Execution | 検査をすり抜ける PowerShell の道具 Stracciatella の起動 | 검사를 우회하는 PowerShell 도구 Stracciatella 실행
+Potential Tampering With Security Products Via WMIC | wmic によるセキュリティソフトの取り外し | wmic으로 보안 프로그램 제거
+Windows Defender Definition Files Removed | Defender の定義ファイルの削除 | Defender 정의 파일 삭제
+Disable Windows Defender AV Security Monitoring | Defender の見張りの停止 | Defender 감시 끄기
+Powershell Base64 Encoded MpPreference Cmdlet | 中身を隠した、Defender の設定の命令 | 내용을 숨긴 Defender 설정 명령
+Kavremover Dropped Binary LOLBIN Usage | カスペルスキーの削除ツールに付く部品での命令の実行 | 카스퍼스키 제거 도구의 구성 요소로 명령 실행
+Add SafeBoot Keys Via Reg Utility | セーフモードで動くものを足す設定 | 안전 모드에서 실행되는 항목 추가
+Suspicious Unsigned Thor Scanner Execution | 署名のない Thor (検査ツール) の起動 | 서명 없는 Thor(검사 도구) 실행
+HackTool - EDRSilencer Execution | セキュリティソフトの通信を止める道具 EDRSilencer の起動 | 보안 프로그램의 통신을 막는 도구 EDRSilencer 실행
+PUA - DefenderCheck Execution | Defender に見つかる部分を調べる道具 DefenderCheck の起動 | Defender에 탐지되는 부분을 찾는 도구 DefenderCheck 실행
+Uninstall Crowdstrike Falcon Sensor | CrowdStrike Falcon の取り外し | CrowdStrike Falcon 제거
+PUA - CleanWipe Execution | Symantec の削除ツール CleanWipe の起動 | Symantec 제거 도구 CleanWipe 실행
+SafeBoot Registry Key Deleted Via Reg.EXE | セーフモードの設定の削除 | 안전 모드 설정 삭제
+PowerShell Set-Acl On Windows Folder | Windows フォルダーのアクセス権の変更 | Windows 폴더의 접근 권한 변경
+PowerShell Script Change Permission Via Set-Acl | PowerShell によるファイルのアクセス権の変更 | PowerShell로 파일 접근 권한 변경
+Root Certificate Installed From Susp Locations | 一時フォルダーなどからの、信頼する証明書の追加 | 임시 폴더 등에서 신뢰하는 인증서 추가
+Suspicious Program Location Whitelisted In Firewall Via Netsh.EXE | ふだんと違う場所のアプリに通信を許すファイアウォールの設定 | 평소와 다른 위치의 앱에 통신을 허용하는 방화벽 설정
+IE ZoneMap Setting Downgraded To MyComputer Zone For HTTP Protocols Via CLI | Web サイトを「このパソコンの中」と同じ扱いにする設定 | 웹 사이트를 “내 컴퓨터”와 같게 취급하는 설정
+Disabled IE Security Features | Internet Explorer の保護の設定の停止 | Internet Explorer 보호 설정 끄기
+
+=== disguised-files
+Suspect Svchost Activity | 引数のない svchost.exe の起動 | 인수 없는 svchost.exe 실행
+Suspicious Double Extension File Execution | 二重の拡張子を付けたアプリの起動 | 이중 확장자를 붙인 앱 실행
+ISO File Created Within Temp Folders | 圧縮ファイルから一時フォルダーに開かれた ISO ファイル | 압축 파일에서 임시 폴더로 풀린 ISO 파일
+Suspicious Process Execution From Fake Recycle.Bin Folder | ごみ箱に似せたフォルダーからのアプリの起動 | 휴지통을 흉내 낸 폴더에서 앱 실행
+Suspicious Parent Double Extension File Execution | 二重の拡張子を付けたアプリが、別のアプリを起動 | 이중 확장자를 붙인 앱이 다른 앱을 실행
+Legitimate Application Dropped Archive | 文書のアプリなどによる圧縮ファイルの作成 | 문서 앱 등이 압축 파일 생성
+Potential File Extension Spoofing Using Right-to-Left Override | 文字の向きを変えて、拡張子を偽ったファイル | 글자 방향을 바꿔 확장자를 속인 파일
+Potential Defense Evasion Via Right-to-Left Override | 文字の向きを変える記号が入った命令 | 글자 방향을 바꾸는 기호가 들어간 명령
+Self Extracting Package Creation Via Iexpress.EXE From Potentially Suspicious Location | iexpress を使った、自動で開くファイルの作成 | iexpress로 자동 실행 압축 파일 생성
+Suspicious Double Extension Files | 二重の拡張子を付けたファイルの作成 | 이중 확장자를 붙인 파일 생성
+Suspicious Process Masquerading As SvcHost.EXE | svchost.exe になりすましたアプリの起動 | svchost.exe로 위장한 앱 실행
+Suspicious File Creation Activity From Fake Recycle.Bin Folder | ごみ箱に似せたフォルダーへのファイルの作成 | 휴지통을 흉내 낸 폴더에 파일 생성
+Potential MsiExec Masquerading | msiexec.exe になりすましたアプリの起動 | msiexec.exe로 위장한 앱 실행
+Set Suspicious Files as System Files Using Attrib.EXE | attrib で、ファイルをシステム用に見せて隠す操作 | attrib으로 파일을 시스템용으로 보이게 숨기기
+Renamed AutoIt Execution | 名前を変えた AutoIt (自動操作の道具) の起動 | 이름을 바꾼 AutoIt(자동 조작 도구) 실행
+Phishing Pattern ISO in Archive | 圧縮ファイルの中の ISO を開く動き | 압축 파일 안의 ISO를 여는 동작
+Process Execution From A Potentially Suspicious Folder | ふだんアプリを置かないフォルダーからの起動 | 평소 앱을 두지 않는 폴더에서 실행
+Potentially Suspicious Execution From Parent Process In Public Folder | 共用フォルダーのアプリが、命令の道具を起動 | 공용 폴더의 앱이 명령 도구를 실행
+Suspicious File Creation In Uncommon AppData Folder | AppData のすぐ下など、ふだんと違う場所へのファイルの作成 | AppData 바로 아래 등 평소와 다른 위치에 파일 생성
+Wusa.EXE Executed By Parent Process Located In Suspicious Location | ふだんと違う場所のアプリが、更新の道具 (wusa) を起動 | 평소와 다른 위치의 앱이 업데이트 도구(wusa)를 실행
+LOL-Binary Copied From System Directory | 悪用されやすい Windows の道具の、別の場所へのコピー | 악용되기 쉬운 Windows 도구를 다른 위치로 복사
+Suspicious Ping/Del Command Combination | ping で待ってから自分を消す命令の形 | ping으로 기다린 뒤 자신을 지우는 명령 형태
+Suspicious Executable File Creation | Windows のフォルダーに似せた名前のアプリの作成 | Windows 폴더와 비슷한 이름의 앱 생성
+Legitimate Application Dropped Script | 文書のアプリなどによるスクリプトの作成 | 문서 앱 등이 스크립트 생성
+Legitimate Application Dropped Executable | 文書のアプリなどによる実行ファイルの作成 | 문서 앱 등이 실행 파일 생성
+
+=== dll-sideloading
+Potential RjvPlatform.DLL Sideloading From Non-Default Location | 本来と違う場所からの RjvPlatform.dll の読み込み | 원래와 다른 위치에서 RjvPlatform.dll 읽기
+Malicious DLL File Dropped in the Teams or OneDrive Folder | Teams や OneDrive のフォルダーへの偽の部品の設置 | Teams나 OneDrive 폴더에 가짜 구성 요소 두기
+Potential SmadHook.DLL Sideloading | 本来と違う場所からの SmadHook.dll の読み込み | 원래와 다른 위치에서 SmadHook.dll 읽기
+VMMap Unsigned Dbghelp.DLL Potential Sideloading | VMMap による署名のない dbghelp.dll の読み込み | VMMap의 서명 없는 dbghelp.dll 읽기
+Potential Mpclient.DLL Sideloading | 本来と違う場所からの mpclient.dll の読み込み | 원래와 다른 위치에서 mpclient.dll 읽기
+Potential Iviewers.DLL Sideloading | 本来と違う場所からの iviewers.dll の読み込み | 원래와 다른 위치에서 iviewers.dll 읽기
+Potential DLL Sideloading Via comctl32.dll | .local フォルダーを使った comctl32.dll のすり替え | .local 폴더를 쓴 comctl32.dll 바꿔치기
+Potential DLL Sideloading Of Non-Existent DLLs From System Folders | Windows にはもともとない部品の、System32 からの読み込み | 원래 Windows에 없는 구성 요소를 System32에서 읽기
+Potential Rcdll.DLL Sideloading | 本来と違う場所からの rcdll.dll の読み込み | 원래와 다른 위치에서 rcdll.dll 읽기
+Potential Mpclient.DLL Sideloading Via Defender Binaries | 別の場所に置いた Defender のアプリによる部品の読み込み | 다른 위치에 둔 Defender 앱의 구성 요소 읽기
+Potential Waveedit.DLL Sideloading | 本来と違う場所からの waveedit.dll の読み込み | 원래와 다른 위치에서 waveedit.dll 읽기
+DLL Loaded From Suspicious Location Via Cmspt.EXE | cmstp による、ふだんと違う場所の部品の読み込み | cmstp의 평소와 다른 위치 구성 요소 읽기
+Abusable DLL Potential Sideloading From Suspicious Location | 悪用例のある部品の、ふだんと違う場所からの読み込み | 악용 사례가 있는 구성 요소를 평소와 다른 위치에서 읽기
+Fax Service DLL Search Order Hijack | FAX のサービスによる偽の部品 (ualapi.dll) の読み込み | 팩스 서비스의 가짜 구성 요소(ualapi.dll) 읽기
+Microsoft Office DLL Sideload | 本来と違う場所からの Office の部品の読み込み | 원래와 다른 위치에서 Office 구성 요소 읽기
+Aruba Network Service Potential DLL Sideloading | Aruba の接続ソフトによる、別の場所の部品の読み込み | Aruba 접속 프로그램의 다른 위치 구성 요소 읽기
+Potential DLL Sideloading Via VMware Xfer | VMware の道具による偽の部品 (glib-2.0.dll) の読み込み | VMware 도구의 가짜 구성 요소(glib-2.0.dll) 읽기
+Unsigned Mfdetours.DLL Sideloading | 署名のない mfdetours.dll の読み込み | 서명 없는 mfdetours.dll 읽기
+DLL Search Order Hijackig Via Additional Space in Path | 空白を足した偽の Windows フォルダーへの部品の設置 | 공백을 넣은 가짜 Windows 폴더에 구성 요소 두기
+Potential DLL Sideloading Of KeyScramblerIE.DLL Via KeyScrambler.EXE | KeyScrambler による偽の部品の読み込み | KeyScrambler의 가짜 구성 요소 읽기
+Potential Edputil.DLL Sideloading | 本来と違う場所からの edputil.dll の読み込み | 원래와 다른 위치에서 edputil.dll 읽기
+DLL Sideloading by VMware Xfer Utility | 本来と違う場所での VMware の道具の起動 | 원래와 다른 위치에서 VMware 도구 실행
+Potential EACore.DLL Sideloading | 本来と違う場所からの EACore.dll の読み込み | 원래와 다른 위치에서 EACore.dll 읽기
+DLL Sideloading Of ShellChromeAPI.DLL | Windows にはもともとない ShellChromeAPI.dll の読み込み | 원래 Windows에 없는 ShellChromeAPI.dll 읽기
+Potential appverifUI.DLL Sideloading | 本来と違う場所からの appverifUI.dll の読み込み | 원래와 다른 위치에서 appverifUI.dll 읽기
+
+=== download-by-windows-tools
+File Download with Headless Browser | 画面を出さないブラウザーでのファイルの取得 | 창을 띄우지 않는 브라우저로 파일 받기
+Suspicious File Downloaded From Direct IP Via Certutil.EXE | certutil による、IP アドレスを直接指定した取得 | certutil로 IP 주소를 직접 지정해 받기
+Chromium Browser Headless Execution To Mockbin Like Site | 画面を出さないブラウザーでの、試験用サイトへの接続 | 창을 띄우지 않는 브라우저로 테스트용 사이트 접속
+Curl Download And Execute Combination | curl で取ってきて、すぐに実行する命令 | curl로 받아 바로 실행하는 명령
+File Download Via Bitsadmin To A Suspicious Target Folder | bitsadmin による、ふだんと違う場所への保存 | bitsadmin으로 평소와 다른 위치에 저장
+Suspicious File Downloaded From File-Sharing Website Via Certutil.EXE | certutil による、ファイル共有サイトからの取得 | certutil로 파일 공유 사이트에서 받기
+File Download Using Notepad++ GUP Utility | Notepad++ の更新の道具 (GUP) を使った取得 | Notepad++ 업데이트 도구(GUP)로 받기
+File Download Via Windows Defender MpCmpRun.EXE | Defender の道具 (MpCmdRun) を使った取得 | Defender 도구(MpCmdRun)로 받기
+Suspicious File Download From File Sharing Domain Via Curl.EXE | curl による、ファイル共有サイトからの取得 | curl로 파일 공유 사이트에서 받기
+File With Suspicious Extension Downloaded Via Bitsadmin | bitsadmin による、実行できる種類のファイルの取得 | bitsadmin으로 실행 가능한 종류의 파일 받기
+Suspicious Invoke-WebRequest Execution | PowerShell による、ふだんと違う場所への保存 | PowerShell로 받아 평소와 다른 위치에 저장
+Add Insecure Download Source To Winget | winget への、安全でない取得先の追加 | winget에 안전하지 않은 원본 추가
+Suspicious Download From File-Sharing Website Via Bitsadmin | bitsadmin による、ファイル共有サイトからの取得 | bitsadmin으로 파일 공유 사이트에서 받기
+PowerShell Download and Execution Cradles | PowerShell で取ってきて、そのまま実行する形 | PowerShell로 받아 그대로 실행하는 형태
+Arbitrary File Download Via IMEWDBLD.EXE | 日本語入力の部品 (IMEWDBLD) を使った取得 | 일본어 입력 구성 요소(IMEWDBLD)로 받기
+File Download And Execution Via IEExec.EXE | IEExec を使った取得と実行 | IEExec로 받아서 실행
+Suspicious Download From Direct IP Via Bitsadmin | bitsadmin による、IP アドレスを直接指定した取得 | bitsadmin으로 IP 주소를 직접 지정해 받기
+Suspicious File Download From File Sharing Domain Via Wget.EXE | wget による、ファイル共有サイトからの取得 | wget으로 파일 공유 사이트에서 받기
+Potentially Suspicious File Download From File Sharing Domain Via PowerShell.EXE | PowerShell による、ファイル共有サイトからの取得 | PowerShell로 파일 공유 사이트에서 받기
+Suspicious Curl.EXE Download | curl による、注意が必要な形の取得 | curl로 주의가 필요한 형태의 받기
+Suspicious PowerShell Download and Execute Pattern | PowerShell での取得と実行の組み合わせ | PowerShell로 받기와 실행의 조합
+Remote CHM File Download/Execution Via HH.EXE | ヘルプの道具 (hh.exe) による、外のヘルプファイルの取得 | 도움말 도구(hh.exe)로 외부 도움말 파일 받기
+Suspicious GUP Usage | 本来と違う場所での GUP の起動 | 원래와 다른 위치에서 GUP 실행
+Suspicious Desktopimgdownldr Command | ロック画面の画像を変える道具を使った取得の命令 | 잠금 화면 그림을 바꾸는 도구로 받는 명령
+Suspicious Desktopimgdownldr Target File | ロック画面の画像の場所にできた、画像ではないファイル | 잠금 화면 그림 위치에 생긴 그림이 아닌 파일
+PUA - Nimgrab Execution | ファイルを取ってくる道具 Nimgrab の起動 | 파일을 받아 오는 도구 Nimgrab 실행
+
+=== hidden-commands
+Potential CommandLine Path Traversal Via Cmd.EXE | 場所の書き方を使って、本当の命令を隠した cmd の形 | 경로 표기로 실제 명령을 숨긴 cmd 형태
+Base64 MZ Header In CommandLine | 命令の中に埋め込まれた実行ファイル | 명령 안에 들어 있는 실행 파일
+Suspicious PowerShell Parameter Substring | 短く省略した PowerShell の指定 | 짧게 줄여 쓴 PowerShell 옵션
+Obfuscated PowerShell OneLiner Execution | 文字を並べ替えて読みにくくした PowerShell の 1 行の命令 | 글자를 재배열해 읽기 어렵게 한 PowerShell 한 줄 명령
+Run PowerShell Script from ADS | ファイルの見えない部分 (ADS) からの PowerShell の実行 | 파일의 보이지 않는 부분(ADS)에서 PowerShell 실행
+PowerShell Base64 Encoded Reflective Assembly Load | 部品をメモリーに直接読み込む、隠した命令 | 구성 요소를 메모리에 직접 읽는 숨긴 명령
+PowerShell Base64 Encoded Invoke Keyword | Invoke- で始まる機能を隠した命令 | Invoke- 로 시작하는 기능을 숨긴 명령
+File In Suspicious Location Encoded To Base64 Via Certutil.EXE | certutil による、ふだんと違う場所のファイルの文字への変換 | certutil로 평소와 다른 위치의 파일을 문자로 변환
+PowerShell Base64 Encoded IEX Cmdlet | 文字を命令として動かす機能 (IEX) を隠した命令 | 문자를 명령으로 실행하는 기능(IEX)을 숨긴 명령
+Suspicious Obfuscated PowerShell Code | 読みにくくした PowerShell の命令の形 | 읽기 어렵게 한 PowerShell 명령 형태
+Suspicious Encoded And Obfuscated Reflection Assembly Load Function Call | 二重に隠した、部品を読み込む命令 | 이중으로 숨긴 구성 요소 읽기 명령
+Cmd.EXE Missing Space Characters Execution Anomaly | 空白のない、ふつうと違う cmd の書き方 | 공백이 없는 평소와 다른 cmd 표기
+Invoke-Obfuscation Via Use MSHTA | 難読化の道具 Invoke-Obfuscation の形 (mshta を使う) | 난독화 도구 Invoke-Obfuscation의 형태(mshta 사용)
+Invoke-Obfuscation CLIP+ Launcher | 難読化の道具 Invoke-Obfuscation の形 (クリップボードを使う) | 난독화 도구 Invoke-Obfuscation의 형태(클립보드 사용)
+Potential PowerShell Obfuscation Via Reversed Commands | 逆から書いて隠した PowerShell の命令 | 거꾸로 써서 숨긴 PowerShell 명령
+Suspicious PowerShell Encoded Command Patterns | 隠した命令によくある書き出し | 숨긴 명령에 자주 나오는 첫 부분
+Suspicious Encoded PowerShell Command Line | 隠した命令を渡された PowerShell | 숨긴 명령을 넘겨받은 PowerShell
+File Decoded From Base64/Hex Via Certutil.EXE | certutil による、文字からファイルへの復元 | certutil로 문자를 파일로 복원
+Potential PowerShell Obfuscation Via WCHAR/CHAR | 文字を番号で書いて隠した PowerShell の命令 | 글자를 번호로 써서 숨긴 PowerShell 명령
+Base64 Encoded PowerShell Command Detected | Base64 で隠した PowerShell の命令 | Base64로 숨긴 PowerShell 명령
+Invoke-Obfuscation VAR++ LAUNCHER OBFUSCATION | 難読化の道具 Invoke-Obfuscation の形 (変数を使う) | 난독화 도구 Invoke-Obfuscation의 형태(변수 사용)
+Suspicious File Encoded To Base64 Via Certutil.EXE | certutil による、文書や画像などの文字への変換 | certutil로 문서나 그림 등을 문자로 변환
+Malicious Base64 Encoded PowerShell Keywords in Command Lines | 隠した命令の中の、攻撃でよく使う言葉 | 숨긴 명령 속의 공격에 자주 쓰는 단어
+PowerShell Base64 Encoded FromBase64String Cmdlet | 復元の機能 (FromBase64String) を隠した命令 | 복원 기능(FromBase64String)을 숨긴 명령
+Suspicious PowerShell IEX Execution Patterns | 文字を命令として動かす PowerShell の形 | 문자를 명령으로 실행하는 PowerShell 형태
+Potential PowerShell Execution Via DLL | PowerShell を使わず、部品から PowerShell の命令を動かす形 | PowerShell 없이 구성 요소로 PowerShell 명령을 실행하는 형태
+Suspicious PowerShell Parent Process | ふだんは起動しないアプリからの PowerShell の起動 | 평소 실행하지 않는 앱에서 PowerShell 실행
+Suspicious AgentExecutor PowerShell Execution | 管理の部品 AgentExecutor による、別の場所の PowerShell の実行 | 관리 구성 요소 AgentExecutor의 다른 위치 PowerShell 실행
+Potential PowerShell Execution Policy Tampering - ProcCreation | スクリプトの実行を許す設定への変更 | 스크립트 실행을 허용하는 설정으로 변경
+Potential Powershell ReverseShell Connection | PowerShell で外とつなぎ、操作を渡す形 | PowerShell로 외부와 연결해 조작을 넘기는 형태
+Execution of Powershell Script in Public Folder | 共用フォルダーにある PowerShell スクリプトの実行 | 공용 폴더에 있는 PowerShell 스크립트 실행
+
+=== lateral-movement
+Potential DCOM InternetExplorer.Application DLL Hijack | 離れた所から Internet Explorer に読ませる偽の部品の設置 | 멀리서 Internet Explorer가 읽게 할 가짜 구성 요소 두기
+Wmiprvse Wbemcomn DLL Hijack - File | 離れた所から WMI に読ませる偽の部品の設置 | 멀리서 WMI가 읽게 할 가짜 구성 요소 두기
+Wmiprvse Wbemcomn DLL Hijack | WMI による偽の部品 (wbemcomn.dll) の読み込み | WMI의 가짜 구성 요소(wbemcomn.dll) 읽기
+Potential DCOM InternetExplorer.Application DLL Hijack - Image Load | Internet Explorer による偽の部品 (iertutil.dll) の読み込み | Internet Explorer의 가짜 구성 요소(iertutil.dll) 읽기
+HackTool - SharpMove Tool Execution | ほかのパソコンへ広がる道具 SharpMove の起動 | 다른 PC로 퍼지는 도구 SharpMove 실행
+MMC Spawning Windows Shell | 管理コンソール (mmc) から開かれた命令の画面 | 관리 콘솔(mmc)에서 열린 명령 창
+HackTool - Potential Impacket Lateral Movement Activity | Impacket でほかのパソコンに命令を送るときの形 | Impacket으로 다른 PC에 명령을 보낼 때의 형태
+PSEXEC Remote Execution File Artefact | PsExec で操作されたパソコンに残るファイル | PsExec으로 조작된 PC에 남는 파일
+Potential Excel.EXE DCOM Lateral Movement Via ActivateMicrosoftApp | 離れた所から Excel に別の Office アプリを起動させる形 | 멀리서 Excel이 다른 Office 앱을 실행하게 하는 형태
+Windows Internet Hosted WebDav Share Mount Via Net.EXE | net による、インターネット上の共有フォルダーへの接続 | net으로 인터넷의 공유 폴더에 연결
+Suspicious Redirection to Local Admin Share | 命令の結果を、管理用の共有フォルダーに書き出す形 | 명령 결과를 관리용 공유 폴더에 쓰는 형태
+HackTool - SharpWSUS/WSUSpendu Execution | 更新サーバー (WSUS) を悪用する道具の起動 | 업데이트 서버(WSUS)를 악용하는 도구 실행
+PUA - CsExec Execution | PsExec に似た道具 CsExec の起動 | PsExec과 비슷한 도구 CsExec 실행
+Potential PsExec Remote Execution | PsExec を使った、ほかのパソコンでの実行 | PsExec으로 다른 PC에서 실행
+Suspicious File Execution From Internet Hosted WebDav Share | インターネット上の共有フォルダーにあるファイルの実行 | 인터넷의 공유 폴더에 있는 파일 실행
+MMC20 Lateral Movement | 離れた所から管理コンソール (MMC20) に命令を動かさせる形 | 멀리서 관리 콘솔(MMC20)이 명령을 실행하게 하는 형태
+
+=== log-tampering
+Audit Policy Tampering Via Auditpol | auditpol による、記録の設定の変更 | auditpol로 감사 기록 설정 변경
+Sysmon Discovery Via Default Driver Altitude Using Findstr.EXE | 記録の道具 Sysmon が動いているかを探る命令 | 기록 도구 Sysmon이 실행 중인지 살피는 명령
+ETW Logging Tamper In .NET Processes Via CommandLine | .NET のアプリの記録を切る指定 | .NET 앱의 기록을 끄는 옵션
+Sysmon Driver Unloaded Via Fltmc.EXE | fltmc による Sysmon の部品の取り外し | fltmc로 Sysmon 구성 요소 내리기
+Uninstall Sysinternals Sysmon | Sysmon の削除 | Sysmon 제거
+ETW Trace Evasion Activity | Windows の細かい記録 (ETW) を止めたり消したりする命令 | Windows의 세부 기록(ETW)을 멈추거나 지우는 명령
+ShimCache Flush | アプリの起動の跡 (ShimCache) の消去 | 앱 실행 흔적(ShimCache) 삭제
+HackTool - SharpEvtMute Execution | 記録を止める道具 SharpEvtMute の起動 | 기록을 멈추는 도구 SharpEvtMute 실행
+Audit Policy Tampering Via NT Resource Kit Auditpol | 古い版の auditpol による、記録の設定の変更 | 옛 버전 auditpol로 감사 기록 설정 변경
+Potentially Suspicious Call To Win32_NTEventlogFile Class | WMI を使ったイベントログの消去や変更 | WMI로 이벤트 로그 삭제나 변경
+Suspicious Eventlog Clearing or Configuration Change Activity | イベントログの消去や設定の変更 | 이벤트 로그 삭제나 설정 변경
+Suspicious Windows Trace ETW Session Tamper Via Logman.EXE | logman による、動いている記録の停止 | logman으로 실행 중인 기록 중지
+HackTool - SysmonEnte Execution | Sysmon の記録をじゃまする道具 SysmonEnte の起動 | Sysmon 기록을 방해하는 도구 SysmonEnte 실행
+Suspicious DotNET CLR Usage Log Artifact | ふだん .NET を使わない部品に残った .NET の利用の跡 | 평소 .NET을 쓰지 않는 구성 요소에 남은 .NET 사용 흔적
+Disable Windows IIS HTTP Logging | Web サーバー (IIS) の記録の停止 | 웹 서버(IIS) 기록 끄기
+
+=== lsass-memory
+Copy .DMP/.DUMP Files From Remote Share Via Cmd.EXE | 共有フォルダーからの、メモリーの書き出しファイルのコピー | 공유 폴더에서 메모리 덤프 파일 복사
+Time Travel Debugging Utility Usage | 動作を記録する開発の道具 (ttd) の起動 | 동작을 기록하는 개발 도구(ttd) 실행
+Potential Windows Defender AV Bypass Via Dump64.EXE Rename | 書き出しの道具を dump64.exe という名前に変えた起動 | 덤프 도구 이름을 dump64.exe로 바꾼 실행
+Credential Dumping Attempt Via Svchost | svchost.exe のメモリーを読もうとする動き | svchost.exe의 메모리를 읽으려는 동작
+Renamed CreateDump Utility Execution | 名前を変えた createdump の起動 | 이름을 바꾼 createdump 실행
+HackTool - Dumpert Process Dumper Execution | LSASS を書き出す道具 Dumpert の起動 | LSASS를 덤프하는 도구 Dumpert 실행
+Potential Adplus.EXE Abuse | 調査の道具 adplus.exe を使った書き出し | 분석 도구 adplus.exe로 덤프
+HackTool - CreateMiniDump Execution | LSASS を書き出す道具 CreateMiniDump の起動 | LSASS를 덤프하는 도구 CreateMiniDump 실행
+Renamed ProcDump Execution | 名前を変えた ProcDump の起動 | 이름을 바꾼 ProcDump 실행
+LSASS Access From Potentially White-Listed Processes | 見逃されやすい名前のアプリによる LSASS の読み取り | 놓치기 쉬운 이름의 앱이 LSASS 읽기
+Process Access via TrolleyExpress Exclusion | Citrix の部品 (TrolleyExpress) の名前を使った書き出し | Citrix 구성 요소(TrolleyExpress) 이름을 쓴 덤프
+CreateDump Process Dump | createdump によるメモリーの書き出し | createdump로 메모리 덤프
+Potential LSASS Process Dump Via Procdump | ProcDump による LSASS の書き出し | ProcDump로 LSASS 덤프
+Process Memory Dump Via Comsvcs.DLL | Windows の部品 comsvcs.dll によるメモリーの書き出し | Windows 구성 요소 comsvcs.dll로 메모리 덤프
+HackTool - XORDump Execution | メモリーを書き出す道具 XORDump の起動 | 메모리를 덤프하는 도구 XORDump 실행
+LSASS Process Dump Artefact In CrashDumps Folder | エラーの記録のフォルダーにできた LSASS の書き出し | 오류 기록 폴더에 생긴 LSASS 덤프
+LSASS Process Memory Dump Creation Via Taskmgr.EXE | タスク マネージャーによる LSASS の書き出し | 작업 관리자로 LSASS 덤프
+Potential SysInternals ProcDump Evasion | ProcDump をコピーして名前を変える操作 | ProcDump를 복사해 이름을 바꾸는 동작
+Cred Dump Tools Dropped Files | パスワードを抜き取る道具が置くファイル | 비밀번호를 빼내는 도구가 두는 파일
+HackTool - Dumpert Process Dumper Default File | 道具 Dumpert が最初の設定で作るファイル | 도구 Dumpert가 기본 설정으로 만드는 파일
+LSASS Memory Access by Tool With Dump Keyword In Name | 名前に dump が入ったアプリによる LSASS の読み取り | 이름에 dump가 들어간 앱이 LSASS 읽기
+LSASS Process Memory Dump Files | LSASS を書き出したファイルの作成 | LSASS 덤프 파일 생성
+Remote LSASS Process Access Through Windows Remote Management | 離れたパソコンからの LSASS の読み取り (WinRM) | 다른 PC에서 LSASS 읽기(WinRM)
+PowerShell Get-Process LSASS | PowerShell で LSASS を指定する命令 | PowerShell에서 LSASS를 지정하는 명령
+WerFault LSASS Process Memory Dump | エラー報告の部品 (WerFault) による LSASS の書き出し | 오류 보고 구성 요소(WerFault)로 LSASS 덤프
+Potential Credential Dumping Via LSASS Process Clone | LSASS を複製して中身を読む動き | LSASS를 복제해 내용을 읽는 동작
+HackTool - HandleKatz LSASS Dumper Execution | LSASS を書き出す道具 HandleKatz の起動 | LSASS를 덤프하는 도구 HandleKatz 실행
+HackTool - Generic Process Access | 攻撃用の道具として知られる名前のアプリによる、ほかのアプリの読み取り | 공격 도구로 알려진 이름의 앱이 다른 앱 읽기
+Credential Dumping Attempt Via WerFault | WerFault.exe による LSASS のメモリーの読み取り | WerFault.exe의 LSASS 메모리 읽기
+Time Travel Debugging Utility Usage - Image | 動作を記録する開発の部品 (ttd) の読み込み | 동작을 기록하는 개발 구성 요소(ttd) 읽기
+Suspicious DumpMinitool Execution | Visual Studio の書き出しの道具 DumpMinitool の利用 | Visual Studio의 덤프 도구 DumpMinitool 사용
+Process Memory Dump via RdrLeakDiag.EXE | メモリーの調査の道具 (rdrleakdiag) による書き出し | 메모리 분석 도구(rdrleakdiag)로 덤프
+Potential Credential Dumping Attempt Via PowerShell Remote Thread | PowerShell が LSASS の中で処理を動かす動き | PowerShell이 LSASS 안에서 처리를 실행하는 동작
+LSASS Process Reconnaissance Via Findstr.EXE | 動いているアプリの一覧から LSASS を探す命令 | 실행 중인 앱 목록에서 LSASS를 찾는 명령
+LSASS Dump Keyword In CommandLine | 命令の中の、LSASS の書き出しファイルの名前 | 명령 안에 있는 LSASS 덤프 파일 이름
+
+=== mshta-and-help-files
+Diagnostic Library Sdiageng.DLL Loaded By Msdt.EXE | 診断ツール (msdt) による、診断の部品の読み込み | 진단 도구(msdt)의 진단 구성 요소 읽기
+Suspicious MSHTA Child Process | mshta から起動された命令の道具 | mshta가 실행한 명령 도구
+HTML Help HH.EXE Suspicious Child Process | ヘルプの道具 (hh.exe) から起動された命令の道具 | 도움말 도구(hh.exe)가 실행한 명령 도구
+Remote XSL Execution Via Msxsl.EXE | msxsl による、外にあるスクリプトの実行 | msxsl로 외부 스크립트 실행
+Potential Remote SquiblyTwo Technique Execution | wmic の表示の指定を使った、外のスクリプトの実行 | wmic의 표시 형식 지정으로 외부 스크립트 실행
+Remotely Hosted HTA File Executed Via Mshta.EXE | mshta による、外にあるファイルの実行 | mshta로 외부 파일 실행
+MSHTA Execution with Suspicious File Extensions | 画像や文書の拡張子を付けたファイルを mshta で実行 | 그림이나 문서 확장자를 붙인 파일을 mshta로 실행
+Suspicious Mshta.EXE Execution Patterns | mshta の、ふだんと違う起動の形 | mshta의 평소와 다른 실행 형태
+Suspicious HH.EXE Execution | hh.exe による、ふだんと違う場所のヘルプの実行 | hh.exe로 평소와 다른 위치의 도움말 실행
+Potential LethalHTA Technique Execution | 離れた所からの mshta の起動 (LethalHTA) | 멀리서 mshta 실행(LethalHTA)
+Potential Arbitrary Command Execution Using Msdt.EXE | 診断ツール (msdt) に命令を動かさせる形 | 진단 도구(msdt)가 명령을 실행하게 하는 형태
+File Creation In Suspicious Directory By Msdt.EXE | msdt による、ふだんと違う場所へのファイルの作成 | msdt가 평소와 다른 위치에 파일 생성
+Execute Pcwrun.EXE To Leverage Follina | 互換性の道具 (pcwrun) を使った Follina の弱点の利用 | 호환성 도구(pcwrun)로 Follina 약점 이용
+Suspicious MSDT Parent Process | 命令の道具から起動された診断ツール (msdt) | 명령 도구가 실행한 진단 도구(msdt)
+MSDT Execution Via Answer File | 答えのファイルを渡した診断ツール (msdt) の起動 | 응답 파일을 넘긴 진단 도구(msdt) 실행
+Sdiagnhost Calling Suspicious Child Process | 診断の部品 (sdiagnhost) から起動された命令の道具 | 진단 구성 요소(sdiagnhost)가 실행한 명령 도구
+Windows Shell/Scripting Application File Write to Suspicious Folder | 命令の道具による、共用フォルダーなどへの書き込み | 명령 도구가 공용 폴더 등에 쓰기
+WScript or CScript Dropper - File | スクリプトが、別のスクリプトのファイルを作る動き | 스크립트가 다른 스크립트 파일을 만드는 동작
+Windows Shell/Scripting Processes Spawning Suspicious Programs | スクリプトから起動された、悪用されやすい Windows の道具 | 스크립트가 실행한 악용되기 쉬운 Windows 도구
+Cscript/Wscript Uncommon Script Extension Execution | 画像や文書の拡張子を付けたスクリプトの実行 | 그림이나 문서 확장자를 붙인 스크립트 실행
+Suspicious JavaScript Execution Via Mshta.EXE | mshta に直接書いた JavaScript の実行 | mshta에 직접 쓴 JavaScript 실행
+
+=== network-reconnaissance
+Security Privileges Enumeration Via Whoami.EXE | whoami による、自分の権限の一覧 | whoami로 자신의 권한 목록 보기
+WhoAmI as Parameter | ほかのアプリに渡された whoami の命令 | 다른 앱에 넘겨진 whoami 명령
+BloodHound Collection Files | BloodHound が集めた結果のファイル | BloodHound가 모은 결과 파일
+Suspicious Reconnaissance Activity Via GatherNetworkInfo.VBS | ネットワークの情報を集める Windows のスクリプトの利用 | 네트워크 정보를 모으는 Windows 스크립트 사용
+Renamed PingCastle Binary Execution | 名前を変えた PingCastle (組織の設定の点検) の起動 | 이름을 바꾼 PingCastle(조직 설정 점검) 실행
+PUA - Crassus Execution | 強い権限を得る隙を探す道具 Crassus の起動 | 강한 권한을 얻을 틈을 찾는 도구 Crassus 실행
+PUA - Seatbelt Execution | パソコンの設定を調べる道具 Seatbelt の起動 | PC 설정을 조사하는 도구 Seatbelt 실행
+PUA - Suspicious ActiveDirectory Enumeration Via AdFind.EXE | AdFind による、組織の利用者やパソコンの一覧 | AdFind로 조직의 사용자와 PC 목록 보기
+HackTool - TruffleSnout Execution | 組織のつながりを調べる道具 TruffleSnout の起動 | 조직의 연결 관계를 조사하는 도구 TruffleSnout 실행
+PUA - AdFind Suspicious Execution | 攻撃でよく使われる指定での AdFind の起動 | 공격에 자주 쓰이는 옵션으로 AdFind 실행
+Potential Recon Activity Using DriverQuery.EXE | 入っているドライバの一覧を見る命令 | 설치된 드라이버 목록을 보는 명령
+Finger.EXE Execution | 古い問い合わせの道具 finger の起動 | 오래된 조회 도구 finger 실행
+HackTool - SharpView Execution | 組織の情報を集める道具 SharpView の起動 | 조직 정보를 모으는 도구 SharpView 실행
+HackTool - SharpLdapWhoami Execution | 自分がだれかをサーバーに尋ねる道具 SharpLdapWhoami の起動 | 자신이 누구인지 서버에 묻는 도구 SharpLdapWhoami 실행
+Renamed AdFind Execution | 名前を変えた AdFind の起動 | 이름을 바꾼 AdFind 실행
+Network Reconnaissance Activity | nslookup による、組織のサーバーの検索 | nslookup으로 조직의 서버 검색
+HackTool - SOAPHound Execution | 組織の情報を集める道具 SOAPHound の起動 | 조직 정보를 모으는 도구 SOAPHound 실행
+HackTool - Bloodhound/Sharphound Execution | 組織のつながりを調べる道具 BloodHound・SharpHound の起動 | 조직의 연결 관계를 조사하는 도구 BloodHound·SharpHound 실행
+HackTool - PurpleSharp Execution | 攻撃をまねて試す道具 PurpleSharp の起動 | 공격을 흉내 내 시험하는 도구 PurpleSharp 실행
+File Explorer Folder Opened Using Explorer Folder Shortcut Via Shell | 命令の画面からエクスプローラーを開く操作 | 명령 창에서 탐색기를 여는 동작
+
+=== office-and-mail
+DotNet CLR DLL Loaded By Scripting Applications | スクリプトを動かす道具による .NET の部品の読み込み | 스크립트 실행 도구의 .NET 구성 요소 읽기
+GAC DLL Loaded Via Office Applications | Office のアプリによる .NET の部品の読み込み | Office 앱의 .NET 구성 요소 읽기
+VBA DLL Loaded Via Office Application | Office のアプリによる、マクロを動かす部品の読み込み | Office 앱의 매크로 실행 구성 요소 읽기
+Suspicious WMIC Execution Via Office Process | Office のアプリからの、wmic を使った命令の実行 | Office 앱에서 wmic으로 명령 실행
+Suspicious Download from Office Domain | Outlook や OneNote の保管場所からの、命令でのファイルの取得 | Outlook이나 OneNote 저장 위치에서 명령으로 파일 받기
+Suspicious HWP Sub Processes | ハングル (HWP) の文書から起動された部品 (gbb.exe) | 한글(HWP) 문서가 실행한 구성 요소(gbb.exe)
+Python Function Execution Security Warning Disabled In Excel | Excel の Python 機能の警告を止める設定 | Excel의 Python 기능 경고를 끄는 설정
+Suspicious Outlook Macro Created | Outlook のマクロのファイルの作成 | Outlook 매크로 파일 생성
+Suspicious Splwow64 Without Params | 引数のない splwow64.exe (印刷の部品) の起動 | 인수 없는 splwow64.exe(인쇄 구성 요소) 실행
+Suspicious Outlook Child Process | Outlook から起動された命令の道具 | Outlook이 실행한 명령 도구
+Potential Arbitrary File Download Using Office Application | Office のアプリに URL を渡したファイルの取得 | Office 앱에 URL을 넘겨 파일 받기
+Outlook EnableUnsafeClientMailRules Setting Enabled | Outlook の、危険な自動処理を許す設定 | Outlook의 위험한 자동 처리를 허용하는 설정
+OneNote.EXE Execution of Malicious Embedded Scripts | OneNote に埋め込まれたスクリプトの実行 | OneNote에 넣어진 스크립트 실행
+Suspicious Execution From Outlook Temporary Folder | Outlook の一時フォルダーからのアプリの起動 | Outlook 임시 폴더에서 앱 실행
+Suspicious Binary In User Directory Spawned From Office Application | Office のアプリから起動された、利用者のフォルダーのアプリ | Office 앱이 실행한 사용자 폴더의 앱
+Office Macro File Creation From Suspicious Process | スクリプトを動かす道具による、マクロ付き文書の作成 | 스크립트 실행 도구가 매크로 문서 생성
+Potential Persistence Via Outlook Form | Outlook のフォームを使った居座り | Outlook 양식을 이용한 상주
+Potentially Suspicious Office Document Executed From Trusted Location | マクロが確認なしで動く場所にある文書の実行 | 매크로가 확인 없이 실행되는 위치의 문서 실행
+Suspicious File Created Via OneNote Application | OneNote から取り出された、実行できるファイル | OneNote에서 꺼낸 실행 가능한 파일
+
+=== other-windows-tools
+Use of W32tm as Timer | 時計合わせの道具 (w32tm) を使った時間待ち | 시계 맞추기 도구(w32tm)로 시간 끌기
+Execution via WorkFolders.exe | WorkFolders を使った、偽の control.exe の起動 | WorkFolders로 가짜 control.exe 실행
+Xwizard.EXE Execution From Non-Default Location | 本来と違う場所での xwizard.exe の起動 | 원래와 다른 위치에서 xwizard.exe 실행
+Wab Execution From Non Default Location | 本来と違う場所での wab.exe の起動 | 원래와 다른 위치에서 wab.exe 실행
+Potential Provisioning Registry Key Abuse For Binary Proxy Execution | 初期設定の仕組み (Provisioning) を使った命令の登録 | 초기 설정 기능(Provisioning)을 이용한 명령 등록
+Suspicious Windows Update Agent Empty Cmdline | 引数のない更新の部品 (wuauclt) の起動 | 인수 없는 업데이트 구성 요소(wuauclt) 실행
+Suspicious AddinUtil.EXE CommandLine Execution | addinutil に、ふだんと違う場所を渡す起動 | addinutil에 평소와 다른 위치를 넘겨 실행
+Wab/Wabmig Unusual Parent Or Child Processes | 連絡先の部品 (wab・wabmig) の、ふだんと違う親子関係 | 연락처 구성 요소(wab·wabmig)의 평소와 다른 부모·자식 관계
+Potential Arbitrary Code Execution Via Node.EXE | Node.js に直接書いた命令の実行 | Node.js에 직접 쓴 명령 실행
+MpiExec Lolbin | 計算用の道具 mpiexec を使ったアプリの起動 | 계산용 도구 mpiexec으로 앱 실행
+Suspicious Calculator Usage | 電卓 (calc.exe) の、ふだんと違う起動 | 계산기(calc.exe)의 평소와 다른 실행
+Visual Basic Command Line Compiler Usage | Visual Basic のコンパイラーの利用 | Visual Basic 컴파일러 사용
+Suspicious Child Process Of BgInfo.EXE | BgInfo から起動された命令の道具 | BgInfo가 실행한 명령 도구
+Uncommon Child Process Of Setres.EXE | 画面設定の道具 (setres) を使った、偽の choice の起動 | 화면 설정 도구(setres)로 가짜 choice 실행
+Suspicious CustomShellHost Execution | CustomShellHost を使った、別のアプリの起動 | CustomShellHost로 다른 앱 실행
+Potentially Suspicious GoogleUpdate Child Process | Google の更新の部品から起動された、ふだんと違うアプリ | Google 업데이트 구성 요소가 실행한 평소와 다른 앱
+Execution via stordiag.exe | 別の場所の stordiag.exe を使ったアプリの起動 | 다른 위치의 stordiag.exe로 앱 실행
+Suspicious Child Process of AspNetCompiler | ASP.NET のコンパイラーから起動されたアプリ | ASP.NET 컴파일러가 실행한 앱
+Potentially Suspicious ASP.NET Compilation Via AspNetCompiler | ASP.NET のコンパイラーに、ふだんと違う場所を渡す起動 | ASP.NET 컴파일러에 평소와 다른 위치를 넘겨 실행
+Uncommon FileSystem Load Attempt By Format.com | format に、知らない形式の部品を読ませる指定 | format이 모르는 형식의 구성 요소를 읽게 하는 옵션
+Potential Signing Bypass Via Windows Developer Features | 署名のないアプリを入れられる開発者用の設定への変更 | 서명 없는 앱을 설치할 수 있는 개발자 설정으로 변경
+RemoteFXvGPUDisablement Abuse Via AtomicTestHarnesses | 試験の道具による RemoteFX の部品の利用 | 테스트 도구의 RemoteFX 구성 요소 이용
+Proxy Execution Via Wuauclt.EXE | 更新の部品 (wuauclt) に、別の DLL を読ませる形 | 업데이트 구성 요소(wuauclt)가 다른 DLL을 읽게 하는 형태
+Csc.EXE Execution Form Potentially Suspicious Parent | Office やスクリプトから起動された C# のコンパイラー | Office나 스크립트가 실행한 C# 컴파일러
+Remote Thread Creation Ttdinject.exe Proxy | 開発の道具 ttdinject が、ほかのアプリの中で処理を動かす動き | 개발 도구 ttdinject가 다른 앱 안에서 처리를 실행하는 동작
+Potential Manage-bde.wsf Abuse To Proxy Execution | 暗号化の管理スクリプト (manage-bde.wsf) を使った命令の実行 | 암호화 관리 스크립트(manage-bde.wsf)로 명령 실행
+Cab File Extraction Via Wusa.EXE From Potentially Suspicious Paths | wusa による、ふだんと違う場所での圧縮ファイルの展開 | wusa로 평소와 다른 위치에서 압축 풀기
+PrintBrm ZIP Creation of Extraction | プリンターの移行の道具 (PrintBrm) を使った圧縮や展開 | 프린터 이전 도구(PrintBrm)로 압축·풀기
+Devtoolslauncher.exe Executes Specified Binary | devtoolslauncher を使ったアプリの起動 | devtoolslauncher로 앱 실행
+OpenWith.exe Executes Specified Binary | OpenWith.exe を使ったアプリの起動 | OpenWith.exe로 앱 실행
+Suspicious Creation with Colorcpl | 色の設定の道具 (colorcpl) による、関係のないファイルの作成 | 색 설정 도구(colorcpl)가 관계없는 파일 생성
+ImagingDevices Unusual Parent/Child Processes | 画像機器の部品 (ImagingDevices) の、ふだんと違う親子関係 | 이미징 장치 구성 요소(ImagingDevices)의 평소와 다른 부모·자식 관계
+Suspicious Provlaunch.EXE Child Process | 初期設定の部品 (provlaunch) から起動された命令の道具 | 초기 설정 구성 요소(provlaunch)가 실행한 명령 도구
+
+=== password-theft-tools
+HackTool - CrackMapExec Execution Patterns | 攻撃ツール CrackMapExec が命令を動かすときの形 | 공격 도구 CrackMapExec이 명령을 실행할 때의 형태
+HackTool - KrbRelayUp Execution | 認証の弱点で強い権限を得る道具 KrbRelayUp の起動 | 인증 약점으로 강한 권한을 얻는 도구 KrbRelayUp 실행
+RestrictedAdminMode Registry Value Tampering - ProcCreation | パスワードなしの遠隔ログインに使われる設定 (RestrictedAdmin) の変更 | 비밀번호 없는 원격 로그인에 쓰이는 설정(RestrictedAdmin) 변경
+HackTool - Hashcat Password Cracker Execution | パスワードを割り出す道具 Hashcat の起動 | 비밀번호를 알아내는 도구 Hashcat 실행
+HackTool - RemoteKrbRelay SMB Relay Secrets Dump Module Indicators | 道具 RemoteKrbRelay がパスワード情報を書き出すファイル | 도구 RemoteKrbRelay가 비밀번호 정보를 내보내는 파일
+HackTool - CrackMapExec Execution | 攻撃ツール CrackMapExec の起動 | 공격 도구 CrackMapExec 실행
+DSInternals Suspicious PowerShell Cmdlets | 組織のパスワード情報を扱う道具 DSInternals の命令 | 조직의 비밀번호 정보를 다루는 도구 DSInternals의 명령
+HackTool - Impacket Tools Execution | 攻撃の道具集 Impacket の起動 | 공격 도구 모음 Impacket 실행
+Potential SMB Relay Attack Tool Execution | 認証を横取りする道具 (PetitPotam・Responder など) の起動 | 인증을 가로채는 도구(PetitPotam·Responder 등) 실행
+HackTool - Certipy Execution | 証明書サービスの隙を突く道具 Certipy の起動 | 인증서 서비스의 틈을 노리는 도구 Certipy 실행
+Potential NTLM Coercion Via Certutil.EXE | certutil を使って、外の相手に認証の情報を送らせる形 | certutil로 외부 상대에게 인증 정보를 보내게 하는 형태
+HackTool - CrackMapExec PowerShell Obfuscation | CrackMapExec が使う、読みにくくした PowerShell | CrackMapExec이 쓰는 읽기 어렵게 한 PowerShell
+HackTool - CrackMapExec File Indicators | CrackMapExec が一時フォルダーに作るファイル | CrackMapExec이 임시 폴더에 만드는 파일
+HackTool - Certify Execution | 証明書サービスの隙を探す道具 Certify の起動 | 인증서 서비스의 틈을 찾는 도구 Certify 실행
+HackTool - SecurityXploded Execution | 保存したパスワードを取り出す SecurityXploded の道具の起動 | 저장된 비밀번호를 꺼내는 SecurityXploded 도구 실행
+HackTool - Windows Credential Editor (WCE) Execution | パスワード情報を取り出す道具 WCE の起動 | 비밀번호 정보를 꺼내는 도구 WCE 실행
+HackTool - Rubeus Execution | Kerberos の認証を悪用する道具 Rubeus の起動 | Kerberos 인증을 악용하는 도구 Rubeus 실행
+Enable LM Hash Storage - ProcCreation | 割り出しやすい古い形 (LM) でパスワードを保管する設定 | 알아내기 쉬운 옛 형식(LM)으로 비밀번호를 보관하는 설정
+HackTool - Mimikatz Kirbi File Creation | Mimikatz が作る認証のチケットのファイル (.kirbi) | Mimikatz가 만드는 인증 티켓 파일(.kirbi)
+HackTool - Pypykatz Credentials Dumping Activity | Python 版の Mimikatz (pypykatz) の実行 | Python판 Mimikatz(pypykatz) 실행
+HackTool - Mimikatz Execution | パスワードを抜き取る道具 Mimikatz の起動 | 비밀번호를 빼내는 도구 Mimikatz 실행
+HackTool - RemoteKrbRelay Execution | 離れた所から認証を悪用する道具 RemoteKrbRelay の起動 | 멀리서 인증을 악용하는 도구 RemoteKrbRelay 실행
+HackTool - Hydra Password Bruteforce Execution | パスワードを総当たりで試す道具 Hydra の起動 | 비밀번호를 무차별 대입하는 도구 Hydra 실행
+HackTool - SafetyKatz Execution | 改造された Mimikatz (SafetyKatz) の起動 | 개조된 Mimikatz(SafetyKatz) 실행
+HackTool - Inveigh Execution | ネットワークの認証を横取りする道具 Inveigh の起動 | 네트워크 인증을 가로채는 도구 Inveigh 실행
+Potential Credential Dumping Attempt Using New NetworkProvider - CLI | ログインのパスワードを受け取る部品の登録 | 로그인 비밀번호를 받는 구성 요소 등록
+HackTool - Inveigh Execution Artefacts | 道具 Inveigh が残すファイル | 도구 Inveigh가 남기는 파일
+Suspicious NTLM Authentication on the Printer Spooler Service | 印刷のサービスを使って、認証の情報を送らせる動き | 인쇄 서비스로 인증 정보를 보내게 하는 동작
+HackTool - SharpDPAPI Execution | Windows が守っているパスワードを取り出す道具 SharpDPAPI の起動 | Windows가 보호하는 비밀번호를 꺼내는 도구 SharpDPAPI 실행
+HackTool - NPPSpy Hacktool Usage | ログインのパスワードを盗む道具 NPPSpy のファイル | 로그인 비밀번호를 훔치는 도구 NPPSpy의 파일
+HackTool - ADCSPwn Execution | 証明書サービスを使って権限を上げる道具 ADCSPwn の起動 | 인증서 서비스로 권한을 올리는 도구 ADCSPwn 실행
+HackTool - WinPwn Execution | 攻撃の機能を集めた PowerShell の道具 WinPwn の起動 | 공격 기능을 모은 PowerShell 도구 WinPwn 실행
+HackTool - SafetyKatz Dump Indicator | SafetyKatz が作る書き出しファイル | SafetyKatz가 만드는 덤프 파일
+HackTool - KrbRelay Execution | 認証を中継して悪用する道具 KrbRelay の起動 | 인증을 중계해 악용하는 도구 KrbRelay 실행
+HackTool - CrackMapExec Process Patterns | CrackMapExec がパスワードを書き出すときの形 | CrackMapExec이 비밀번호를 덤프할 때의 형태
+
+=== privilege-escalation
+HackTool - SysmonEOP Execution | Sysmon の弱点で強い権限を得る道具 SysmonEOP の起動 | Sysmon의 약점으로 강한 권한을 얻는 도구 SysmonEOP 실행
+Potential Privilege Escalation To LOCAL SYSTEM | SYSTEM 権限で命令の画面を開く指定 | SYSTEM 권한으로 명령 창을 여는 옵션
+HackTool - PPID Spoofing SelectMyParent Tool Execution | 起動した親を偽る道具 SelectMyParent の起動 | 부모 프로세스를 속이는 도구 SelectMyParent 실행
+Suspicious Interactive PowerShell as SYSTEM | SYSTEM 権限で PowerShell を手で操作した跡 | SYSTEM 권한으로 PowerShell을 직접 조작한 흔적
+HackTool - Powerup Write Hijack DLL | 道具 PowerUp が作る、権限を得るためのファイル | 도구 PowerUp이 만드는 권한 획득용 파일
+HackTool - LocalPotato Execution | Windows の弱点で強い権限を得る道具 LocalPotato の起動 | Windows 약점으로 강한 권한을 얻는 도구 LocalPotato 실행
+PUA - NSudo Execution | 強い権限でアプリを動かす道具 NSudo の起動 | 강한 권한으로 앱을 실행하는 도구 NSudo 실행
+PsExec/PAExec Escalation to LOCAL SYSTEM | PsExec・PAExec による SYSTEM 権限での実行 | PsExec·PAExec으로 SYSTEM 권한 실행
+Regedit as Trusted Installer | Windows の部品と同じ権限でのレジストリ エディターの起動 | Windows 구성 요소와 같은 권한으로 레지스트리 편집기 실행
+PUA - RunXCmd Execution | 強い権限でアプリを動かす道具 RunXCmd の起動 | 강한 권한으로 앱을 실행하는 도구 RunXCmd 실행
+HackTool - winPEAS Execution | 強い権限を得る隙を探す道具 winPEAS の起動 | 강한 권한을 얻을 틈을 찾는 도구 winPEAS 실행
+Privilege Escalation via Named Pipe Impersonation | 通信の口 (名前付きパイプ) を使った、強い権限のなりすまし | 명명된 파이프를 이용한 강한 권한 가장
+PUA - Wsudo Suspicious Execution | 強い権限でアプリを動かす道具 Wsudo の起動 | 강한 권한으로 앱을 실행하는 도구 Wsudo 실행
+HackTool - SharpUp PrivEsc Tool Execution | 強い権限を得る隙を探す道具 SharpUp の起動 | 강한 권한을 얻을 틈을 찾는 도구 SharpUp 실행
+PUA - NirCmd Execution As LOCAL SYSTEM | NirCmd による SYSTEM 権限での実行 | NirCmd로 SYSTEM 권한 실행
+HackTool - CoercedPotato Execution | Windows の弱点で強い権限を得る道具 CoercedPotato の起動 | Windows 약점으로 강한 권한을 얻는 도구 CoercedPotato 실행
+HackTool - SharpImpersonation Execution | ほかの利用者になりすます道具 SharpImpersonation の起動 | 다른 사용자로 가장하는 도구 SharpImpersonation 실행
+PUA - AdvancedRun Suspicious Execution | AdvancedRun による、強い権限での実行 | AdvancedRun으로 강한 권한 실행
+PDF File Created By RegEdit.EXE | レジストリ エディターによる PDF の作成 (印刷の弱点の利用) | 레지스트리 편집기의 PDF 생성(인쇄 약점 이용)
+
+=== regsvr32-and-rundll32
+Rundll32 Execution Without CommandLine Parameters | 何も渡されていない rundll32 の起動 | 아무것도 넘기지 않은 rundll32 실행
+Suspicious Rundll32 Invoking Inline VBScript | rundll32 に直接書いた VBScript の実行 | rundll32에 직접 쓴 VBScript 실행
+Potential Renamed Rundll32 Execution | 名前を変えた rundll32 とみられる起動 | 이름을 바꾼 rundll32로 보이는 실행
+Mshtml.DLL RunHTMLApplication Suspicious Usage | Web の部品 (mshtml) を使ったスクリプトの実行 | 웹 구성 요소(mshtml)를 쓴 스크립트 실행
+Rundll32 Execution Without Parameters | 引数のない rundll32 の起動 | 인수 없는 rundll32 실행
+Rundll32 UNC Path Execution | 共有フォルダーにある部品の、rundll32 での実行 | 공유 폴더에 있는 구성 요소를 rundll32로 실행
+Suspicious DLL Loaded via CertOC.EXE | certoc による、ふだんと違う場所の部品の読み込み | certoc으로 평소와 다른 위치의 구성 요소 읽기
+Suspicious Advpack Call Via Rundll32.EXE | advpack の機能を使った命令の実行 | advpack 기능으로 명령 실행
+Suspicious Control Panel DLL Load | コントロール パネルを通した部品の読み込み | 제어판을 통한 구성 요소 읽기
+Rundll32 Registered COM Objects | 登録された部品 (COM) の番号を指定した rundll32 の起動 | 등록된 구성 요소(COM) 번호를 지정한 rundll32 실행
+Regsvr32 DLL Execution With Suspicious File Extension | 画像などの拡張子を付けた部品の、regsvr32 での実行 | 그림 등의 확장자를 붙인 구성 요소를 regsvr32로 실행
+System Control Panel Item Loaded From Uncommon Location | コントロール パネルの部品の、本来と違う場所からの読み込み | 제어판 구성 요소를 원래와 다른 위치에서 읽기
+Suspicious Response File Execution Via Odbcconf.EXE | odbcconf に、ふつうと違う種類の設定ファイルを渡す起動 | odbcconf에 평소와 다른 종류의 설정 파일을 넘겨 실행
+Potentially Suspicious Regsvr32 HTTP IP Pattern | regsvr32 による、IP アドレスを直接指定した読み込み | regsvr32로 IP 주소를 직접 지정해 읽기
+Regsvr32 Execution From Highly Suspicious Location | ふだん部品を置かない場所での regsvr32 の実行 | 평소 구성 요소를 두지 않는 위치에서 regsvr32 실행
+Shell32 DLL Execution in Suspicious Directory | shell32.dll を使った、一時フォルダーなどのファイルの実行 | shell32.dll로 임시 폴더 등의 파일 실행
+Odbcconf.EXE Suspicious DLL Location | odbcconf による、ふだんと違う場所の部品の読み込み | odbcconf로 평소와 다른 위치의 구성 요소 읽기
+Potentially Suspicious Child Process Of Regsvr32 | regsvr32 から起動された命令の道具 | regsvr32가 실행한 명령 도구
+Suspicious Regsvr32 Execution From Remote Share | 共有フォルダーにある部品の、regsvr32 での実行 | 공유 폴더에 있는 구성 요소를 regsvr32로 실행
+Potentially Suspicious DLL Registered Via Odbcconf.EXE | odbcconf による、DLL でない名前の部品の登録 | odbcconf로 DLL이 아닌 이름의 구성 요소 등록
+RunDLL32 Spawning Explorer | rundll32 から起動されたエクスプローラー | rundll32가 실행한 탐색기
+Suspicious Driver/DLL Installation Via Odbcconf.EXE | odbcconf による、DLL でない名前のドライバの登録 | odbcconf로 DLL이 아닌 이름의 드라이버 등록
+Suspicious Usage Of ShellExec_RunDLL | ShellExec_RunDLL を使った命令の実行 | ShellExec_RunDLL로 명령 실행
+
+=== remote-desktop-abuse
+Remote Access Tool - ScreenConnect Server Web Shell Execution | 遠隔操作ソフト ScreenConnect のサーバーから起動された命令 | 원격 제어 프로그램 ScreenConnect 서버가 실행한 명령
+RDP Connection Allowed Via Netsh.EXE | netsh による、リモートデスクトップの通信の許可 | netsh로 원격 데스크톱 통신 허용
+Potential Tampering With RDP Related Registry Keys Via Reg.EXE | reg による、リモートデスクトップの設定の変更 | reg로 원격 데스크톱 설정 변경
+Hijack Legit RDP Session to Move Laterally | ほかの人のリモートデスクトップの画面の乗っ取り | 다른 사람의 원격 데스크톱 세션 가로채기
+Potential MSTSC Shadowing Activity | 本人の同意なしで画面を見るための指定 | 본인 동의 없이 화면을 보기 위한 옵션
+Suspicious Mstsc.EXE Execution With Local RDP File | ふだんと違う場所の接続ファイル (.rdp) を使った接続 | 평소와 다른 위치의 접속 파일(.rdp)로 접속
+Suspicious RDP Redirect Using TSCON | tscon によるリモートデスクトップの接続の切り替え | tscon으로 원격 데스크톱 세션 전환
+.RDP File Created By Uncommon Application | ブラウザーやメールなどによる接続ファイル (.rdp) の作成 | 브라우저나 메일 등이 접속 파일(.rdp) 생성
+Mstsc.EXE Execution From Uncommon Parent | ブラウザーやメールから起動されたリモートデスクトップ | 브라우저나 메일에서 실행된 원격 데스크톱
+Remote Access Tool - Anydesk Execution From Suspicious Folder | ふだんと違う場所からの AnyDesk の起動 | 평소와 다른 위치에서 AnyDesk 실행
+Remote Access Tool - AnyDesk Silent Installation | 画面を出さない AnyDesk のインストール | 화면 없이 AnyDesk 설치
+Suspicious Binary Writes Via AnyDesk | AnyDesk を通した実行ファイルの受け取り | AnyDesk를 통한 실행 파일 받기
+Suspicious UltraVNC Execution | UltraVNC の、攻撃で使われた形の起動 | 공격에 쓰인 형태의 UltraVNC 실행
+
+=== saved-passwords
+Potential Reconnaissance For Cached Credentials Via Cmdkey.EXE | Windows が覚えている接続先のパスワードの一覧 (cmdkey) | Windows가 기억하는 접속 비밀번호 목록(cmdkey)
+SQLite Chromium Profile Data DB Access | Chrome などの保存ファイルを sqlite で読む操作 | Chrome 등의 저장 파일을 sqlite로 읽기
+Suspicious Chromium Browser Instance Executed With Custom Extension | 命令の道具から、拡張機能を指定して起動されたブラウザー | 명령 도구가 확장 기능을 지정해 실행한 브라우저
+Microsoft IIS Service Account Password Dumped | Web サーバー (IIS) のアカウントのパスワードの表示 | 웹 서버(IIS) 계정의 비밀번호 표시
+Potential Data Stealing Via Chromium Headless Debugging | 画面を出さないブラウザーを外から操作する指定 | 창을 띄우지 않는 브라우저를 외부에서 조작하는 옵션
+SQLite Firefox Profile Data DB Access | Firefox の保存ファイルを sqlite で読む操作 | Firefox의 저장 파일을 sqlite로 읽기
+Remote Thread Created In KeePass.EXE | パスワード管理ソフト KeePass の中で処理を動かす動き | 비밀번호 관리 프로그램 KeePass 안에서 처리를 실행하는 동작
+Findstr GPP Passwords | 組織の設定ファイルに残るパスワードの検索 | 조직 설정 파일에 남은 비밀번호 검색
+Microsoft IIS Connection Strings Decryption | Web サーバー (IIS) の接続パスワードの復号 | 웹 서버(IIS)의 접속 비밀번호 복호화
+Suspicious Key Manager Access | rundll32 による、保存したパスワードの画面の表示 | rundll32로 저장된 비밀번호 화면 열기
+VeeamBackup Database Credentials Dump Via Sqlcmd.EXE | バックアップソフト Veeam の保存パスワードの取り出し | 백업 프로그램 Veeam의 저장된 비밀번호 꺼내기
+Remote Thread Creation In Mstsc.Exe From Suspicious Location | リモートデスクトップのアプリの中で処理を動かす動き | 원격 데스크톱 앱 안에서 처리를 실행하는 동작
+
+=== scheduled-tasks
+Suspicious Modification Of Scheduled Tasks | 登録済みのタスクを、ふだんと違う場所のファイルに変える操作 | 등록된 작업을 평소와 다른 위치의 파일로 변경
+Delete All Scheduled Tasks | すべてのタスクの削除 | 모든 예약 작업 삭제
+Suspicious Schtasks Schedule Types | ログイン時や起動時などに動くタスクの登録 | 로그인이나 시작 때 실행되는 작업 등록
+Suspicious Scheduled Task Creation Involving Temp Folder | 一時フォルダーのファイルを動かすタスクの登録 | 임시 폴더의 파일을 실행하는 작업 등록
+HackTool - Default PowerSploit/Empire Scheduled Task Creation | 攻撃ツール PowerSploit・Empire の初期設定のタスク登録 | 공격 도구 PowerSploit·Empire의 기본 설정 작업 등록
+Interactive AT Job | 古い at 命令による、画面を操作できるタスクの登録 | 오래된 at 명령으로 화면을 조작할 수 있는 작업 등록
+Suspicious Scheduled Task Write to System32 Tasks | ふだんと違うアプリによる、タスクの保管場所への書き込み | 평소와 다른 앱이 작업 보관 위치에 쓰기
+Schtasks Creation Or Modification With SYSTEM Privileges | SYSTEM 権限で動くタスクの登録や変更 | SYSTEM 권한으로 실행되는 작업 등록이나 변경
+Schtasks From Suspicious Folders | ふだんと違う場所のファイルを動かすタスクの登録 | 평소와 다른 위치의 파일을 실행하는 작업 등록
+Uncommon One Time Only Scheduled Task At 00:00 | 0 時に 1 回だけスクリプトを動かすタスクの登録 | 0시에 한 번만 스크립트를 실행하는 작업 등록
+Disable Important Scheduled Task | バックアップや更新などの大事なタスクの停止 | 백업이나 업데이트 등 중요한 작업 중지
+Scheduled Task Executing Encoded Payload from Registry | レジストリに隠した命令を動かすタスクの登録 | 레지스트리에 숨긴 명령을 실행하는 작업 등록
+Suspicious Schtasks Execution AppData Folder | AppData のアプリを SYSTEM 権限で動かすタスクの登録 | AppData의 앱을 SYSTEM 권한으로 실행하는 작업 등록
+Tasks Folder Evasion | タスクのフォルダーを使って見つかりにくくする操作 | 작업 폴더를 이용해 찾기 어렵게 하는 동작
+Delete Important Scheduled Task | バックアップや更新などの大事なタスクの削除 | 백업이나 업데이트 등 중요한 작업 삭제
+Suspicious Command Patterns In Scheduled Task Creation | 注意が必要な命令を動かすタスクの登録 | 주의가 필요한 명령을 실행하는 작업 등록
+
+=== startup-persistence
+Uncommon Userinit Child Process | ログインの部品 (userinit) から起動された、ふだんと違うアプリ | 로그인 구성 요소(userinit)가 실행한 평소와 다른 앱
+Suspicious Get-Variable.exe Creation | PowerShell が誤って動かす名前 (Get-Variable.exe) のファイルの作成 | PowerShell이 잘못 실행하는 이름(Get-Variable.exe)의 파일 생성
+Potential Persistence Via Logon Scripts - CommandLine | ログインのときに動くスクリプトの登録 | 로그인할 때 실행되는 스크립트 등록
+Suspicious Persistence Via VMwareToolBoxCmd.EXE VM State Change Script | VMware の状態が変わるときに動くスクリプトの登録 | VMware 상태가 바뀔 때 실행되는 스크립트 등록
+HackTool - SharPersist Execution | 居座るための道具 SharPersist の起動 | 상주용 도구 SharPersist 실행
+Suspicious Startup Folder Persistence | スタートアップへの、スクリプトや部品の設置 | 시작프로그램에 스크립트나 구성 요소 두기
+UEFI Persistence Via Wpbbin - ProcessCreation | パソコン本体のソフト (UEFI) から置かれるアプリ (wpbbin) の起動 | UEFI가 두는 앱(wpbbin) 실행
+VMToolsd Suspicious Child Process | VMware の部品から起動された命令の道具 | VMware 구성 요소가 실행한 명령 도구
+Potential Startup Shortcut Persistence Via PowerShell.EXE | PowerShell による、スタートアップへのショートカットの作成 | PowerShell로 시작프로그램에 바로 가기 생성
+Potential RipZip Attack on Startup Folder | 圧縮ファイルの展開による、スタートアップへの設置 | 압축 풀기로 시작프로그램에 파일 두기
+Suspicious Debugger Registration Cmdline | ログイン画面の補助機能に、別のアプリを結びつける登録 | 로그인 화면의 접근성 기능에 다른 앱을 연결하는 등록
+Change Default File Association To Executable Via Assoc | ファイルの種類を、実行ファイルに結びつける変更 | 파일 종류를 실행 파일에 연결하는 변경
+Reg Add Suspicious Paths | 起動やログインにかかわるレジストリへの追加 | 시작이나 로그인에 관련된 레지스트리에 추가
+UEFI Persistence Via Wpbbin - FileCreation | UEFI から置かれるファイル (wpbbin.exe) の作成 | UEFI가 두는 파일(wpbbin.exe) 생성
+Suspicious GrpConv Execution | 古い部品 (grpconv) を使った登録の実行 | 오래된 구성 요소(grpconv)로 등록 실행
+
+=== tunneling
+Renamed Plink Execution | 名前を変えた plink (通信の転送) の起動 | 이름을 바꾼 plink(통신 전달) 실행
+Renamed Visual Studio Code Tunnel Execution | 名前を変えた Visual Studio Code のトンネルの起動 | 이름을 바꾼 Visual Studio Code 터널 실행
+PUA - Fast Reverse Proxy (FRP) Execution | 抜け道を作る道具 frp の起動 | 샛길을 만드는 도구 frp 실행
+Tor Client/Browser Execution | 身元を隠して通信する Tor の起動 | 신원을 숨기고 통신하는 Tor 실행
+PUA - NPS Tunneling Tool Execution | 抜け道を作る道具 NPS の起動 | 샛길을 만드는 도구 NPS 실행
+RDP Port Forwarding Rule Added Via Netsh.EXE | netsh による、リモートデスクトップの通信の転送 | netsh로 원격 데스크톱 통신 전달
+PUA - Chisel Tunneling Tool Execution | 抜け道を作る道具 Chisel の起動 | 샛길을 만드는 도구 Chisel 실행
+DNS Exfiltration and Tunneling Tools Execution | DNS の通信に紛れて抜け道を作る道具 iodine の起動 | DNS 통신에 숨어 샛길을 만드는 도구 iodine 실행
+HackTool - SharpChisel Execution | 抜け道を作る道具 SharpChisel の起動 | 샛길을 만드는 도구 SharpChisel 실행
+Renamed VsCode Code Tunnel Execution - File Indicator | 名前を変えた Visual Studio Code が作る、トンネルの設定ファイル | 이름을 바꾼 Visual Studio Code가 만드는 터널 설정 파일
+PUA- IOX Tunneling Tool Execution | 抜け道を作る道具 IOX の起動 | 샛길을 만드는 도구 IOX 실행
+Renamed Cloudflared.EXE Execution | 名前を変えた cloudflared (Cloudflare Tunnel) の起動 | 이름을 바꾼 cloudflared(Cloudflare Tunnel) 실행
+PUA - Netcat Suspicious Execution | 通信をつなぐ道具 netcat の起動 | 통신을 잇는 도구 netcat 실행
+PUA - Ngrok Execution | 抜け道を作るサービス ngrok の起動 | 샛길을 만드는 서비스 ngrok 실행
+PUA - 3Proxy Execution | 通信を中継する道具 3proxy の起動 | 통신을 중계하는 도구 3proxy 실행
+Potential RDP Tunneling Via Plink | plink による、リモートデスクトップの通信の転送 | plink로 원격 데스크톱 통신 전달
+HackTool - Htran/NATBypass Execution | 通信を転送する道具 htran・NATBypass の起動 | 통신을 전달하는 도구 htran·NATBypass 실행
+Potential RDP Tunneling Via SSH | ssh による、リモートデスクトップの通信の転送 | ssh로 원격 데스크톱 통신 전달
+
+=== uac-bypass
+Potential Privilege Escalation Attempt Via .Exe.Local Technique | .local フォルダーを使った、確認画面の部品のすり替え | .local 폴더로 확인 화면의 구성 요소 바꿔치기
+UAC Bypass Abusing Winsat Path Parsing - File | 性能の測定の道具 (WinSAT) を使った回避で残るファイル | 성능 측정 도구(WinSAT)를 이용한 우회로 남는 파일
+UAC Bypass Using Event Viewer RecentViews | イベント ビューアーの履歴を使った回避の命令 | 이벤트 뷰어의 기록을 이용한 우회 명령
+HackTool - Empire PowerShell UAC Bypass | 攻撃ツール Empire の回避の形 | 공격 도구 Empire의 우회 형태
+UAC Bypass Using MSConfig Token Modification - File | MSConfig を使った回避で残るファイル | MSConfig를 이용한 우회로 남는 파일
+UAC Bypass Using IDiagnostic Profile - File | 診断の機能を使った回避で System32 に置かれる部品 | 진단 기능을 이용한 우회로 System32에 놓이는 구성 요소
+TrustedPath UAC Bypass Pattern | 空白を足した偽の Windows フォルダーからの起動 | 공백을 넣은 가짜 Windows 폴더에서 실행
+Explorer NOUACCHECK Flag | 確認をしない指定でのエクスプローラーの起動 | 확인을 하지 않는 옵션으로 탐색기 실행
+UAC Bypass Using Consent and Comctl32 - File | 確認画面 (consent) の部品をすり替える回避のファイル | 확인 화면(consent)의 구성 요소를 바꾸는 우회 파일
+UAC Bypass Using EventVwr | イベント ビューアーの履歴を書き換える回避 | 이벤트 뷰어의 기록을 바꾸는 우회
+UAC Bypass Using Windows Media Player - File | Windows Media Player を使った回避で残るファイル | Windows Media Player를 이용한 우회로 남는 파일
+CMSTP Execution Process Creation | 接続設定の道具 (cmstp) から起動されたアプリ | 연결 설정 도구(cmstp)가 실행한 앱
+Bypass UAC via Fodhelper.exe | fodhelper.exe を使った回避 | fodhelper.exe를 이용한 우회
+UAC Bypass Using NTFS Reparse Point - File | フォルダーのつなぎ替えを使った回避で残るファイル | 폴더 연결 바꾸기를 이용한 우회로 남는 파일
+UAC Bypass Using .NET Code Profiler on MMC | .NET の測定の機能と管理コンソールを使った回避 | .NET 측정 기능과 관리 콘솔을 이용한 우회
+UAC Bypass Using Iscsicpl - ImageLoad | iscsicpl による偽の部品の読み込み | iscsicpl의 가짜 구성 요소 읽기
+UAC Bypass With Fake DLL | dism による偽の部品の読み込み | dism의 가짜 구성 요소 읽기
+UAC Bypass Using IEInstal - File | Internet Explorer の追加の道具を使った回避で残るファイル | Internet Explorer 추가 기능 설치 도구를 이용한 우회로 남는 파일
+Potentially Suspicious Event Viewer Child Process | イベント ビューアーから起動された、ふだんと違うアプリ | 이벤트 뷰어가 실행한 평소와 다른 앱
+HackTool - UACMe Akagi Execution | 回避の方法を集めた道具 UACMe (Akagi) の起動 | 우회 방법을 모은 도구 UACMe(Akagi) 실행
+Bypass UAC via WSReset.exe | WSReset.exe を使った回避 | WSReset.exe를 이용한 우회
+Bypass UAC via CMSTP | cmstp を使った回避の命令 | cmstp를 이용한 우회 명령
+
+=== vulnerable-drivers
+LiveKD Driver Creation By Uncommon Process | ふだんと違うアプリによる LiveKD のドライバの作成 | 평소와 다른 앱이 LiveKD 드라이버 생성
+Vulnerable WinRing0 Driver Load | 弱点のあるドライバ WinRing0 の読み込み | 약점이 있는 드라이버 WinRing0 읽기
+Vulnerable HackSys Extreme Vulnerable Driver Load | 練習用に弱点を持たせたドライバ (HEVD) の読み込み | 연습용으로 약점을 넣은 드라이버(HEVD) 읽기
+Driver Load From A Temporary Directory | 一時フォルダーからのドライバの読み込み | 임시 폴더에서 드라이버 읽기
+WinDivert Driver Load | 通信を横から扱えるドライバ WinDivert の読み込み | 통신을 중간에서 다룰 수 있는 드라이버 WinDivert 읽기
+PUA - Process Hacker Driver Load | Process Hacker のドライバの読み込み | Process Hacker의 드라이버 읽기
+Suspicious Kernel Dump Using Dtrace | DTrace による、Windows の深い所のメモリーの書き出し | DTrace로 Windows 커널 메모리 덤프
+Suspicious Rundll32 Activity Invoking Sys File | rundll32 にドライバのファイルを渡す起動 | rundll32에 드라이버 파일을 넘겨 실행
+LiveKD Kernel Memory Dump File Created | LiveKD が作る、深い所のメモリーの書き出しファイル | LiveKD가 만드는 커널 메모리 덤프 파일
+HackTool - GMER Rootkit Detector and Remover Execution | 深い所を直接操作する道具 GMER の起動 | 커널을 직접 다루는 도구 GMER 실행
+HackTool - PowerTool Execution | 深い所を直接操作する道具 PowerTool の起動 | 커널을 직접 다루는 도구 PowerTool 실행
+Kernel Memory Dump Via LiveKD | LiveKD による、深い所のメモリーの書き出し | LiveKD로 커널 메모리 덤프
+Process Explorer Driver Creation By Non-Sysinternals Binary | ほかのアプリによる Process Explorer のドライバの作成 | 다른 앱이 Process Explorer 드라이버 생성
+HackTool - PCHunter Execution | 深い所を直接操作する道具 PCHunter の起動 | 커널을 직접 다루는 도구 PCHunter 실행
+
+=== web-server-intrusion
+Suspicious IIS Module Registration | Web サーバー (IIS) から命令で追加された部品 | 웹 서버(IIS)에서 명령으로 추가된 모듈
+Suspicious Processes Spawned by Java.EXE | Java のアプリから起動された命令の道具 | Java 앱이 실행한 명령 도구
+Suspicious Serv-U Process Pattern | ファイル転送サーバー Serv-U から起動された命令の道具 | 파일 전송 서버 Serv-U가 실행한 명령 도구
+Suspicious Processes Spawned by WinRM | 離れた管理の仕組み (WinRM) から起動された命令の道具 | 원격 관리 기능(WinRM)이 실행한 명령 도구
+ManageEngine Endpoint Central Dctask64.EXE Potential Abuse | ManageEngine の部品 (dctask64) を使った命令の実行 | ManageEngine 구성 요소(dctask64)로 명령 실행
+Suspicious MSExchangeMailboxReplication ASPX Write | メールサーバーの部品による Web ページ (.aspx) の書き出し | 메일 서버 구성 요소가 웹 페이지(.aspx) 생성
+PowerShell Web Access Feature Enabled Via DISM | Web から PowerShell を使える機能の追加 | 웹에서 PowerShell을 쓰는 기능 추가
+Suspicious Child Process Of SQL Server | データベース (SQL Server) から起動された命令の道具 | 데이터베이스(SQL Server)가 실행한 명령 도구
+Suspicious Shells Spawn by Java Utility Keytool | Java の鍵の道具 (keytool) から起動された命令の道具 | Java 키 도구(keytool)가 실행한 명령 도구
+Unusual Child Process of dns.exe | DNS サーバーから起動された、ふだんと違うアプリ | DNS 서버가 실행한 평소와 다른 앱
+Uncommon File Creation By Mysql Daemon Process | データベース (MySQL) による、実行できるファイルの作成 | 데이터베이스(MySQL)가 실행 가능한 파일 생성
+Suspicious Child Process Of Manage Engine ServiceDesk | ManageEngine ServiceDesk から起動された命令の道具 | ManageEngine ServiceDesk가 실행한 명령 도구
+New DNS ServerLevelPluginDll Installed Via Dnscmd.EXE | DNS サーバーに読み込ませる部品の登録 | DNS 서버가 읽게 할 구성 요소 등록
+Webshell Tool Reconnaissance Activity | Web サーバーから、使える道具があるかを調べる命令 | 웹 서버에서 쓸 수 있는 도구를 살피는 명령
+Chopper Webshell Process Pattern | Web シェル (Chopper) が命令を動かすときの形 | 웹 셸(Chopper)이 명령을 실행할 때의 형태
+
+=== windows-services
+Creation Exe for Service with Unquoted Path | 引用符のない場所の指定を狙った program.exe の作成 | 따옴표 없는 경로를 노린 program.exe 생성
+Service DACL Abuse To Hide Services Via Sc.EXE | sc による、サービスを一覧から隠す設定 | sc로 서비스를 목록에서 숨기는 설정
+Suspicious Service DACL Modification Via Set-Service Cmdlet | PowerShell による、サービスのアクセス権の変更 | PowerShell로 서비스 접근 권한 변경
+Service Registry Key Deleted Via Reg.EXE | reg による、サービスの登録の削除 | reg로 서비스 등록 삭제
+Suspicious Service Path Modification | サービスの動かすファイルを、命令の道具に変える操作 | 서비스가 실행하는 파일을 명령 도구로 변경
+Suspicious New Service Creation | 命令の道具などを動かす、新しいサービスの登録 | 명령 도구 등을 실행하는 새 서비스 등록
+Abuse of Service Permissions to Hide Services Via Set-Service | PowerShell による、サービスを一覧から隠す設定 | PowerShell로 서비스를 목록에서 숨기는 설정
+Allow Service Access Using Security Descriptor Tampering Via Sc.EXE | sc による、サービスの操作を広く許す設定 | sc로 서비스 조작을 넓게 허용하는 설정
+Suspicious Service Binary Directory | ふだんと違う場所にあるサービスの起動 | 평소와 다른 위치에 있는 서비스 실행
+Deny Service Access Using Security Descriptor Tampering Via Sc.EXE | sc による、サービスの操作を拒む設定 | sc로 서비스 조작을 거부하는 설정
+
+=== wmi-abuse
+HackTool - Wmiexec Default Powershell Command | 道具 wmiexec が PowerShell に付ける決まった指定 | 도구 wmiexec이 PowerShell에 붙이는 정해진 옵션
+WMI Persistence - Command Line Event Consumer | 合図で命令を動かす WMI の部品の読み込み | 신호에 따라 명령을 실행하는 WMI 구성 요소 읽기
+PowerShell Base64 Encoded WMI Classes | WMI の機能の名前を隠した PowerShell の命令 | WMI 기능 이름을 숨긴 PowerShell 명령
+Potential Suspicious Mofcomp Execution | 命令の道具からの mofcomp (WMI への登録) の起動 | 명령 도구에서 mofcomp(WMI 등록) 실행
+WMI Persistence - Script Event Consumer File Write | WMI のスクリプトの部品によるファイルの作成 | WMI 스크립트 구성 요소의 파일 생성
+Suspicious Process Created Via Wmic.EXE | wmic による、命令の道具の起動 | wmic으로 명령 도구 실행
+WMI Backdoor Exchange Transport Agent | メールサーバー (Exchange) の配送の部品から起動されたアプリ | 메일 서버(Exchange)의 전송 구성 요소가 실행한 앱
+Suspicious WmiPrvSE Child Process | WMI の部品 (WmiPrvSE) から起動された命令の道具 | WMI 구성 요소(WmiPrvSE)가 실행한 명령 도구
+NewActiveScriptEventConsumer Creation Attempt via Wmic.EXE | wmic による、合図で動くスクリプトの登録 | wmic으로 신호에 따라 실행되는 스크립트 등록
+Script Event Consumer Spawning Process | WMI のスクリプトの部品から起動された命令の道具 | WMI 스크립트 구성 요소가 실행한 명령 도구

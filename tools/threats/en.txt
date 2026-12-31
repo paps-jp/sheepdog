@@ -1,0 +1,421 @@
+# The pages /threats/<name> in English (tools/threat_pages.py reads this). The letters: see ja.txt.
+
+=== office-and-mail
+T: Malware that starts from a mail attachment, Word or Excel
+S: Mail attachments and documents
+L: A document that looks like an invoice or a message is opened, and malware runs from it. This is a common way into companies and schools.
+H: When “Enable Content” is pressed, an automatic command in the document (a macro) runs. It quietly starts another app, which fetches the malware.
+H: Some documents need no macro. They get the reader to press a file placed in OneNote, or use a weakness in the old equation editor.
+N: Macros made for work may start other apps too. Check whether the document has been in use for a long time.
+X: It does not judge whether a mail is genuine.
+C: Watched: an Office app as the parent process of a command prompt, PowerShell, wscript or mshta. Reading documents hardly ever causes this.
+C: Changes to macro settings, trusted locations, Outlook's VbaProject.OTM and forms stay after the document is closed, and serve as a foothold.
+K: The Office app that was the parent, and the name and place of the open document
+K: The command that ran, and where it connected right after
+K: Other people who received the same document
+
+=== disguised-files
+T: Malware disguised as a document: double extensions and fake icons
+S: Disguised files
+L: An app gets a name like “invoice.pdf.exe” so that it is taken for a document. Windows hides the last part of the name, so it looks like one.
+H: The name may have .pdf or .docx in the middle, a character that reverses the direction of the text, or the file may come inside a disk image (.iso).
+H: Once running, it takes the name of a Windows component or sits in a folder nobody looks at.
+N: Updates and installers often run from a temporary folder. Think back to whether you installed something at that time.
+X: It does not decide whether a file is safe before you open it.
+C: Watched: double extensions, the right-to-left override character (U+202E), svchost.exe or msiexec.exe outside System32, and programs started from folders that imitate the Recycle Bin.
+C: Files inside an ISO or another image may lack the mark that says they came from the internet, and then Windows may show no warning.
+K: The full path of the file and the publisher in its signature
+K: The app that put the file there (browser, mail, archiver)
+K: Whether the real component of that name is in its proper place
+
+=== mshta-and-help-files
+T: Attacks that use mshta, help files and scripts
+S: mshta and scripts
+L: Tools that come with Windows for running scripts are made to read commands from the internet. The tools are genuine, so antivirus software may miss it.
+H: mshta is a Windows component that runs simple web screens. Attackers make it open their page, for example with a fake “verify you are human” screen that asks you to paste a command.
+H: Help files (.chm) and the Windows diagnostic tool (msdt) have been used in the same way.
+N: Old business systems and printer tools sometimes use scripts. Check whether your organization handed it out.
+X: It cannot stop a command that you pasted and ran yourself before it runs.
+C: Watched: mshta.exe started with a URL, mshta.exe, hh.exe or msdt.exe starting a shell, and wscript.exe reading a file whose extension is not a script's.
+C: The form with IT_BrowseForFile in msdt became known in 2022 as “Follina” (CVE-2022-30190). Updated PCs no longer have this weakness.
+K: The URL in the command, and the file it fetched
+K: The parent process (browser, Office, Explorer)
+K: Whether something was pasted into the Run dialog just before
+
+=== download-by-windows-tools
+T: How certutil and bitsadmin are used to fetch malware
+S: Downloads by Windows tools
+L: Attackers fetch malware with tools that Windows already has, such as certutil and bitsadmin.
+H: The first part that gets in is made to be hard to notice. The main part is fetched later, not with a browser but with tools meant for certificates or file transfer.
+H: Public file sharing sites are often used to hold it, because that traffic blends in with ordinary work.
+N: Developers and automatic installers fetch files with curl and PowerShell. The address it came from usually tells you.
+X: It does not look into the contents of the traffic or of the fetched file.
+C: Watched: urlcache, verifyctl and URL of certutil, transfer and addfile of bitsadmin, curl, wget, and DownloadString or Invoke-WebRequest in PowerShell.
+C: An IP address instead of a name, a file sharing site, and saving to a temporary or public folder are the combinations to look at first.
+K: The address it was fetched from, and where it was saved
+K: Whether the saved file was run afterwards
+K: The parent process of the tool
+
+=== web-server-intrusion
+T: Attacks on server weaknesses, and web shells
+S: Break-ins on servers
+L: Attackers use a weakness of a server that faces the internet to get in, and then run commands on it from outside.
+H: They use web or mail servers that were not updated. Once in, they leave a page that takes commands (a web shell) so that they can come back at any time.
+H: Nobody sits in front of a server, so this can go unnoticed for a long time.
+N: Management tools and scheduled jobs on the server also run commands. Ask the company that looks after the server.
+X: It does not find or fix the weakness of the server itself. Keep the server updated.
+C: Watched: w3wp.exe, java.exe, sqlservr.exe, dns.exe, php-cgi.exe and other server processes starting a shell or commands that look around.
+C: Also recorded: IIS modules being added, .aspx files written by an Exchange component, and programs written by MySQL.
+K: The commands the server process started, and the account it ran as
+K: New .aspx, .php or .jsp files in the public folders
+K: The access log of the web server at that time
+
+=== hidden-commands
+T: Encoded PowerShell commands (-enc): what they mean
+S: Hidden commands
+L: PowerShell is a useful tool that comes with Windows. Attackers hand it commands turned into an unreadable form, to hide what they do.
+H: Commands are turned into rows of letters (Base64), cut up and put together again, or run without a window. Some leave no file at all.
+H: When you find one, it is not clear at once what it did. The attackers want that time.
+N: Management software and installers use the same form to pass long commands correctly. Look at which app started it.
+X: It cannot turn every hidden command back into a readable one.
+C: Watched: -EncodedCommand and its short forms, Base64 pieces of IEX, Invoke, FromBase64String and Reflection.Assembly, and hiding by character codes or reversed text.
+C: certutil decode and encode, running from alternate data streams and changes of the execution policy are in this group too.
+K: The decoded command (decode it in an environment made for analysis)
+K: The parent process, and options such as -WindowStyle Hidden
+K: The PowerShell log (event ID 4104), if it is on
+
+=== regsvr32-and-rundll32
+T: How rundll32 and regsvr32 are abused
+S: rundll32 and regsvr32
+L: rundll32 and regsvr32 are genuine tools that call parts of Windows. Attackers hand them a part that is malware.
+H: The malware is made as a component (DLL) and loaded by rundll32. The list of programs shows only rundll32 of Windows, so it looks ordinary.
+H: regsvr32 can also be made to read a script from the internet.
+N: rundll32 runs when you just open printer settings or the Control Panel. That it ran is not a problem. Look at where the part it loaded is.
+X: It does not judge from its contents whether a loaded component is malware.
+C: Watched: rundll32 without arguments, loading from a shared folder, DLLs with the extension of a picture, and ShellExec_RunDLL with comspec or iex.
+C: REGSVR and response files of odbcconf, LoadDLL of certoc, and Control Panel items (.cpl) belong to the same family.
+K: The full path and signature of the DLL
+K: The function called, or only a number (#1)
+K: The child processes of rundll32, and where it connected
+
+=== other-windows-tools
+T: Attacks with genuine Windows tools (LOLBins)
+S: Abuse of Windows tools
+L: Windows holds many tools that few people know. Attackers make one of them run the malware for them.
+H: What starts is a trusted part of Windows, so measures that stop unknown apps are easier to pass. This is called Living off the Land.
+H: The tools are ones you do not see in everyday work. That such a tool suddenly ran is itself a clue.
+N: Windows updates, tools of the PC maker and software development use them too. See whether the time matches some work that was done.
+X: It does not make the tools unusable, because Windows needs them.
+C: Watched: wuauclt, provlaunch, CustomShellHost, diagnostic tools other than msdt, and compilers such as csc and vbc with an unusual parent or place.
+C: xwizard or wab running outside its proper folder may have been brought along to load another DLL.
+K: Where the tool ran, and where it belongs
+K: The settings file or DLL it was given
+K: Whether the same tool ordinarily runs on other PCs
+
+=== dll-sideloading
+T: DLL sideloading: a genuine app made to load malware
+S: Swapped components (DLL)
+L: A false component (DLL) with the right name is put next to a genuine, signed app, and the app loads it.
+H: Apps look for the components they need in their own folder first. If a false one is there, the genuine app runs the malware.
+H: The running app is a proper one, so its name and signature tell you nothing.
+N: Portable apps and old software keep components in their own folder. See whether the app is installed in an ordinary place.
+X: It cannot judge every component that genuine apps load.
+C: Watched: DLLs that belong in System32 or a product's folder being loaded from elsewhere. The names are those with known cases of abuse.
+C: A “Windows ” folder with a space at the end and .exe.local folders are covered too.
+K: The place and signature of the DLL and of the app
+K: When the app and the DLL were put there
+K: Whether the app was copied to an unusual place
+
+=== wmi-abuse
+T: WMI abuse: how to read wmic and WmiPrvSE
+S: Abuse of WMI
+L: WMI is the part of Windows for asking about and changing the state of a PC. Attackers use it both to run commands and to stay hidden.
+H: When an app is started with the tool wmic, it is harder to see where it was started from. Commands can also be sent to other PCs.
+H: A command can be tied to a signal such as “when the PC starts” or “at this time”, so that it stays without a file in a visible place.
+N: PC management software and maintenance tools use WMI a lot. Check whether you have such software.
+X: It does not list every command registered in WMI.
+C: Watched: wmic process call create, child processes of WmiPrvSE.exe, scrcons.exe, loading of wbemcons.dll, and mofcomp.
+C: Staying is done with an event filter and a consumer, typically ActiveScriptEventConsumer or CommandLineEventConsumer.
+K: Filters, consumers and bindings in root\subscription
+K: Processes started by WmiPrvSE.exe
+K: Whether there was a connection from another PC
+
+=== attack-frameworks
+T: Traces left by attack tools such as Cobalt Strike
+S: Attack tools
+L: Tools made for testing break-ins are used in real attacks too: Cobalt Strike, Sliver, Empire and others.
+H: Once running, the tool contacts its owner at intervals and carries out the commands it gets. It can take passwords and spread to other PCs.
+H: The tools are often changed, but the way they give commands or hide in other apps may leave habits behind.
+N: If a company is testing your security, the same activity appears. If no test was planned, look into it at once.
+X: It cannot tell every changed tool.
+C: Watched: signs of well-known use, such as dllhost without arguments, wermgr outside System32, services.exe writing to a named pipe, and rundll32 calling StartW.
+C: Injection with mavinject, launch options left at their defaults and typing mistakes of the operator are clues too.
+K: Connections to the outside at regular intervals
+K: Windows components without arguments, and their parent
+K: Connections to other PCs at the same time
+
+=== scheduled-tasks
+T: How to find a suspicious scheduled task
+S: Scheduled tasks
+L: Malware is registered in the Windows feature that runs apps at set times (Task Scheduler). Even after it is removed, it starts again.
+H: It gets a name like “Update” or “Check” and runs at every sign-in or every few minutes, sometimes with strong rights.
+H: Other attacks stop or delete important tasks, such as those for backup or antivirus.
+N: Browsers, printer software and many other apps use tasks. The place and the publisher of the file they run help to tell them apart.
+X: It does not judge whether the tasks already there are all safe.
+C: Watched: create, change and delete of schtasks combined with user or temporary folders, scripts and SYSTEM rights.
+C: Writing directly to System32\Tasks and the interactive mode of the old at command are recorded too.
+K: The task's name, command, trigger and account
+K: Its definition in System32\Tasks, and when it was made
+K: The process that registered it
+
+=== startup-persistence
+T: Malware that runs at startup: where to look
+S: Startup entries
+L: Malware is made to run every time the PC is turned on or somebody signs in.
+H: A file is put in the Startup folder, a Windows setting (the registry) is written, or a command is added to the sign-in.
+H: Some change which app opens a kind of file, so that opening an ordinary file runs the malware.
+N: Chat and sync apps register themselves too. See whether the name matches an app you installed recently.
+X: It does not remove startup entries by itself.
+C: Watched: scripts and DLLs written to the Startup folder, Run keys, Winlogon, UserInitMprLogonScript and child processes of userinit.exe.
+C: Rare forms are recorded too: wpbbin.exe placed by UEFI, VMware state scripts, and name hijacking such as Get-Variable.exe.
+K: The registered command and the signature of the file
+K: The app that wrote it
+K: Both the Startup folder of all users and that of the user
+
+=== windows-services
+T: Suspicious Windows services, and how they are hidden
+S: Services
+L: A service is an app that keeps running in the background even when nobody is signed in. Attackers register malware as one, with strong rights.
+H: Besides making a new service, they may change which file an existing service runs.
+H: They may also change the rights of a service so that it is not listed, or so that even an administrator cannot stop it.
+N: Installing and updating apps adds services. Check whether something was installed at that time.
+X: It does not bring hidden services back into view.
+C: Watched: binPath of sc create or sc config with a shell or a user's folder, and access rights changed with sdset or Set-Service.
+C: C:\Program.exe made for unquoted paths, deleted registry keys of services, and services running from public folders are recorded too.
+K: ImagePath, account and creation time of the service
+K: Denied rights (D;;) shown by sc sdshow
+K: Event ID 7045 (a service was installed) in the Windows log
+
+=== backdoor-accounts
+T: An administrator account you do not know
+S: Added users and back doors
+L: Attackers make a user of their own, or a back door on the sign-in screen. Even after passwords are changed, they can come back.
+H: They make a new user and add it to the administrators or to those who may use remote desktop. The name looks like staff or like a part of Windows.
+H: “Sticky Keys” or “Magnifier” on the sign-in screen can be replaced by a window that takes commands. The PC can then be used without signing in.
+N: Users are also added when somebody joins or when a company sets up the PC. Ask who did the setup.
+X: It does not delete the added user by itself.
+C: Watched: users added with net user and net localgroup, accounts that never expire, and additions to groups such as Remote Desktop Users.
+C: Also: replaced sethc.exe, utilman.exe or osk.exe, debuggers in Image File Execution Options, and shells started by winlogon.exe.
+K: Members of Administrators and Remote Desktop Users
+K: Event IDs 4720 (user created) and 4732 (added to a group)
+K: Whether sethc.exe and the others still have Microsoft's signature
+
+=== uac-bypass
+T: UAC bypass: administrator rights without the question
+S: Skipping the confirmation
+L: Windows asks “Do you want to allow this app to make changes?” before important changes. This technique gets administrator rights without that question.
+H: Some parts of Windows run as administrator without asking. Attackers change the settings or files such a part reads, so that it runs their malware.
+H: Nothing appears on the screen, so the user has no chance to notice.
+N: This hardly ever happens in ordinary use. Security tests and automation tools may do it.
+X: It does not stop the bypass on the spot.
+C: Watched: child processes of fodhelper, eventvwr, wsreset, cmstp, iscsicpl and WinSAT, and swapped DLLs or files that they read.
+C: False folders with a space, such as “C:\Windows \System32”, and the tool UACMe are covered too.
+K: Child processes of the parts that elevate by themselves
+K: Changes in HKCU\Software\Classes just before
+K: Whether the user is in the Administrators group
+
+=== privilege-escalation
+T: Privilege escalation: from ordinary user to administrator
+S: Gaining stronger rights
+L: Malware that has just got in can do only so much. It tries to get rights strong enough to control the whole PC.
+H: It uses weaknesses of Windows or apps, tools that look for wrong settings, or pretends to be an app with strong rights.
+H: With those rights it can stop antivirus software or take everybody's passwords.
+N: People who look after PCs use tools such as PsExec and NSudo. Ask who used it and for what.
+X: It cannot fix weaknesses of Windows or apps. Updates are the best measure.
+C: Watched: names and arguments of tools that look around (winPEAS, SharpUp), that impersonate (CoercedPotato, LocalPotato) and that run apps as SYSTEM or TrustedInstaller.
+C: Impersonation through named pipes and PowerShell history in the SYSTEM profile are recorded too.
+K: Where the account changed to SYSTEM
+K: The user who started the tool, and where it was
+K: Missing updates
+
+=== vulnerable-drivers
+T: Bring your own vulnerable driver (BYOVD) attacks
+S: Drivers with weaknesses
+L: Drivers run at the deepest level of Windows. Attackers bring a genuine driver that has a weakness and use it to stop security software.
+H: Drivers need a signature. Some drivers of old products have both a genuine signature and a weakness, and are loaded to gain control from the deepest level.
+H: Ransomware attacks have used this to stop security software before encrypting files.
+N: Games, temperature monitors and tools for devices may use the same kind of driver. See whether it matches software you have.
+X: It does not stop a driver from being loaded on the spot.
+C: Watched: names of drivers with known cases of abuse, and drivers loaded from unusual places such as temporary folders.
+C: Kernel memory written out with LiveKD or DTrace, and tools that work on the kernel such as GMER, PCHunter and PowerTool, are covered too.
+K: The hash of the driver, compared with public lists such as LOLDrivers
+K: The service that registered it, and the app that put it there
+K: Whether the vulnerable driver blocklist of Windows is on
+
+=== lsass-memory
+T: LSASS dumping: how passwords are taken from memory
+S: Passwords from memory (LSASS)
+L: Windows keeps password information of signed-in people in a part called LSASS. Attackers write out its memory and take it away.
+H: They use genuine administration tools or parts of Windows to write the memory to a file, and read it at leisure on their own PC.
+H: If an administrator's password is taken, other PCs and servers are open to them too.
+N: Writing out the memory of an app happens in development and support. LSASS is not normally the target.
+X: It cannot take back passwords that were already stolen.
+C: Watched: memory read access to lsass.exe, MiniDump of comsvcs.dll, and dumps by procdump, createdump, rdrleakdiag, WerFault and others.
+C: Renamed tools are found by their arguments (-ma and so on) and the names of the files they make (lsass.dmp and so on).
+K: The process that opened lsass.exe, and its rights (GrantedAccess)
+K: Where the .dmp file is, and signs that it was sent out
+K: Every account that was signed in on that PC
+
+=== active-directory-database
+T: Theft of SAM and NTDS.dit: everybody's passwords
+S: The files that hold passwords
+L: Windows keeps password information in certain files. On an organization's server, one file holds it for everybody. Attackers take the whole file.
+H: The file is in use and cannot normally be copied. So they use backup features (shadow copies) or commands that export settings.
+H: If the server's file is taken, everybody in the organization has to change passwords.
+N: Proper server backups handle the same files. See whether the time and the tool match your backup.
+X: It cannot make stolen password information useless.
+C: Watched: SAM, SECURITY and SYSTEM saved with reg save, copies from shadow copies, ntds.dit being created, and extraction with wbadmin, print or esentutl.
+C: Exports of the domain's DPAPI backup key and certificates are recorded by the form of the file names.
+K: Where the file was written, and whether it was compressed or sent
+K: The account that ran commands on the domain controller
+K: If theft is suspected, changing the krbtgt password twice
+
+=== password-theft-tools
+T: Mimikatz and other password theft tools: what to do
+S: Password theft tools
+L: There are tools that take passwords, guess them, or let somebody pretend to be you. Mimikatz is the best known.
+H: Stolen password information can sometimes be used to sign in even when the password itself is not known. With an administrator's, it spreads through the organization.
+H: Other tools catch passwords as they travel through the same network.
+N: Apart from security tests, no ordinary work uses these. If one is found, look into it at once.
+X: It may miss tools whose name and use were changed.
+C: Watched: names, arguments and files of Mimikatz, Rubeus, Certify, Certipy, Impacket, CrackMapExec, Inveigh, KrbRelay and others.
+C: Changes of NoLMHash and DisableRestrictedAdmin, added NetworkProviders, and authentication forced through the print spooler are recorded too.
+K: The account that ran the tool, and sign-ins at that time
+K: A sudden rise of Kerberos ticket requests (event ID 4769)
+K: Certificates you do not know from the certificate service
+
+=== saved-passwords
+T: How passwords saved in the browser are stolen
+S: Saved passwords
+L: Passwords that the browser remembers and sessions that stay signed in (cookies) are stolen together. Much information-stealing malware goes for these first.
+H: The malware reads the files where the browser keeps them and sends them out. With a stolen cookie, a signed-in session may be used without the password.
+H: Password managers and the passwords Windows remembers for connections are targets too.
+N: Moving to a new browser and backup software read the same files. Check whether somebody did that at the time.
+X: It cannot protect passwords that were already read. Changing them quickly is what matters.
+C: Watched: processes other than the browser reading Login Data, Cookies or logins.json of Chrome, Edge, Firefox and others.
+C: Headless starts with the debugging port open, injection into KeePass, cmdkey lists and searches for cpassword in group policy are recorded too.
+K: The process that read the files, and its signature
+K: How many browsers were read in a short time
+K: The sign-in history of services that may be affected
+
+=== defender-tampering
+T: Microsoft Defender turned off by itself? It may be an attack
+S: Stopping antivirus software
+L: Before running the real malware, attackers try to stop the antivirus software that is in their way.
+H: They turn off features of Defender with commands, add the malware's folder to the places it does not check, or remove other security software.
+H: Some change the settings of Safe Mode so that security software does not run.
+N: Defender turns itself off when you install another antivirus app. Business software may add places that are not checked.
+X: It does not turn the stopped antivirus software on again by itself.
+C: Watched: Set-MpPreference, Add-MpPreference and Remove-MpPreference, changes to Defender's registry and services, deleted definitions, and AMSI bypass.
+C: Commands that remove or stop other products, tools such as EDRSilencer, SafeBoot keys, root certificates and firewall permissions are covered too.
+K: The exclusions shown by Get-MpPreference
+K: Event IDs 5001 (real-time protection off) and 5007 (settings changed) of Defender
+K: Apps that ran while it was off
+
+=== log-tampering
+T: Missing event logs: attacks that erase the evidence
+S: Erasing the records
+L: Windows records sign-ins and apps that start. Attackers erase or stop these records so that nobody can look into it later.
+H: Besides commands that erase a whole log, there are settings that stop recording from then on. Web server logs may be stopped too.
+H: A sudden gap in the records is itself a clue that something happened.
+N: Cleaning software and the first setup of a PC may erase logs. Check whether somebody did such work.
+X: It cannot bring erased Windows logs back.
+C: Watched: cl and sl of wevtutil, changes with auditpol, ETW sessions stopped with logman, and Sysmon being removed or its driver unloaded.
+C: Environment variables that turn off ETW in .NET, clearing of ShimCache and stopping of IIS logs are recorded too.
+K: Event IDs 1102 and 104 (a log was cleared)
+K: What happened before and after the gap
+K: Records kept elsewhere (the admin page of sheepdog, the firewall)
+
+=== network-reconnaissance
+T: Reconnaissance: commands that look around inside your network
+S: Looking around the network
+L: Attackers who got in look around the network to decide where to go next: who the administrators are, and where the servers are.
+H: They type a series of Windows commands, or use tools that collect how users and PCs of the organization are related.
+H: Noticed at this stage, the attack may be stopped before it reaches important servers.
+N: Network administrators use the same commands and tools. Look closer when they run on the PC of somebody who does not normally use them.
+X: These commands are hard to tell from ordinary use, so most are only recorded.
+C: Watched: names, arguments and files of BloodHound, SharpHound, SOAPHound, AdFind, Seatbelt, SharpView and others.
+C: whoami /priv, driverquery, gatherNetworkInfo.vbs and nslookup searches for domain controllers are recorded too.
+K: whoami, net and nltest run one after another
+K: Files with results (.zip and .json of BloodHound)
+K: The usual work of the account that ran them
+
+=== lateral-movement
+T: Lateral movement: from one PC to the others
+S: Spreading to other PCs
+L: From the first PC, attackers spread to other PCs and servers. This is where the damage of ransomware becomes large.
+H: They use stolen passwords with Windows features that send commands to other PCs, or with administration tools (PsExec).
+H: The tools are those administrators use, so who used them and when is what tells the difference.
+N: Organizations that manage PCs together use PsExec and shared folders every day. Ask the person in charge.
+X: It cannot see inside PCs that do not have sheepdog.
+C: Watched: PSEXESVC and .key files, DCOM through mmc.exe or excel.exe, output written to admin shares, and the form of commands from Impacket.
+C: Replaced wbemcomn.dll or iertutil.dll means a file was placed from afar to be loaded by WMI or DCOM.
+K: Sign-ins from other PCs (event ID 4624, types 3 and 10)
+K: Writes to ADMIN$ and C$
+K: How many PCs one account entered in a short time
+
+=== remote-desktop-abuse
+T: Abuse of Remote Desktop and remote control software
+S: Abuse of remote control
+L: Handy features for using a PC from elsewhere are also used for attacks. The attacker can do the same as somebody sitting in front of it.
+H: They sign in to Remote Desktop with a stolen password, pose as support to have remote control software installed, or send a connection file (.rdp) by mail.
+H: Once in, they may install such software quietly so that they can come back.
+N: It may be used for working from home or for maintenance. Deciding which software is allowed makes this easier to tell.
+X: It does not make all remote control software unusable.
+C: Watched: remote control software starting, silent installation of AnyDesk or starts from unusual places, and shells started by ScreenConnect.
+C: Firewall and registry changes that allow Remote Desktop, shadowing without consent and sessions taken over with tscon are recorded too.
+K: The connection log of the software, and the other side's ID
+K: Whether port 3389 is open to the internet
+K: Where .rdp files opened from a browser or mail connect to
+
+=== tunneling
+T: Tunnels with ngrok or frp: a way in past the firewall
+S: Tunnels
+L: Attackers make a tunnel from a PC inside to the outside, and come in through it past the firewall.
+H: A firewall stops connections from outside. So a PC inside is made to connect out, and that path is used the other way round.
+H: Genuine tools for developers, such as ngrok, Cloudflare Tunnel and the tunnel of Visual Studio Code, are often used.
+N: Developers use them to show their work. If one runs on the PC of somebody who does not develop software, check it.
+X: It does not look into the traffic to find tunnels.
+C: Watched: names such as frp, chisel, nps, iox, 3proxy, htran, netcat and iodine, and port 3389 forwarded with plink or ssh.
+C: Renamed cloudflared, Visual Studio Code tunnels and plink are found by their arguments. portproxy of netsh is covered too.
+K: Connections to the outside that stay open for a long time
+K: The address and ports in the settings file
+K: The output of netsh interface portproxy show all
+
+=== data-exfiltration
+T: Signs of data theft: large archives and uploads
+S: Taking data out
+L: More attacks steal data before encrypting it, to threaten: pay, or we publish it.
+H: Files are collected, compressed with a password and sent to cloud storage. Whole mailboxes may be exported too.
+H: This page also covers malware that uses your PC to mine crypto assets. It shows as a slow PC and a higher electricity bill.
+N: Backups and exchanging files with partners also compress and send. Check where it was sent and when.
+X: It cannot take back files that were sent, or look into them.
+C: Watched: rar with -hp (which hides names too), recursive compression, rclone, gpg, and uploads with PowerShell or curl.
+C: New-MailboxExportRequest of Exchange and arguments of mining software (stratum, --donate-level) are recorded too.
+K: When and where large archives were made
+K: The destination in the settings of rclone
+K: The amount sent, as recorded by the router or firewall
+
+=== backup-deletion
+T: Deleted backups (vssadmin): a sign that ransomware is coming
+S: Deleting backups
+L: Much ransomware deletes backups before it makes files unreadable. Noticed here, there may be time to act before it spreads.
+H: Windows may keep earlier states of files as “shadow copies”. Attackers delete them with tools that Windows already has, such as vssadmin and wmic.
+H: Then they turn off the repair feature for failed starts. The tools are genuine, so looking for malware files hardly helps.
+N: Changing backup software or freeing disk space may use the same commands. Check whether somebody did such work that day.
+X: It cannot bring back deleted backups or files that can no longer be read.
+C: Watched: vssadmin delete shadows, wmic shadowcopy delete, Win32_ShadowCopy in WMI, wbadmin delete, and recoveryenabled or bootstatuspolicy of bcdedit.
+C: Loading of RstrtMgr.dll, which makes apps close files, and deletion of the change journal with fsutil may appear around the encryption.
+K: Files whose name or extension changed at that time
+K: The account that ran the command, and the parent process
+K: The date of the last backup kept elsewhere

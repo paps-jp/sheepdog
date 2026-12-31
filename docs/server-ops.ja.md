@@ -488,6 +488,9 @@ PC ごとの「検出の履歴」にも同じものが出ます (`app/attention.
 
 - ページを足すとき: `pages/` にテンプレートを置き、`pages.json` に 1 件足し、題と説明の訳を `lang/` に入れる。
 - 読みもののページ (`/edr`、`/organizations`) は `article.html` を使い、本文は `pages/<id>/<言語>.html` に置く。
+- 攻撃の手口のページ (`/threats` と、その下の 30 ページ) は `python tools/threat_pages.py` が作る。`pages/threats/` は直接直さず、
+  `tools/threats/` の文 (言語ごと) と `rules.txt` (Sigma の定義 1 件に 1 行) を直して作り直す。決まりを足したり消したりしたときも作り直す
+  (`smoke_test.py` が、作り直していないことを見つける)。
 - **言語なしのアドレスが、日本語のページの正式なアドレスです** (英語は `?lang=en`、韓国語は `?lang=ko`)。検索ロボットは
   言語を伝えてこないので、そのときは日本語を返します (`app/i18n.py` の `FIRST`)。ページの中のリンクは
   `{{ to("/manual") }}` と書く (`_links.html`)。`?lang=` で来た人が、その言語のまま移れます。

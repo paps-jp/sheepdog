@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{# the ways of attack: /threats and /threats/<name>. The texts and their entries in pages.json are written by
+   tools/threat_pages.py. On the left: the pages of the same part. #}
+{% set wide = true %}
+{% block auth %}
+{% from "_links.html" import to with context %}
+{% set part = {"in": _("Getting in"), "run": _("Running commands"), "stay": _("Staying"), "rights": _("Taking strong rights and passwords"), "guard": _("Turning off protection"), "spread": _("Looking around and spreading"), "harm": _("Stealing and destroying")} %}
+<div class="manual">
+  <nav class="mlist" aria-label="{{ _('Attack techniques') }}"><b>{{ _("Attack techniques") }}</b><a href="{{ to('/threats') }}"{% if not page.group %} class="on" aria-current="page"{% endif %}>{{ _("All techniques") }}</a>{% if page.group %}{% for p in site_pages() if p.group and p.group == page.group %}<a href="{{ to(p.path) }}"{% if p.path == page.path %} class="on" aria-current="page"{% endif %}>{{ _(p.short) }}</a>{% endfor %}{% else %}{% for g, name in part.items() %}<a href="{{ to('/threats', g) }}">{{ name }}</a>{% endfor %}{% endif %}</nav>
+  <article>
+    <h1>{{ title }}</h1>
+    <p class="lead">{{ _(page.about) }}</p>
+    {% include page.id ~ "/" ~ lang() ~ ".html" if page.group else "threats/" ~ lang() ~ ".html" %}
+    <p class="row mnext"><a class="btn" href="{{ to('/', 'start') }}">{{ _("Start for free") }}</a></p>
+  </article>
+</div>
+{% if site().public %}{% set trail = [("sheepdog", "/"), (_("Attack techniques"), "/threats")] + ([(title, page.path)] if page.group else []) %}{% include "_trail.html" %}{% endif %}
+{% endblock %}

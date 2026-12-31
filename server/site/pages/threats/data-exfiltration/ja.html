@@ -1,0 +1,31 @@
+{% from "_links.html" import to with context %}{# written by tools/threat_pages.py: change tools/threats/ and run it again #}
+<p><a href="#tech">技術資料を見る (ATT&amp;CK の番号、見ている動き、調べる所)</a></p>
+<h2>どんな手口か</h2>
+<p>集めたファイルをパスワード付きで圧縮し、クラウドの保存先などへ送ります。メールの箱を丸ごと書き出すこともあります。</p>
+<p>このページには、パソコンの力を勝手に使って暗号資産を掘る動きも入れています。電気代と、パソコンの遅さに表れます。</p>
+<h2>ふだんの操作のこともある</h2>
+<p>バックアップや、取引先へのファイルの受け渡しでも、圧縮と送信は起きます。送った先と、時刻を確かめてください。</p>
+<h2>心当たりがないとき</h2>
+<ol class="fsteps"><li><b>パソコンをネットワークから切り離す</b><span>ほかのパソコンや共有フォルダーへ広がるのを防ぎます。電源は切らないでください。手がかりが消えることがあります。</span></li><li><b>残っている記録を、別の場所に写す</b><span>ルーターやサーバー、クラウドの記録も、古いものから消えていきます。早めに残します。</span></li><li><b>パスワードを、別のパソコンから変える</b><span>問題のあるパソコンで変えると、新しいパスワードも盗まれるおそれがあります。メールと管理者のものを先に変えます。</span></li><li><b>専門の人に相談する</b><span>契約している IT の会社や、警察のサイバー犯罪の相談窓口に連絡します。気づいた時刻と、したことを伝えます。</span></li></ol>
+<h2>sheepdog でできること</h2>
+<p>この手口だけを対象にした、お知らせが出る決まりは、いまはありません。下の「技術資料」にある動きを記録します。何かあったときに、管理画面で前後の流れを調べる手がかりになります。</p>
+<h3>気づいたあとにできること</h3>
+<ul><li>管理画面から、そのパソコンをネットワークから切り離せます。あとで元に戻せます。</li><li>動いているアプリを終了し、ファイルを隔離できます。</li><li>前後にパソコンで起きたことを、7 日前までさかのぼって調べられます。</li></ul>
+<h3>できないこと</h3>
+<p>送られたファイルを取り戻すことや、中身を調べることはできません。すべての攻撃を見つけられるわけではありません。ウイルス対策ソフトと更新、バックアップも続けてください。</p>
+<p><a href="{{ to('/manual/found') }}">不審な動きが見つかったときの画面と、対応のしかた</a></p>
+<h2 id="tech">技術資料</h2>
+<p>ここからは、パソコンを管理する方と技術者に向けた内容です。</p>
+<h3>MITRE ATT&amp;CK の番号</h3>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>番号</th><th>名前</th></tr></thead><tbody><tr><th><a href="https://attack.mitre.org/techniques/T1567/002/" rel="noopener">T1567.002</a></th><td>Exfiltration Over Web Service: Exfiltration to Cloud Storage</td></tr><tr><th><a href="https://attack.mitre.org/techniques/T1560/001/" rel="noopener">T1560.001</a></th><td>Archive Collected Data: Archive via Utility</td></tr><tr><th><a href="https://attack.mitre.org/techniques/T1114/" rel="noopener">T1114</a></th><td>Email Collection</td></tr><tr><th><a href="https://attack.mitre.org/techniques/T1496/" rel="noopener">T1496</a></th><td>Resource Hijacking</td></tr></tbody></table></div>
+<h3>sheepdog が見ているもの</h3>
+<p>rar の -hp (名前も隠す暗号化) と再帰的な圧縮、rclone、gpg の利用、PowerShell や curl による送信を見ます。</p>
+<p>Exchange の New-MailboxExportRequest と、マイニング ソフトの引数 (stratum や --donate-level) も記録します。</p>
+<p>見ている出来事: アプリの起動と命令</p>
+<h3>調べるときに見る所</h3>
+<ul><li>大きな圧縮ファイルが作られた時刻と場所</li><li>rclone の設定ファイルにある、送り先</li><li>ルーターやファイアウォールに残る、送信の量</li></ul>
+<h3>記録する動き (9 件)</h3>
+<p>お知らせは出さずに、記録と管理画面に残します。ふだんの操作と見分けにくいものが混ざっているためです。リンクの先に、もとの定義の条件があります。</p>
+<ul class="recs"><li><b>メールサーバー (Exchange) を操作する PowerShell の部品の利用</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_powershell_snapins_hafnium.yml" rel="noopener">Exchange PowerShell Snap-Ins Usage</a></span><span>アプリの起動と命令 / 作者: FPT.EagleEye, Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>命令の画面からの、パソコンの情報の送信</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_susp_data_exfiltration_via_cli.yml" rel="noopener">Potential Data Exfiltration Activity Via CommandLine Tools</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>メールの箱を共有フォルダーへ書き出す操作</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_powershell_mailboxexport_share.yml" rel="noopener">Suspicious PowerShell Mailbox Export to Share</a></span><span>アプリの起動と命令 / 作者: Florian Roth (Nextron Systems)</span></li><li><b>rar による、フォルダーを丸ごと集める圧縮</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_rar_susp_greedy_compression.yml" rel="noopener">Suspicious Greedy Compression Using Rar.EXE</a></span><span>アプリの起動と命令 / 作者: X__Junior (Nextron Systems), Florian Roth (Nextron Systems)</span></li><li><b>ふだんと違う場所にある gpg での暗号化や復号</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_gpg4win_susp_location.yml" rel="noopener">File Encryption/Decryption Via Gpg4win From Suspicious Locations</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems), X__Junior (Nextron Systems)</span></li><li><b>クラウドへまとめて送る道具 Rclone の起動</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_pua_rclone_execution.yml" rel="noopener">PUA - Rclone Execution</a></span><span>アプリの起動と命令 / 作者: Bhabesh Raj, Sittikorn S, Aaron Greetham (@beardofbinary) - NCC Group</span></li><li><b>パスワードと圧縮の強さを指定した rar の利用</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_rar_compression_with_password.yml" rel="noopener">Rar Usage with Password and Compression Level</a></span><span>アプリの起動と命令 / 作者: @ROxPinTeddy</span></li><li><b>PowerShell によるメールでのファイルの送信</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_powershell_email_exfil.yml" rel="noopener">Email Exifiltration Via Powershell</a></span><span>アプリの起動と命令 / 作者: Nasreddine Bencherchali (Nextron Systems), Azure-Sentinel (idea)</span></li><li><b>暗号資産を掘るソフトの起動の指定</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_susp_crypto_mining_monero.yml" rel="noopener">Potential Crypto Mining Activity</a></span><span>アプリの起動と命令 / 作者: Florian Roth (Nextron Systems)</span></li></ul>
+{% if site().source %}<p>sheepdog での条件は、<a href="{{ site().source }}/blob/main/rules/sheepdog.rules" rel="noopener">rules/sheepdog.rules</a> にすべて載っています。</p>{% endif %}
+<p class="muted">この一覧の定義は、公開されている <a href="https://github.com/SigmaHQ/sigma" rel="noopener">Sigma</a> をもとに、sheepdog に合わせて変えたものです。ライセンスは <a href="https://github.com/SigmaHQ/Detection-Rule-License" rel="noopener">Detection Rule License 1.1</a> です。MITRE ATT&amp;CK は The MITRE Corporation の登録商標です。</p>

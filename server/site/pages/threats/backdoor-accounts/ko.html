@@ -1,0 +1,35 @@
+{% from "_links.html" import to with context %}{# written by tools/threat_pages.py: change tools/threats/ and run it again #}
+<p><a href="#tech">기술 자료 보기(ATT&amp;CK 번호, 보는 동작, 조사할 곳)</a></p>
+<h2>어떤 수법인가</h2>
+<p>새 사용자를 만들어 관리자나 원격 접속이 허용된 사용자에 추가합니다. 이름은 평범한 담당자나 Windows 구성 요소처럼 짓습니다.</p>
+<p>로그인 화면의 “고정 키”나 “돋보기”를 명령을 입력하는 창으로 바꿔치기하는 방법도 있습니다. 로그인하지 않아도 조작할 수 있게 됩니다.</p>
+<h2>평소 작업일 수도 있습니다</h2>
+<p>새 직원이 들어왔거나 업체가 PC를 설정했을 때도 사용자가 늘어납니다. 설정한 사람에게 확인해 주세요.</p>
+<h2>짐작 가는 것이 없을 때</h2>
+<ol class="fsteps"><li><b>PC를 네트워크에서 분리하기</b><span>다른 PC나 공유 폴더로 퍼지는 것을 막습니다. 전원은 끄지 마세요. 단서가 사라질 수 있습니다.</span></li><li><b>모르는 등록 항목을 멈추기</b><span>이름, 만들어진 시각, 실행하는 파일의 위치를 적어 둔 뒤 멈춥니다. 바로 지우면 단서가 사라집니다.</span></li><li><b>다른 PC에서 비밀번호 바꾸기</b><span>문제가 있는 PC에서 바꾸면 새 비밀번호도 빼앗길 수 있습니다. 메일과 관리자 비밀번호부터 바꿉니다.</span></li><li><b>다른 PC에서도 같은 일이 없는지 보기</b><span>같은 사용자가 쓴 PC와 연결된 공유 폴더부터 확인합니다.</span></li></ol>
+<h2>sheepdog가 할 수 있는 일</h2>
+<h3>알림이 나오는 동작</h3>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>발견한 동작</th><th>알림에 나오는 권장 대응</th></tr></thead><tbody><tr><th>이 PC에 새 사용자가 만들어졌습니다</th><td>관리자의 작업이 아니라면 같은 시각의 다른 알림과 함께 확인해 주세요.</td></tr><tr><th>관리자 권한을 가진 사용자가 추가되었습니다</th><td>관리자의 작업이 아니라면 탈취되었을 우려가 있습니다. 담당자에게 알려 주세요.</td></tr><tr><th>어떤 앱을 실행하면 다른 앱이 실행되도록 설정이 변경되었습니다</th><td>로그인 화면을 탈취할 때 사용되는 수법입니다. 짐작 가는 바가 없으면 담당자에게 알려 주세요.</td></tr></tbody></table></div>
+<h3>알아차린 뒤에 할 수 있는 일</h3>
+<ul><li>관리 화면에서 그 PC를 네트워크에서 분리할 수 있습니다. 나중에 되돌릴 수 있습니다.</li><li>실행 중인 앱을 종료하고 파일을 격리할 수 있습니다.</li><li>PC에서 앞뒤로 일어난 일을 7일 전까지 거슬러 조사할 수 있습니다.</li></ul>
+<h3>할 수 없는 일</h3>
+<p>만들어진 사용자를 자동으로 지우지는 않습니다. 모든 공격을 찾아낼 수 있는 것은 아닙니다. 백신과 업데이트, 백업도 계속해 주세요.</p>
+<p><a href="{{ to('/manual/found') }}">수상한 동작이 발견되었을 때의 화면과 대응 방법</a></p>
+<h2 id="tech">기술 자료</h2>
+<p>여기부터는 PC를 관리하는 분과 기술자를 위한 내용입니다.</p>
+<h3>MITRE ATT&amp;CK 번호</h3>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>번호</th><th>이름</th></tr></thead><tbody><tr><th><a href="https://attack.mitre.org/techniques/T1136/001/" rel="noopener">T1136.001</a></th><td>Create Account: Local Account</td></tr><tr><th><a href="https://attack.mitre.org/techniques/T1098/" rel="noopener">T1098</a></th><td>Account Manipulation</td></tr><tr><th><a href="https://attack.mitre.org/techniques/T1546/008/" rel="noopener">T1546.008</a></th><td>Event Triggered Execution: Accessibility Features</td></tr><tr><th><a href="https://attack.mitre.org/techniques/T1546/012/" rel="noopener">T1546.012</a></th><td>Event Triggered Execution: Image File Execution Options Injection</td></tr></tbody></table></div>
+<h3>sheepdog가 보는 것</h3>
+<p>net user·net localgroup으로 추가, 만료 없음 지정, Remote Desktop Users 등에 추가하는 동작을 봅니다.</p>
+<p>sethc.exe·utilman.exe·osk.exe 바꿔치기, Image File Execution Options의 디버거 등록, winlogon.exe가 실행한 셸을 봅니다.</p>
+<p>보는 이벤트: 앱 실행과 명령, 레지스트리 변경</p>
+<p>조건에 나오는 주요 프로그램: net.exe, net1.exe, cmd.exe</p>
+<h3>조사할 때 볼 곳</h3>
+<ul><li>관리자와 Remote Desktop Users의 구성원</li><li>Windows 로그의 이벤트 ID 4720(생성), 4732(그룹 추가)</li><li>sethc.exe 등의 파일에 Microsoft 서명이 그대로 있는지</li></ul>
+<h3>알림이 나오는 규칙</h3>
+<div class="mscroll"><table class="plans versus"><thead><tr><th>규칙</th><th>심각도와 알리는 방법</th></tr></thead><tbody><tr><th>net_user_add</th><td>medium: PC 알림</td></tr><tr><th>net_admin_add</th><td>high: PC 화면과 메일</td></tr><tr><th>reg_ifeo_debugger</th><td>high: PC 화면과 메일</td></tr></tbody></table></div>
+<h3>기록하는 동작(7건)</h3>
+<p>알림을 내지 않고 기록과 관리 화면에 남깁니다. 평소 작업과 구별하기 어려운 것이 섞여 있기 때문입니다. 링크를 열면 원래 규칙의 조건을 볼 수 있습니다.</p>
+<ul class="recs"><li><b>고정 키(sethc.exe) 등의 바꿔치기</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_cmd_sticky_keys_replace.yml" rel="noopener">Persistence Via Sticky Key Backdoor</a></span><span>앱 실행과 명령 / 작성자: Sreeman</span></li><li><b>권한이 강한 그룹에 사용자 추가</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_susp_add_user_privileged_group.yml" rel="noopener">User Added To Highly Privileged Group</a></span><span>앱 실행과 명령 / 작성자: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>로그인 화면의 접근성 기능에서 열린 명령 창</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_cmd_sticky_key_like_backdoor_execution.yml" rel="noopener">Sticky Key Like Backdoor Execution</a></span><span>앱 실행과 명령 / 작성자: Florian Roth (Nextron Systems), @twjackomo, Jonhnathan Ribeiro, oscd.community</span></li><li><b>net으로 기본 계정(Administrator 등) 변경</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_net_user_default_accounts_manipulation.yml" rel="noopener">Suspicious Manipulation Of Default Accounts Via Net.EXE</a></span><span>앱 실행과 명령 / 작성자: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>만료 없는 새 사용자 생성</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_net_user_add_never_expire.yml" rel="noopener">New User Created Via Net.EXE With Never Expire Option</a></span><span>앱 실행과 명령 / 작성자: Nasreddine Bencherchali (Nextron Systems)</span></li><li><b>화면 키보드를 명령 창에 연결하는 동작</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_cmd_mklink_osk_cmd.yml" rel="noopener">Potential Privilege Escalation Using Symlink Between Osk and Cmd</a></span><span>앱 실행과 명령 / 작성자: frack113</span></li><li><b>원격 데스크톱 사용자 그룹에 추가</b><span><a href="https://github.com/SigmaHQ/sigma/blob/r2026-07-01/rules/windows/process_creation/proc_creation_win_susp_add_user_remote_desktop_group.yml" rel="noopener">User Added to Remote Desktop Users Group</a></span><span>앱 실행과 명령 / 작성자: Florian Roth (Nextron Systems)</span></li></ul>
+{% if site().source %}<p>sheepdog에서 쓰는 조건은 <a href="{{ site().source }}/blob/main/rules/sheepdog.rules" rel="noopener">rules/sheepdog.rules</a>에 모두 실려 있습니다.</p>{% endif %}
+<p class="muted">이 목록의 규칙은 공개된 <a href="https://github.com/SigmaHQ/sigma" rel="noopener">Sigma</a>를 바탕으로 sheepdog에 맞게 바꾼 것입니다. 라이선스는 <a href="https://github.com/SigmaHQ/Detection-Rule-License" rel="noopener">Detection Rule License 1.1</a>입니다. MITRE ATT&amp;CK는 The MITRE Corporation의 등록 상표입니다.</p>

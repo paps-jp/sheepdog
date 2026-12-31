@@ -96,3 +96,8 @@
   .manual h1{font-size:25px}
   .plans.versus th,.plans.versus td{padding:10px 8px}
 }
+
+/* ---- the ways of attack (threat.html): the list of what is recorded, in the technical half ---- */
+.recs{list-style:none;padding:0!important;border-top:1px solid var(--line)}
+.manual .recs li{margin:0;padding:12px 0;border-bottom:1px solid var(--line);line-height:1.65}
+.recs b,.recs span{display:block;overflow-wrap:anywhere} .recs span{color:var(--mut);font-size:13.5px}
