@@ -711,7 +711,7 @@ Windows 以外、上限超過) は、件数付きでスキップを報告しま�
 
 - **[Claude](https://claude.com) (Anthropic)**: sheepdog は、Anthropic の AI「Claude」と一緒に作りました。設計、コード、テスト、文書のどれにも Claude の助けがあります。
 - **Claude を開発した Anthropic のみなさん**: 小さな団体の私たちが sheepdog を形にできたのは、Claude があったからです。とてもありがたかったです。心からお礼を申し上げます。
-- **Kyungsuk Cho さん (Dotori Labs)**: 使う人の安全とプライバシーをどう守るかについて、大切な視点をいただきました。心からお礼を申し上げます。
+- **Kyungsuk Cho さん ([Dotori Labs](https://www.dotorilabs.kr/))**: 使う人の安全とプライバシーをどう守るかについて、大切な視点をいただきました。心からお礼を申し上げます。
 - **[Sigma](https://github.com/SigmaHQ/sigma) の作者のみなさん**: 公開されている検出の定義を、sheepdog の検出の定義のもとにしています。1 つずつの作者の名前は、`rules/sheepdog.rules` の `author` の行にあります。ありがとうございます。
 
 ここに名前があることは、sheepdog を推薦・保証しているという意味ではありません。
