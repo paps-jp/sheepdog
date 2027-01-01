@@ -234,6 +234,8 @@ keep the copyright notice and the permission notice. The MIT License does not co
   the design, the code, the tests and the documents.
 - **The people at Anthropic who develop Claude**: we are a small organization, and it was Claude that let us give
   sheepdog its shape. We are truly grateful. Thank you from the bottom of our hearts.
+- **Kyungsuk Cho (Dotori Labs)**: shared valuable insights on protecting the safety and privacy of the people who use
+  sheepdog. Thank you very much.
 - **The authors of [Sigma](https://github.com/SigmaHQ/sigma)**: their published rules are the basis of many of sheepdog's
   detection definitions. The name of each author is in the `author` lines of `rules/sheepdog.rules`. Thank you.
 
