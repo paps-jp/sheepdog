@@ -390,5 +390,21 @@
  "自分で圧縮や暗号化をした覚えがなければ、担当者に知らせてください。": {
   "en": "If you do not remember compressing or encrypting them yourself, tell your administrator.",
   "ko": "직접 압축하거나 암호화한 기억이 없으면 담당자에게 알려 주세요."
+ },
+ "画面を自動で確かめる道具でも使われます。": {
+  "en": "Tools that check screens automatically do this too.",
+  "ko": "화면을 자동으로 확인하는 도구도 이렇게 합니다."
+ },
+ "画面の録画や説明の資料づくりでも使われます。": {
+  "en": "It is also used to record the screen or to make instructions.",
+  "ko": "화면 녹화나 설명 자료를 만들 때도 사용됩니다."
+ },
+ "操作の説明を作るときや、サポートの依頼でも使われます。": {
+  "en": "It is also used to make instructions, or when support asks for it.",
+  "ko": "사용 방법 설명을 만들 때나 지원팀의 요청으로도 사용됩니다."
+ },
+ "心当たりがあるか、使っている人に確かめてください。": {
+  "en": "Ask the person using the PC whether they know about it.",
+  "ko": "짐작 가는 것이 있는지 사용하는 사람에게 확인해 주세요."
  }
 }

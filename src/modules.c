@@ -14,7 +14,7 @@
 
 extern const SdModule sd_mod_upload, sd_mod_live, sd_mod_posture, sd_mod_journal, sd_mod_apps, sd_mod_netdev,
                       sd_mod_stops, sd_mod_icons, sd_mod_vault, sd_mod_autoruns, sd_mod_response, sd_mod_recent,
-                      sd_mod_update, sd_mod_page, sd_mod_netblock, sd_mod_netpolicy, sd_mod_credwatch, sd_mod_capuse, sd_mod_progseen, sd_mod_share, sd_mod_purpose, sd_mod_hidden, sd_mod_scripts, sd_mod_gate, sd_mod_manyfiles;
+                      sd_mod_update, sd_mod_page, sd_mod_netblock, sd_mod_netpolicy, sd_mod_credwatch, sd_mod_capuse, sd_mod_screens, sd_mod_progseen, sd_mod_share, sd_mod_purpose, sd_mod_hidden, sd_mod_scripts, sd_mod_gate, sd_mod_manyfiles;
 
 static const SdModule* const MODULES[] = {
     &sd_mod_upload,     /* detections go to the management server */
@@ -35,6 +35,7 @@ static const SdModule* const MODULES[] = {
     &sd_mod_netpolicy,  /* ...and what to do about the ones nobody has vouched for */
     &sd_mod_credwatch,  /* which program reads the browsers' saved passwords */
     &sd_mod_capuse,     /* which program uses the camera or the microphone */
+    &sd_mod_screens,    /* ...and which captures the screen (after capuse: it asks whether that is looked at) */
     &sd_mod_progseen,   /* every program, once, with who signed it and what it calls itself */
     &sd_mod_share,      /* whether support may look at what was found here */
     &sd_mod_purpose,    /* what this PC is mainly used for */

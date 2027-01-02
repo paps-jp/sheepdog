@@ -1,5 +1,5 @@
 # sheepdog baseline rules (v1)
-# rules-version: 2027.01.02.4
+# rules-version: 2027.01.02.6
 #   (year.month.day.issue of the day. Raise it whenever a rule changes: PCs take a rules pack
 #    only when its version is higher than the one they have. scripts\make-rules-pack.ps1 reads it.)
 #
@@ -1727,6 +1727,53 @@ do       = ふつうの仕事では使わない操作です。心当たりがな
 match    = ScriptBlockText|contains psetwlogprovider
 or       = etweventwrite
 or       = cachedgrouppolicysettings
+
+# ============================================================ pictures of the screen
+#
+# Taking one is ordinary work in itself, so these are recorded only. Which apps capture the screen without
+# any such command is seen by src/screens.c, and is never told for itself.
+
+[rule]
+title    = PowerShell script takes a picture of the screen
+id       = ps_script_screen
+level    = low
+category = ps_script
+ja       = スクリプトが画面を撮影しようとしました
+do       = 画面を自動で確かめる道具でも使われます。心当たりがあるか、使っている人に確かめてください。
+match    = ScriptBlockText|contains copyfromscreen
+
+[rule]
+title    = Command that records or takes a picture of the screen
+id       = screen_capture_command
+level    = low
+category = process_creation
+ja       = 画面を撮影・録画する命令が実行されました
+do       = 画面の録画や説明の資料づくりでも使われます。心当たりがあるか、使っている人に確かめてください。
+match    = CommandLine|contains "-f gdigrab"
+or       = ddagrab
+or       = savescreenshot
+matchnot = Image|endswith \bash.exe
+or       = \sh.exe
+or       = \wsl.exe
+or       = \grep.exe
+or       = \rg.exe
+or       = \findstr.exe
+or       = \sed.exe
+or       = \awk.exe
+or       = \gawk.exe
+or       = \cat.exe
+or       = \echo.exe
+or       = \git.exe
+
+[rule]
+title    = Steps Recorder started from a command
+id       = screen_steps_recorder
+level    = low
+category = process_creation
+ja       = Windows の「ステップ記録ツール」が、命令で画面の記録を始めました
+do       = 操作の説明を作るときや、サポートの依頼でも使われます。心当たりがあるか、使っている人に確かめてください。
+match    = Image|endswith \psr.exe
+match    = CommandLine|contains /start
 
 # >>> sigma (made by tools/sigma2sheepdog.py: do not edit between these two lines)
 #

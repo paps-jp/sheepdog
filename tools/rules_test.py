@@ -78,6 +78,14 @@ CASES = [
     ("dash: -enc with a longer one", proc(PS, "powershell \u2013enc SQBFAFgA"), {"ps_encoded"}),
     ("dash: each of the three, in a hidden window", proc(PS, "powershell \u2014w hidden \u2015enc SQBFAFgA"), {"ps_encoded_hidden"}),
     ("dash: one in the name of a file", proc(PS, "powershell -File \"C:\\docs\\a \u2013 b.ps1\""), set()),
+    # ---------------- pictures of the screen
+    ("screen: ffmpeg records it", proc(r"C:\Users\a\Downloads\ffmpeg.exe", "ffmpeg -f gdigrab -framerate 5 -i desktop out.mp4"), {"screen_capture_command"}),
+    ("screen: ffmpeg, the newer way", proc(r"C:\tools\ffmpeg.exe", "ffmpeg -filter_complex ddagrab=0 -t 10 a.mp4"), {"screen_capture_command"}),
+    ("screen: nircmd under another name", proc(r"C:\Users\a\AppData\Local\Temp\n.exe", r"n.exe savescreenshot C:\t\a.png"), {"screen_capture_command"}),
+    ("screen: ffmpeg turns one film into another", proc(r"C:\tools\ffmpeg.exe", "ffmpeg -i in.mov out.mp4"), set()),
+    ("screen: the word looked for in a file", proc(r"C:\tools\rg.exe", "rg ddagrab notes.md"), set()),
+    ("screen: the steps recorder, by a command", proc(SYS + r"\psr.exe", r"psr.exe /start /output C:\t\a.zip /sc 1 /gui 0"), {"screen_steps_recorder"}),
+    ("screen: the steps recorder, opened by hand", proc(SYS + r"\psr.exe", "psr.exe"), set()),
     # ---------------- PowerShell
     ("ps: hidden + encoded", proc(PS, "powershell.exe -nop -w hidden -enc SQBFAFgA"), {"ps_encoded_hidden"}),
     ("ps: hidden + encoded, kernel path", proc(KPS, "powershell -WindowStyle Hidden -EncodedCommand SQBFAFgA"),

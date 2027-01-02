@@ -3,9 +3,6 @@
 #   server/.env             secrets and settings (copy of server/.env.example; never in Git)
 #   server/deploy/compose.yml
 # Use it wherever you would type "docker compose":   deploy/dc.sh up -d   deploy/dc.sh ps
-#
-# (server/docker-compose.yml is the older http-only stack for trying things locally;
-#  a plain "docker compose" run from server/ would start that one, not this.)
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

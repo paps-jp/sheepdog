@@ -12,11 +12,11 @@
  *   Names      what the file says of itself, with " | " between
  *   StartName  the name of the entry it starts from, "" when it was seen running
  *
- * A program without a signature Windows accepts that used the camera or the microphone in the last
- * days (capuse.c) is handed to them once more, with Where = used and:
+ * A program without a signature Windows accepts that used the camera or the microphone, or captured
+ * the screen (screens.c), in the last days (capuse.c) is handed to them once more, with Where = used and:
  *
  *   Signed     none / bad
- *   Used       camera / microphone / camera, microphone
+ *   Used       camera / microphone / screen, with ", " between when there are more
  *   UsedAt     when it was last seen using it
  *   Starts     how it comes to run by itself, "" when nothing was found:
  *                itself    it starts by itself
@@ -72,7 +72,7 @@ typedef struct {
     char signer[SD_APP_ORGSZ];
     char names[2000];
     char start[420];
-    char is_signed[8], starts[12], used[24], used_at[32];       /* only with where = "used" */
+    char is_signed[8], starts[12], used[32], used_at[32];       /* only with where = "used" */
 } SwItem;
 
 enum { SW_WAITS, SW_ASKED, SW_DONE };
@@ -315,7 +315,9 @@ static void sw_note_used(const char* path, int sig, int used, long long at, cons
     sd_clean_utf8(name, it->start, sizeof it->start);
     sd_copy(it->is_signed, sizeof it->is_signed, sig == SD_SIG_BAD ? "bad" : "none");
     sd_copy(it->starts, sizeof it->starts, starts);
-    sd_copy(it->used, sizeof it->used, used == SD_USED_CAMERA ? "camera" : used == SD_USED_MIC ? "microphone" : "camera, microphone");
+    snprintf(it->used, sizeof it->used, "%s%s%s%s%s", used & SD_USED_CAMERA ? "camera" : "",
+             (used & SD_USED_CAMERA) && (used & SD_USED_MIC) ? ", " : "", used & SD_USED_MIC ? "microphone" : "",
+             (used & (SD_USED_CAMERA | SD_USED_MIC)) && (used & SD_USED_SCREEN) ? ", " : "", used & SD_USED_SCREEN ? "screen" : "");
     {
         time_t t = (time_t)at;
         struct tm g;

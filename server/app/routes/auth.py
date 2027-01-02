@@ -5,15 +5,15 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
-from .. import billing, i18n, keep, notify
+from .. import billing, i18n, keep, known_browser, notify
 from ..i18n import tr
 from ..config import settings
 from ..db import get_db
 from ..deps import signed_in
 from ..models import Invite, Tenant, User, utcnow
 from ..plain import one_line
-from ..ratelimit import allow
-from ..security import csrf_ok, hash_password, sha256_hex, verify_password
+from ..ratelimit import allow, clear
+from ..security import csrf_ok, hash_password, sha256_hex, verify_login, verify_password
 from ..templating import flash, render
 from . import start as start_pc
 
@@ -111,6 +111,12 @@ def signup(
     if not csrf_ok(request.session.get("csrf"), csrf):
         flash(request, tr("The page has expired. Enter it again."), "error")
         return RedirectResponse(back, 303)
+    ip = request.client.host if request.client else "?"
+    # an office or a class registers from one address, so this is wide: it is against somebody
+    # trying address after address to learn which are registered
+    if not allow(f"signup:{ip}", 30, 3600):
+        flash(request, tr("Too many attempts. Wait a while."), "error")
+        return RedirectResponse(back, 303)
     email = email.strip().lower()
     org = org.strip()
     if (not org or not EMAIL_RE.match(email) or not notify.EMAIL_RE.match(email) or not email.isprintable()
@@ -131,9 +137,10 @@ def signup(
     if pc:
         start_pc.approve(db, user, pc)
         # says to go back to the window, which goes on by itself
-        return keep.forget(request, db, RedirectResponse(f"/start/{pc}", 303), unless=user)
+        resp = known_browser.remember(request, user, RedirectResponse(f"/start/{pc}", 303))
+        return keep.forget(request, db, resp, unless=user)
     flash(request, tr("Registered. First, add a PC to monitor."), "info")
-    return keep.forget(request, db, RedirectResponse("/pcs", 303), unless=user)
+    return keep.forget(request, db, known_browser.remember(request, user, RedirectResponse("/pcs", 303)), unless=user)
 
 
 @router.get("/legal")
@@ -185,16 +192,25 @@ def login(
         return RedirectResponse("/login", 303)
     email = email.strip().lower()
     user = db.query(User).filter(User.email == email).first()
+    # wrong passwords for one account, wherever they come from. A browser this person has logged in
+    # with before is counted by itself: whoever keeps trying elsewhere does not lock them out.
+    # It is the same for an address nobody has registered, so being stopped says nothing either.
+    tries = f"account:{known_browser.of(request, user) or sha256_hex(email)}"
+    if not allow(tries, 20, 900):
+        flash(request, tr("Too many attempts. Wait a while."), "error")
+        return RedirectResponse("/login", 303)
     # a switched-off member gets the same answer as a wrong password
-    if not user or not verify_password(user.password_hash, password) or user.disabled:
+    if not verify_login(user.password_hash if user else None, password) or user.disabled:
         flash(request, tr("The email address or password is wrong."), "error")
         return RedirectResponse("/login", 303)
+    clear(tries)
     user.last_login = utcnow()
     db.commit()
     # where a link (e.g. from a notification mail) was heading; local paths only
     nxt = request.session.get("next", "")
     _sign_in(request, user)
-    return _let_in(request, db, user, _keep_lang(request, db, user, RedirectResponse(_local(nxt), 303)))
+    resp = known_browser.remember(request, user, RedirectResponse(_local(nxt), 303))
+    return _let_in(request, db, user, _keep_lang(request, db, user, resp))
 
 
 @router.get("/password")
@@ -230,7 +246,7 @@ def password(request: Request, password: str = Form(...), csrf: str = Form(""), 
     at = _local(request.session.get("at", "/"))
     _sign_in(request, user)
     flash(request, tr("You can make changes now. If you had pressed something, press it again."), "info")
-    return RedirectResponse(at, 303)
+    return known_browser.remember(request, user, RedirectResponse(at, 303))
 
 
 @router.post("/logout")
@@ -289,4 +305,4 @@ def invite_accept(
     db.commit()
     _sign_in(request, user)
     flash(request, tr("Registered."), "info")
-    return keep.forget(request, db, RedirectResponse("/", 303), unless=user)
+    return keep.forget(request, db, known_browser.remember(request, user, RedirectResponse("/", 303)), unless=user)

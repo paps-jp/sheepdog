@@ -189,6 +189,14 @@ int main(int argc, char** argv) {
         CHECK(sw_pass() == 0 && g_told_n == 1, "found once: not told again, with the camera too");
 
         fresh();
+        sw_note_used("C:\\s\\self.exe", SD_SIG_NONE, SD_USED_SCREEN, T, NULL, 0, 1000, 2000, T);
+        sw_pass(); sw_judged(&g_told[0], 0, T);
+        sw_note_used("C:\\s\\self.exe", SD_SIG_NONE, SD_USED_SCREEN | SD_USED_MIC, T, NULL, 0, 1000, 2000, T + 5);
+        sw_note_used("C:\\s\\self.exe", SD_SIG_NONE, SD_USED_SCREEN | SD_USED_MIC | SD_USED_CAMERA, T, NULL, 0, 1000, 2000, T + 9);
+        while (sw_pass() && g_told_n < 3) sw_judged(&g_told[g_told_n - 1], 0, T);
+        CHECK(g_told_n == 3 && strcmp(told(0, "Used"), "screen") == 0 && strcmp(told(1, "Used"), "microphone, screen") == 0 && strcmp(told(2, "Used"), "camera, microphone, screen") == 0, "the screen: alone, and with the others");
+
+        fresh();
         sw_note_used("C:\\g\\late.exe", SD_SIG_BAD, SD_USED_CAMERA, T, NULL, 0, 1000, 2000, T);
         sw_pass(); sw_judged(&g_told[0], 0, T);
         CHECK(g_told_n == 1 && !told(0, "Starts")[0] && strcmp(told(0, "Signed"), "bad") == 0 && strcmp(told(0, "Used"), "camera") == 0, "nothing starts it: told without that");

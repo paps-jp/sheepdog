@@ -107,6 +107,7 @@ try {
             @('netdev_test', $sc, 'rules\sheepdog.rules'),
             @('credwatch_test', $sc, 'rules\sheepdog.rules'),
             @('capuse_test', $sc),
+            @('screens_test'),
             @('progseen_test', $sc, 'rules\sheepdog.rules'),
             @('hidden_test', $sc, 'rules\sheepdog.rules'),
             @('scripts_test', $sc, 'rules\sheepdog.rules'),

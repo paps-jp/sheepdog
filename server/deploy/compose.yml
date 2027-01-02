@@ -57,6 +57,8 @@ x-app-env: &app-env
   SHEEPDOG_SUPPORT_EMAIL: ${SHEEPDOG_SUPPORT_EMAIL:-}
   SHEEPDOG_SOURCE_URL: ${SHEEPDOG_SOURCE_URL:-}
   SHEEPDOG_DOWNLOAD_URL: ${SHEEPDOG_DOWNLOAD_URL:-}
+  # IndexNow: the key, served at /<key>.txt so search engines can verify it. Empty = not used
+  SHEEPDOG_INDEXNOW_KEY: ${SHEEPDOG_INDEXNOW_KEY:-}
   # "Support" on the console: 1 = shown. How soon an answer can be expected (business days)
   SHEEPDOG_SUPPORT_CHAT: ${SHEEPDOG_SUPPORT_CHAT:-}
   SHEEPDOG_SUPPORT_DAYS: ${SHEEPDOG_SUPPORT_DAYS:-2}

@@ -17,7 +17,7 @@ To install the Software on an organization's PC, you must be authorized to accep
 
 3. What the Software does
 - The Software monitors the starting of apps, the running of commands and scripts, the addresses connected to, and changes to important settings. The Windows service and driver needed for monitoring are also installed.
-- The Software asks Windows which apps are using the camera or microphone, and notes the app's name and the time of use. It does not capture video from the camera or sound from the microphone.
+- The Software learns from Windows which apps are using the camera or microphone and which apps are capturing the screen, and notes the app's name and the time. It does not capture video from the camera, sound from the microphone or what is on the screen.
 - The Software checks the content of PowerShell scripts before they run. On registered PCs, it may stop a script it judges to be dangerous and close the PowerShell that was about to run it. If a script you need is stopped, you can set it not to be stopped on the admin page. The component used for this check runs inside PowerShell and other apps that run scripts.
 - If Word, Excel, Outlook or a similar app starts an app that runs commands, or a Windows tool often used in attacks, the Software may automatically end the app that was started. It does not end Word, Excel or the like.
 - Monitoring records are stored on this PC.
@@ -28,7 +28,7 @@ To install the Software on an organization's PC, you must be authorized to accep
 - When used without registering: to receive updates, the Software sends a number assigned to this PC and the versions of the Software and its detection definitions. It does not send what it has detected. The rest of this section applies to registered PCs.
 - When registering: the Software sends the device name and a number that identifies the PC. For an organization's PC, it also sends the Windows user name, so that the organization can tell whose PC it is. It does not send passwords.
 - While monitoring: the Software sends its version and whether monitoring is working.
-- When suspicious activity is detected: the Software sends the minimum information necessary. This includes the name and location of the app, the content of commands and scripts, the names and locations of related files and settings, the addresses connected to, and the times the camera or microphone was used.
+- When suspicious activity is detected: the Software sends the minimum information necessary. This includes the name and location of the app, the content of commands and scripts, the names and locations of related files and settings, the addresses connected to, and the times the camera or microphone was used or the screen was captured.
 - When information is viewed on the admin page: the Software sends the information requested from the admin page, such as running apps, apps that start automatically, and monitoring records.
 - The Software does not collect the text of documents or emails, the screen, video from the camera, sound from the microphone, or typed text. However, names that appear in commands, file names and the like may be included in the information sent.
 - "AI analysis": only if this is turned on on the admin page, information about suspicious activity is sent to the AI of Anthropic, a company in the United States. Names and email addresses are replaced with other text before sending.
@@ -58,5 +58,5 @@ The User must not:
 - If this agreement is to be changed, the changes and the date they take effect will be announced in advance on the admin page or by email.
 - This agreement is governed by the laws of Japan. The Tokyo District Court has exclusive jurisdiction in the first instance over any dispute relating to this agreement.
 
-Established December 30, 2026; revised January 2, 2027 (version: 2027-01-02)
+Established December 30, 2026; revised January 3, 2027 (version: 2027-01-03)
 PAPS, N.P.O.

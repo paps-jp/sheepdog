@@ -134,7 +134,7 @@
     <dt>{{ _("Company that signed it") }}</dt><dd>{{ f.Signer or _("No signature that Windows accepts") }}</dd>{% endif %}
     {% if f.Names %}<dt>{{ _("What it calls itself") }}</dt><dd>{{ f.Names }}</dd>{% endif %}
     {% if f.StartName %}<dt>{{ _("Name it starts by itself with") }}</dt><dd>{{ f.StartName }}</dd>{% endif %}
-    {% if f.Used %}<dt>{{ _("What it used") }}</dt><dd>{% if 'camera' in f.Used and 'microphone' in f.Used %}{{ _("The camera and the microphone") }}{% elif 'camera' in f.Used %}{{ _("The camera") }}{% else %}{{ _("The microphone") }}{% endif %}{% if f.UsedAt|pc_time %} ({{ _("last: {at}", at=f.UsedAt|pc_time|when(now)) }}){% endif %}</dd>{% endif %}
+    {% if f.Used %}<dt>{{ _("What it used") }}</dt><dd>{% if 'camera' in f.Used and 'microphone' in f.Used %}{{ _("The camera and the microphone") }}{% elif 'camera' in f.Used %}{{ _("The camera") }}{% elif 'microphone' in f.Used %}{{ _("The microphone") }}{% endif %}{% if 'screen' in f.Used %}{% if f.Used != 'screen' %} / {% endif %}{{ _("The screen") }}{% endif %}{% if f.UsedAt|pc_time %} ({{ _("last: {at}", at=f.UsedAt|pc_time|when(now)) }}){% endif %}</dd>{% endif %}
     {% if f.Starts %}<dt>{{ _("How it comes to run") }}</dt><dd>{% if f.Starts == 'itself' %}{{ _("It starts by itself when the PC is turned on.") }}{% elif f.Starts == 'helper' %}{{ _("Another app without a signature, which starts by itself, starts it.") }}{% else %}{{ _("A command that runs by itself starts it.") }}{% endif %}</dd>{% endif %}
     {% endif %}
     <dt>{{ _("Why it needs attention") }}</dt><dd>{{ i.text.why }}</dd>

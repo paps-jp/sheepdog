@@ -7,6 +7,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError, VerificationError, InvalidHashError
 
 _ph = PasswordHasher()
+_NOBODYS = _ph.hash(secrets.token_urlsafe(32))      # checked when there is no such person
 
 
 def hash_password(pw: str) -> str:
@@ -18,6 +19,12 @@ def verify_password(stored_hash: str, pw: str) -> bool:
         return _ph.verify(stored_hash, pw)
     except (VerifyMismatchError, VerificationError, InvalidHashError):
         return False
+
+
+def verify_login(stored_hash: str | None, pw: str) -> bool:
+    """verify_password for somebody who may not exist (None): that takes as long as a wrong password,
+    so the time of the answer does not say which addresses are registered."""
+    return verify_password(stored_hash or _NOBODYS, pw) and bool(stored_hash)
 
 
 def new_secret() -> str:

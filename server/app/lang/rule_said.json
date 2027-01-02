@@ -3,6 +3,10 @@
   "en": "A PDF reader started an app that runs commands",
   "ko": "PDF를 여는 소프트웨어가 명령을 실행하는 앱을 실행했습니다"
  },
+ "Windows の「ステップ記録ツール」が、命令で画面の記録を始めました": {
+  "en": "Steps Recorder of Windows was started by a command and began to record the screen",
+  "ko": "Windows의 ‘단계 레코더’가 명령으로 화면 기록을 시작했습니다"
+ },
  "Windows のウイルス対策に「調べない場所」が足されました": {
   "en": "A place that is not scanned was added to Windows antivirus",
   "ko": "Windows 바이러스 백신에 \"검사하지 않는 위치\"가 추가되었습니다"
@@ -183,6 +187,10 @@
   "en": "A script tried to delete the backups used for restoring (shadow copies)",
   "ko": "스크립트가 복원용 백업(섀도 복사본)을 삭제하려고 했습니다"
  },
+ "スクリプトが画面を撮影しようとしました": {
+  "en": "A script tried to take a picture of the screen",
+  "ko": "스크립트가 화면을 캡처하려고 했습니다"
+ },
  "セキュリティソフトを止めるのに悪用されることで知られた部品 (ドライバ) が、Windows に読み込まれました": {
   "en": "A component (driver) known to be misused for turning off security software was loaded into Windows",
   "ko": "보안 소프트웨어를 끄는 데 악용되는 것으로 알려진 구성 요소(드라이버)가 Windows에 로드되었습니다"
@@ -362,6 +370,10 @@
  "決まった時刻に動く仕組みに、スクリプトや利用者フォルダのアプリが登録されました": {
   "en": "A script or an app in a user folder was registered to run at set times",
   "ko": "정해진 시각에 실행되는 기능에 스크립트나 사용자 폴더의 앱이 등록되었습니다"
+ },
+ "画面を撮影・録画する命令が実行されました": {
+  "en": "A command that records or takes a picture of the screen was run",
+  "ko": "화면을 캡처하거나 녹화하는 명령이 실행되었습니다"
  },
  "窓を出さない形で、命令を実行する画面 (コンソール) が開かれました": {
   "en": "A console that runs commands was opened without showing a window",

@@ -186,6 +186,8 @@ static void rules(const char* file, const char* folder) {
     CHECK(one(L"Set-MpPreference -ScanScheduleDay 1", NULL) && one(L"Get-MpPreference | select DisableRealtimeMonitoring", NULL), "...another setting, or only asked about: nothing");
     CHECK(one(L"Get-WmiObject Win32_ShadowCopy | ForEach-Object { $_.Delete() }", "ps_script_shadow_delete") && one(L"gcim ('Win32_Shadow'+'Copy') | Remove-CimInstance", "ps_script_shadow_delete"),
           "the backup copies deleted, also with the name put together");
+    CHECK(one(L"$g=[Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(0,0,0,0,$b.Size)", "ps_script_screen") && one(L"$g.('Copy'+'FromScreen')(0,0,0,0,$b.Size)", "ps_script_screen")
+          && one(L"# CopyFromScreen takes the picture\nGet-Date", NULL), "a picture of the screen; only spoken of: nothing");
     CHECK(one(L"Get-CimInstance Win32_ShadowCopy | Format-Table", NULL), "...only listed: nothing");
     CHECK(one(L"Cl`ear-Event`Log -LogName Security", "ps_script_log_clear") && one(L"wevtutil  cl  System", "ps_script_log_clear") && one(L"Get-EventLog System -Newest 5", NULL), "a log cleared; read: nothing");
     CHECK(one(L"$t = Add-Type -MemberDefinition '[DllImport(\"dbghelp.dll\")] public static extern bool MiniDumpWriteDump();' -Name x -PassThru", "ps_script_credential_dump"),

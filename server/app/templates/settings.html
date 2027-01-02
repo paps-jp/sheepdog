@@ -520,7 +520,7 @@
     <div><b>{{ _("What support looks at") }}</b>
       <ul class="plain">
         <li>{{ _("Records of suspicious activity (including those that have arrived so far)") }}</li>
-        <li>{{ _("In them: the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, when it used the camera or the microphone, and the AI's assessment") }}</li>
+        <li>{{ _("In them: the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, when it used the camera or the microphone or captured the screen, and the AI's assessment") }}</li>
       </ul></div>
     <div><b>{{ _("What support does not look at") }}</b>
       <ul class="plain">
@@ -549,7 +549,7 @@
     <div><b>{{ _("Collected") }}</b>
       <ul class="plain">
         <li>{% if tenant.solo %}{{ _("The PC's name, and the versions of Windows and sheepdog") }}{% else %}{{ _("The PC's name, the Windows user name, and the versions of Windows and sheepdog") }}{% endif %}</li>
-        <li>{{ _("Records of suspicious activity when it is found: the name of the app and how it was started, the address it connected to, the name of the setting or file that was changed, when it used the camera or the microphone") }}</li>
+        <li>{{ _("Records of suspicious activity when it is found: the name of the app and how it was started, the address it connected to, the name of the setting or file that was changed, when it used the camera or the microphone or captured the screen") }}</li>
         <li>{{ _("A regular message saying that the PC is running") }}</li>
         <li>{{ _("Only when the person using the PC presses “Send diagnostics” on sheepdog's page: sheepdog's own state and the last part of sheepdog's log") }}</li>
       </ul></div>

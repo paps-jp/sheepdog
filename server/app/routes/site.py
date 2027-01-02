@@ -20,6 +20,15 @@ def robots():
     return PlainTextResponse("\n".join(lines) + "\n")
 
 
+@router.get("/{name}.txt", include_in_schema=False)
+def indexnow_key(name: str):
+    """The IndexNow key, served at the site root so search engines can verify it (indexnow.org).
+    robots.txt is matched before this by the route above it; every other name is 404 unless it is the key."""
+    if settings.indexnow_key and name == settings.indexnow_key:
+        return PlainTextResponse(settings.indexnow_key + "\n")
+    raise HTTPException(404)
+
+
 @router.get("/sitemap.xml")
 def sitemap():
     out = ['<?xml version="1.0" encoding="UTF-8"?>',

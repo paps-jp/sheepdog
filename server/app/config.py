@@ -87,6 +87,12 @@ class Settings:
         download = os.environ.get("SHEEPDOG_DOWNLOAD_URL", "").strip()
         self.download_url = download if download.startswith("https://") else ""
 
+        # The IndexNow key (letters and digits). When set, the site serves it at /<key>.txt so that
+        # search engines can verify it, and tools/indexnow.py may tell them the open pages have changed.
+        # Empty = the site does not take part in IndexNow. The key is not a secret (it is served openly).
+        key = os.environ.get("SHEEPDOG_INDEXNOW_KEY", "").strip()
+        self.indexnow_key = key if key.isalnum() else ""
+
         # --- mail to the tenant's contact when a high/critical alert arrives ---
         # Unset host or from-address = nothing is sent; the message goes to the log.
         self.smtp_host = os.environ.get("SHEEPDOG_SMTP_HOST", "").strip()

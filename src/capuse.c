@@ -1,4 +1,5 @@
-/* capuse.c - which programs use the camera or the microphone, as Windows says while they do.
+/* capuse.c - which programs use the camera or the microphone, as Windows says while they do, and
+ * which capture the screen (screens.c finds those, and has them remembered here).
  *
  * It is asked which program is using them, never for the picture or the sound: nothing here opens
  * a camera or a microphone. Two halves:
@@ -47,7 +48,7 @@
 
 /* ------------------------------ the monitoring process ------------------------------ */
 
-typedef struct { unsigned long long id; long long at[2], saved; } CuUse;    /* at[0] = the camera, at[1] = the microphone */
+typedef struct { unsigned long long id; long long at[3], saved; } CuUse;    /* the camera, the microphone, the screen */
 
 static SRWLOCK g_cu_lock = SRWLOCK_INIT;
 static CuUse   g_cu[CU_MAX];
@@ -62,23 +63,30 @@ static unsigned long long cu_hash(unsigned long long h, const char* s) {
     return (h ^ 0x1f) * 1099511628211ULL;
 }
 
-static long long cu_last(const CuUse* u) { return u->at[0] > u->at[1] ? u->at[0] : u->at[1]; }
+static int cu_which(int kind) { return kind == SD_USED_CAMERA ? 0 : kind == SD_USED_MIC ? 1 : 2; }
+
+static long long cu_last(const CuUse* u) {
+    const long long a = u->at[0] > u->at[1] ? u->at[0] : u->at[1];
+    return a > u->at[2] ? a : u->at[2];
+}
+
+static long long cu_time(long long t, long long now) { return t > now ? now : t < 0 ? 0 : t; }      /* (the clock was put back) */
 
 static void cu_load(const char* path, unsigned long long tag, long long now) {
     FILE* f = fopen(path, "rb");
     char line[160];
     unsigned long long h;
-    long long c, m;
+    long long c, m, s;
     g_cu_n = 0; g_cu_tag = tag;
     sd_copy(g_cu_path, sizeof g_cu_path, path);
     if (!f) return;
     if (fgets(line, sizeof line, f) && sscanf(line, "for\t%llx", &h) == 1 && h == tag) {
         while (g_cu_n < CU_MAX && fgets(line, sizeof line, f)) {
             CuUse* u = &g_cu[g_cu_n];
-            if (sscanf(line, "%llx\t%lld\t%lld", &h, &c, &m) != 3) continue;
+            s = 0;                                          /* (an agent before 1.0.3.13 wrote no third) */
+            if (sscanf(line, "%llx\t%lld\t%lld\t%lld", &h, &c, &m, &s) < 3) continue;
             u->id = h;
-            u->at[0] = c > now ? now : c < 0 ? 0 : c;       /* (the clock was put back) */
-            u->at[1] = m > now ? now : m < 0 ? 0 : m;
+            u->at[0] = cu_time(c, now); u->at[1] = cu_time(m, now); u->at[2] = cu_time(s, now);
             u->saved = cu_last(u);
             if (now - u->saved <= SD_CU_KEEP_SECS) g_cu_n++;
         }
@@ -97,7 +105,7 @@ static int cu_save(long long now) {
     f = fopen(tmp, "wb");
     if (!f) return 0;
     fprintf(f, "for\t%016llx\n", g_cu_tag);
-    for (i = 0; i < g_cu_n; i++) fprintf(f, "%016llx\t%lld\t%lld\n", g_cu[i].id, g_cu[i].at[0], g_cu[i].at[1]);
+    for (i = 0; i < g_cu_n; i++) fprintf(f, "%016llx\t%lld\t%lld\t%lld\n", g_cu[i].id, g_cu[i].at[0], g_cu[i].at[1], g_cu[i].at[2]);
     ok = !ferror(f);
     if (fclose(f) != 0) ok = 0;
     if (!ok || !MoveFileExA(tmp, g_cu_path, MOVEFILE_REPLACE_EXISTING)) { DeleteFileA(tmp); return 0; }
@@ -117,11 +125,14 @@ static void cu_note(const char* path, int kind, long long now) {
         memset(&g_cu[i], 0, sizeof g_cu[i]);
         g_cu[i].id = id;
     }
-    is_new = !g_cu[i].at[kind == SD_USED_MIC];
-    g_cu[i].at[kind == SD_USED_MIC] = now;
+    is_new = !g_cu[i].at[cu_which(kind)];
+    g_cu[i].at[cu_which(kind)] = now;
     if (is_new || now - g_cu[i].saved >= CU_SAVE_SECS) cu_save(now);
     ReleaseSRWLockExclusive(&g_cu_lock);
 }
+
+int  capuse_on(void) { return g_cu_on; }
+void capuse_saw(const char* path, int kind, long long now) { if (g_cu_on) cu_note(path, kind, now); }
 
 /* What the program at `path` used in the last days: SD_USED_*, 0 = nothing that was seen. */
 int capuse_of(const char* path, long long now, long long* at) {
@@ -133,6 +144,7 @@ int capuse_of(const char* path, long long now, long long* at) {
         if (g_cu[i].id != id) continue;
         if (g_cu[i].at[0] && now - g_cu[i].at[0] <= SD_CU_KEEP_SECS) used |= SD_USED_CAMERA;
         if (g_cu[i].at[1] && now - g_cu[i].at[1] <= SD_CU_KEEP_SECS) used |= SD_USED_MIC;
+        if (g_cu[i].at[2] && now - g_cu[i].at[2] <= SD_CU_KEEP_SECS) used |= SD_USED_SCREEN;
         if (used && at) *at = cu_last(&g_cu[i]);
         break;
     }

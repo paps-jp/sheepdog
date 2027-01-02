@@ -426,6 +426,13 @@
     "level": "low",
     "title": "PowerShell script keeps Windows from recording scripts"
   },
+  "ps_script_screen": {
+    "category": "ps_script",
+    "do": "画面を自動で確かめる道具でも使われます。心当たりがあるか、使っている人に確かめてください。",
+    "ja": "スクリプトが画面を撮影しようとしました",
+    "level": "low",
+    "title": "PowerShell script takes a picture of the screen"
+  },
   "ps_script_shadow_delete": {
     "category": "ps_script",
     "do": "ファイルを暗号化する攻撃の直前に行われる操作です。心当たりがなければ、すぐにパソコンをネットワークから切り離してください。",
@@ -607,6 +614,20 @@
     "ja": "決まった時刻に動く仕組みに、スクリプトや利用者フォルダのアプリが登録されました",
     "level": "medium",
     "title": "Scheduled task created to run a script or a file in a user folder"
+  },
+  "screen_capture_command": {
+    "category": "process_creation",
+    "do": "画面の録画や説明の資料づくりでも使われます。心当たりがあるか、使っている人に確かめてください。",
+    "ja": "画面を撮影・録画する命令が実行されました",
+    "level": "low",
+    "title": "Command that records or takes a picture of the screen"
+  },
+  "screen_steps_recorder": {
+    "category": "process_creation",
+    "do": "操作の説明を作るときや、サポートの依頼でも使われます。心当たりがあるか、使っている人に確かめてください。",
+    "ja": "Windows の「ステップ記録ツール」が、命令で画面の記録を始めました",
+    "level": "low",
+    "title": "Steps Recorder started from a command"
   },
   "script_from_download": {
     "category": "process_creation",

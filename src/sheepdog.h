@@ -12,7 +12,7 @@
 #include <windows.h>
 #include <stdio.h>
 
-#define SD_VERSION "1.0.3.12"
+#define SD_VERSION "1.0.3.13"
 #define SD_SERVICE_NAME "sheepdog"   /* the agent's Windows service */
 #define SD_WIDE_(s) L##s
 #define SD_WIDE(s)  SD_WIDE_(s)
@@ -167,7 +167,7 @@ int  agent_enroll(const char* server, const char* token);  /* `enroll` mode */
 /* What the person agreed to in the setup window, sent along with the next agent_enroll().
  * terms: the version of the licence (src\terms); share: "help improve detection" 1 / 0, -1 = was not asked (not one
  * person's own PC). On one's own PC the Windows user name is not sent either. */
-#define SD_TERMS_VER "2027-01-02"   /* the date in src\terms\*.txt */
+#define SD_TERMS_VER "2027-01-03"   /* the date in src\terms\*.txt */
 #define SD_TERMS_RES 211            /* sheepdog.rc: + SD_LANG_* */
 void enroll_consent(const char* terms, int share);
 
@@ -270,14 +270,18 @@ char* sd_file_tail(const char* path, long maxbytes);   /* the end of a file as a
  * signals this event, the monitoring process (which holds the PC's key) sends. Signed-in users may
  * signal it and nothing else (0x100002 = EVENT_MODIFY_STATE | SYNCHRONIZE); what a signal can cause
  * is one sending of this program's own state to its own server, at most every 20 seconds. */
+#ifndef SD_DIAG_EVENT_NAME      /* a test uses a name of its own: the one below is taken where sheepdog runs */
 #define SD_DIAG_EVENT_NAME "Global\\sheepdog-diag"
+#endif
 #define SD_DIAG_EVENT_SDDL "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x100002;;;AU)"
 /* One person's own PC (the console says so: "solo"): that person does not go to the console, so
  * the PC's own page has a button "all of it is dealt with". The tray signals this event, the
  * monitoring process asks the server, and the server does it only for an organization of one
  * person (app/routes/api.py, /dealt). Nothing is deleted by it, here or there: what was found is
  * marked as looked at, and the page says for a day that this was done from this PC. */
+#ifndef SD_DEALT_EVENT_NAME
 #define SD_DEALT_EVENT_NAME "Global\\sheepdog-dealt"
+#endif
 
 /* ============================ run modes ============================ */
 extern char g_rules_path[MAX_PATH];
@@ -851,11 +855,15 @@ void icons_feed_start(void);                                           /* the tr
 int  icons_feed_once(void);
 unsigned long long sd_icon_key(const char* path);
 
-/* capuse.c - which programs use the camera or the microphone, as Windows says while they do */
+/* capuse.c - which programs use the camera or the microphone, as Windows says while they do; screens.c - which capture the screen */
 #define SD_USED_CAMERA 1
 #define SD_USED_MIC    2
+#define SD_USED_SCREEN 4
 int  capuse_of(const char* path, long long now, long long* at);        /* what this program used in the last 30 days (SD_USED_*), and when last */
 void capuse_feed_start(void);                                          /* the tray */
+int  capuse_on(void);                                                  /* is it looked at on this PC (after the part has started) */
+void capuse_saw(const char* path, int kind, long long now);            /* this program uses it now */
+void sd_screens_end(void);                                             /* the removal: the trace session ends (screens.c) */
 int  sd_base64(const unsigned char* in, int len, char* out, int cap);
 int  sd_icon_b64_ok(const char* s);
 

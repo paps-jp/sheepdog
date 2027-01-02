@@ -2,6 +2,8 @@
  * alert leaves the queue only when the server said it has it, and nothing
  * that was not sent is ever removed. No network: http.c is replaced below. */
 #define REJECT_HOLD_MS 1500
+#define SD_DIAG_EVENT_NAME "Global\\sheepdog-diag-test"
+#define SD_DEALT_EVENT_NAME "Global\\sheepdog-dealt-test"
 #include "../../src/upload.c"
 #include "t.h"
 #include <aclapi.h>

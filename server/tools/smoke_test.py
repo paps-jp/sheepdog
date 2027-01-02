@@ -6317,6 +6317,72 @@ post(I4, "/login", "/login", email="int@acme.test", password="password-I1")
 check('action="/settings/keep"' not in I4.get("/alerts").text, "...an organization is not asked")
 I.get("/lang/ko")
 
+# --- wrong passwords are counted for the account too, wherever they come from (app/known_browser.py) ---
+from app import known_browser, security
+ratelimit._buckets.clear()
+HOME = TestClient(app)
+post(HOME, "/login", "/login", email="keep@solo.test", password="password-K1")
+without_login(HOME)
+_mark = HOME.cookies.get(known_browser.COOKIE)
+def tries(n, email, c=None, pw="wrong-password"):
+    """What the page says after n tries, each from another address (the count by address never stops them)."""
+    c = c or TestClient(app)
+    for _ in range(n):
+        for k in [k for k in ratelimit._buckets if k.startswith("login:")]:
+            ratelimit.clear(k)
+        r = post(c, "/login", "/login", email=email, password=pw)
+    return "in" if r.headers["location"] != "/login" else "stopped" if "試行が多すぎます" in c.get("/login").text else "wrong"
+check(tries(20, "keep@solo.test") == "wrong" and tries(1, "keep@solo.test") == "stopped"
+      and tries(1, "KEEP@solo.test ", pw="password-K1") == "stopped", "20 wrong passwords for one account stop the next ones, from anywhere, the right one too")
+check(tries(1, "a@acme.test", pw="password-A1") == "in", "...of that account only")
+check(tries(1, "keep@solo.test", HOME, "password-K1") == "in", "...the browser its person always uses still gets in")
+check(tries(21, "keep@solo.test", without_login(HOME)) == "stopped", "...though that one is counted too")
+check(tries(20, "nobody@solo.test") == "wrong" and tries(1, "nobody@solo.test") == "stopped", "an address nobody registered is stopped at the same count, so it says nothing")
+ratelimit._buckets.clear()
+tries(20, "keep@solo.test")
+_bad = TestClient(app)
+_bad.cookies.set(known_browser.COOKIE, _mark.split(".")[0] + "." + "0" * 64)
+check(tries(1, "keep@solo.test", _bad, "password-K1") == "stopped", "a made-up mark is none")
+_else = TestClient(app)
+_else.cookies.set(known_browser.COOKIE, _mark)
+tries(20, "a@acme.test")
+check(tries(1, "a@acme.test", _else, "password-A1") == "stopped", "nor is the mark of another person")
+_only = TestClient(app)
+_only.cookies.set(known_browser.COOKIE, _mark)
+check(_only.get("/alerts", follow_redirects=False).headers["location"] == "/login" and tries(1, "keep@solo.test", _only) == "wrong", "the mark lets nobody in by itself")
+ratelimit._buckets.clear()
+check([tries(19, "keep@solo.test"), tries(1, "keep@solo.test", pw="password-K1"), tries(20, "keep@solo.test")] == ["wrong", "in", "wrong"], "the right password starts the count anew")
+
+class _Spy:
+    n = 0
+    def verify(self, *a):
+        _Spy.n += 1
+        return _real.verify(*a)
+_real, security._ph = security._ph, _Spy()
+tries(1, "nobody-at-all@solo.test")
+security._ph = _real
+check(_Spy.n == 1 and not security.verify_login(None, "x") and not security.verify_login("", "x"), "a password is checked for an address nobody registered too, so the answer takes as long")
+
+ratelimit._buckets.clear()
+_su = TestClient(app)
+_said = [post(_su, "/signup", "/signup", org="X", email="a@acme.test", password="long-enough-pw-1").headers["location"] for _ in range(30)]
+_page = _su.get("/signup").text
+check(_said == ["/signup"] * 30 and "すでに登録されています" in _page and "試行が多すぎます" not in _page, "registering: 30 tries an hour from one address")
+r = post(_su, "/signup", "/signup", org="X", email="fresh@limit.test", password="long-enough-pw-1")
+with SessionLocal() as s:
+    check(r.headers["location"] == "/signup" and "試行が多すぎます" in _su.get("/signup").text
+          and not s.query(User).filter(User.email == "fresh@limit.test").count(), "...and then it waits")
+
+# the counters do not pile up
+ratelimit._buckets.clear()
+for i in range(50):
+    ratelimit.allow(f"gone:{i}", 1, -1)
+ratelimit.allow("stays", 1, 3600)
+ratelimit._next_sweep = 0.0
+ratelimit.allow("now", 1, 3600)
+check(set(ratelimit._buckets) == {"stays", "now"} and not ratelimit.allow("stays", 1, 3600), "counters whose time is over are dropped; the others go on counting")
+ratelimit._buckets.clear()
+
 if failed:
     raise SystemExit(f"\n{len(failed)} CHECKS FAILED ({ok} passed)")
 print(f"\nALL {ok} CHECKS PASSED")

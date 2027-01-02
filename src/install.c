@@ -870,6 +870,7 @@ int uninstall_all(int* reboot) {
     sd_gate_end();                      /* before its files go */
     if (uninstall_driver() && reboot) *reboot = 1;
     sd_scripts_end();
+    sd_screens_end();
     cred_undo();                        /* reads HKLM\SOFTWARE\sheepdog: before it goes */
     RegDeleteTreeA(HKEY_LOCAL_MACHINE, "SOFTWARE\\sheepdog");
     RegDeleteKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\sheepdog");

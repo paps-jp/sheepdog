@@ -68,8 +68,6 @@ Make an organization at `http://127.0.0.1:8099/signup`, then add a PC on the pag
 [docs/server-ops.ja.md](../docs/server-ops.ja.md) (in Japanese) is the guide: three ways to put the server on the internet, certificates, updates, backups and
 restoring, and what was checked. It uses `deploy/compose.yml` through `deploy/dc.sh`.
 
-`docker-compose.yml` in this folder is an older, smaller setup for a try over plain http on your own PC. Do not use it in production.
-
 ## The languages of the pages
 
 - **Sentences are written in English in the code.** Templates use `{{ _("...", name=value) }}` (`_h` when the sentence

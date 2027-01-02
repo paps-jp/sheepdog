@@ -14,7 +14,7 @@
 #define SD_VER_MAJOR 1
 #define SD_VER_MINOR 0
 #define SD_VER_PATCH 3
-#define SD_VER_BUILD 12     // the fourth number; 0 = a version of three numbers ("1.0.2")
+#define SD_VER_BUILD 13     // the fourth number; 0 = a version of three numbers ("1.0.2")
 
 #define SD_STR2(x) #x
 #define SD_STR(x)  SD_STR2(x)

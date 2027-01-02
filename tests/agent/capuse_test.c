@@ -62,6 +62,23 @@ int main(int argc, char** argv) {
     CHECK(capuse_of("C:\\x\\rec.exe", T - 5 * DAY, &at) == 3 && at == T - 5 * DAY, "the clock was put back: nothing lies in the days to come");
     cu_load(file, 8, T);
     CHECK(g_cu_n == 0, "registered with somebody else: nothing is known");
+    cu_load(file, 7, T);                /* the screen (screens.c hands it over): beside the other two */
+    g_cu_n = 0;
+    capuse_saw("C:\\x\\see.exe", SD_USED_SCREEN, T);
+    CHECK(g_cu_n == 0 && !capuse_on(), "not registered: a program that captures the screen is not remembered");
+    g_cu_on = 1;
+    capuse_saw("C:\\x\\see.exe", SD_USED_SCREEN, T);
+    cu_note("C:\\x\\see.exe", SD_USED_CAMERA, T + DAY);
+    CHECK(capuse_on() && capuse_of("C:\\x\\see.exe", T + 2 * DAY, &at) == (SD_USED_SCREEN | SD_USED_CAMERA) && at == T + DAY, "registered: it is, with the camera");
+    cu_load(file, 7, T + 2 * DAY);
+    CHECK(capuse_of("C:\\x\\see.exe", T + 30 * DAY + 5, NULL) == SD_USED_CAMERA && capuse_of("C:\\x\\see.exe", T + 2 * DAY, NULL) == 5, "...after a restart too, each for 30 days");
+    g_cu_on = 0;
+    {   /* as an agent before this one wrote it */
+        FILE* f = fopen(file, "wb");
+        if (f) { fputs("for\t0000000000000007\n00000000000000aa\t5\t1800000000\n", f); fclose(f); }
+        cu_load(file, 7, T);
+        CHECK(g_cu_n == 1 && g_cu[0].at[0] == 5 && g_cu[0].at[1] == T && g_cu[0].at[2] == 0, "the file of an older agent is read");
+    }
     {   /* a file that is not ours, or broken */
         FILE* f = fopen(file, "wb");
         if (f) { fputs("for\t0000000000000007\nxyz\n12\t5\n00000000000000aa\t-5\t1800000000\n", f); fclose(f); }

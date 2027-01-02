@@ -443,7 +443,7 @@
             : v === '1' ? L('You are helping.') : L('You are not helping now.'), on: v === '1',
           lead: L('sheepdog support looks only at what was recorded as suspicious activity, and uses it to respond to new attack methods and to reduce mistaken notices.'),
           see: [L('Records of suspicious activity (including those that have arrived so far)'),
-                L('In them: the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, when it used the camera or the microphone, and the AI assessment')],
+                L('In them: the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, when it used the camera or the microphone or captured the screen, and the AI assessment')],
           not: [L('The contents of documents, photos and emails'), L('The screen, what you type, and the contents of pages you view'), L('Everyday activity that was not recorded as suspicious')],
           warn: L('Names are made anonymous as far as possible before sheepdog support looks.'),
           note: L('The same protection reaches you if you do not help.') };
@@ -647,7 +647,7 @@
       L('It does not scan the contents of files from end to end (an antivirus scan).'),
       L('That is the job of Windows antivirus (such as Microsoft Defender), which is used together with sheepdog.'))]]);
     rows.push([L('What it collects'), [joined(L('App starts and their commands, connection destinations, and changes to important settings.'),
-      LOCAL ? '' : L('It also sees which apps are using the camera or the microphone, and when. It does not see the picture or hear the sound.'),
+      LOCAL ? '' : L('It also sees which apps are using the camera or the microphone or capturing the screen, and when. It does not see the picture or hear the sound.'),
       L('It does not collect the contents of documents or emails, the screen, or what you type.'),
       LOCAL ? joined(L('When a PowerShell script does something suspicious, only the part around it is recorded (up to 2,000 bytes). Passwords and keys in it are hidden first, as far as they can be recognized.'),
         L('What is found, and a record of what was seen (kept for 7 days), stay on this PC and are not sent.'),
