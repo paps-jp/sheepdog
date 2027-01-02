@@ -5311,7 +5311,7 @@ check(all(_zip(TestClient(app), u) == "gzip" for u in ("/", "/edr?lang=en", "/te
       "the open pages are sent compressed; a form, a film and what somebody signed in sees are not")
 # the website is apart from the program (server/site/): its pages, and that a change there needs no restart
 _man = {(p["path"], l): TestClient(app).get(p["path"] + "?lang=" + l) for p in sitefiles.pages() for l in ("ja", "en", "ko")}
-check(len(_man) == 162 and all(r.status_code == 200 and f'<html lang="{l}">' in r.text and r.text.count("<h1") == 1 and 'class="fbar"' in r.text
+check(len(_man) == 165 and all(r.status_code == 200 and f'<html lang="{l}">' in r.text and r.text.count("<h1") == 1 and 'class="fbar"' in r.text
                               and "set-cookie" not in r.headers and 'rel="canonical"' in r.text for (_, l), r in _man.items()),
       "the manual and the pages to read open in the three languages, without a cookie, and may be found")
 check(all([e["position"] for e in _json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', r.text, re.S).group(1))["itemListElement"]][:2] == [1, 2] for r in _man.values()),

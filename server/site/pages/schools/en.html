@@ -11,8 +11,16 @@
 <h3>Somebody opened an attachment that seemed to come from a parent</h3>
 <p>A document was opened in the staff room, and another app began to run behind it. sheepdog says so. The teacher in charge reads it on a phone and disconnects that PC from the network, before it can spread to the others.</p>
 {{ fig("alert", "One notice: what happened, why it needs attention, and what to do.") }}
+<h3>A message posing as an official system or the inquiry form</h3>
+<p>A file or link can arrive posing as the school's inquiry form, the school business system, an educational information system, or J-LIS / the municipal CEPTOAR — even as a "security advisory" or a "request to update." Trusting the sender, someone opens it, and another program or a hidden command starts in the background. sheepdog notices when a document starts another program, or a hidden command tries to run, and tells you. Even when the sender looks real, the activity inside the PC gives it away.</p>
+<h3>Looking for teaching material, a teacher followed a page's instructions</h3>
+<p>A page found while searching may say something like "to watch the video, a check is needed" and tell the teacher to press a key and paste some text. Doing so lets a dangerous command try to run out of sight. sheepdog notices this and tells you, and can stop a dangerous script before it runs. <a href="{{ to('/clickfix') }}">The fake-check trick (ClickFix)</a></p>
+<h3>Something ran from a USB stick carried between home and school</h3>
+<p>A USB stick used at both home and school can pick up a virus on a home PC. When a file on it is opened at school, a program may start in the background. sheepdog notices an unfamiliar program starting from a USB drive and tells you.</p>
 <h3>Signs of ransomware while grades are being written</h3>
 <p>Before it makes files unreadable, ransomware often deletes the backups Windows keeps. sheepdog notices this and tells you. Keep another backup that is not always connected, too.</p>
+<h3>Files were rewritten one after another</h3>
+<p>When ransomware finally starts, it replaces grade and document files with others, one after another, in a short time. sheepdog notices many files being rewritten at once and tells you. Caught early, you can disconnect the PC and keep the damage small.</p>
 <h3>Passwords saved in the browser were read</h3>
 <p>If the passwords of school systems are saved in the browser, somebody could steal them and log in from outside. You are told when another app reads them, so you can change them at once.</p>
 <h3>The staff room is empty during the holidays</h3>
@@ -21,11 +29,10 @@
 <div class="mscroll"><table class="plans texts"><thead><tr><th></th><th>Ordinary days</th><th>When there is a notice</th></tr></thead><tbody>
 <tr><th>Teachers and staff</th><td>Nothing, while the shield is teal</td><td>If it turns red, tell the teacher in charge. Leave the PC on</td></tr>
 <tr><th>The teacher or clerk in charge</th><td>Looks at the admin page to see that all PCs are protected</td><td>Asks the person using the PC, and disconnects it if needed</td></tr>
-<tr><th>The principal</th><td>Decides who is in charge, and who stands in</td><td>Reports to the board of education or the school corporation</td></tr>
+<tr><th>The principal</th><td>Decides who is in charge, and who stands in</td><td>If it was stopped in time, nothing to do. Report to the board of education or the school corporation only when it was not prevented</td></tr>
 </tbody></table></div>
 <h2>Before you install it</h2>
 <ul>
-<li>At a public school, first ask the board of education whether apps may be installed. If a company looks after the PCs, ask them too.</li>
 <li>It runs on Windows 11 (64-bit). It does not run on Chromebooks or iPads.</li>
 <li>Tell the staff what is looked at and what is sent before you install it. For PCs that pupils use, tell the parents too. <a href="{{ to('/giga-school') }}">GIGA School devices, and a draft of a letter to parents</a></li>
 </ul>

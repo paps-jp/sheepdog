@@ -1,0 +1,21 @@
+{% from "_links.html" import to with context %}
+<p class="lead">When sheepdog finds suspicious activity, the paid Standard plan can have a strong AI — Anthropic's "Claude" — read the notice, judge how dangerous it looks, and write what to do in plain words. Even an organization with no IT staff, or a person using it on their own, gets help with the hard call.</p>
+
+<h2>A strong AI reads each notice</h2>
+<p>When something suspicious is found, Claude reads what happened — the program that ran, the command, how it was launched — and gives a verdict (dangerous / worth a look / nothing wrong), the reason, and the action it suggests. You do not have to read difficult logs yourself; you see what happened in plain words.</p>
+
+<h2>The right strength for the content</h2>
+<p>Light notices are read by a fast, inexpensive model; the ones that need judgment are read by a stronger model (Claude Opus). The strong model is spent where it matters, not wasted.</p>
+
+<h2>No pile of unhandled notices (even with nobody to check)</h2>
+<p>A notice Claude judges to be nothing wrong is marked handled on its own, important ones included. A "dangerous" one that sheepdog had already stopped is closed too. Only a "dangerous" one that was not stopped, and anything too long to pass to the AI in full, is left for a person. So even where there is no one to check, notices do not stay red forever.</p>
+
+<h2>Hidden commands are unscrambled first</h2>
+<p>Commands that attackers have deliberately made hard to read (obfuscated) are put back to their plain form by sheepdog before they appear in a notice. Claude reads that plain form too, so a hidden intent is harder to miss.</p>
+
+{% include "ai/en.html" %}
+
+<h2>You choose whether to use it</h2>
+<p>AI analysis is a feature of the paid Standard plan. Each organization chooses whether to turn it on; with it off, the monitoring, the notices and the admin page still work the same, for free. For the price and how to sign up, see <a href="{{ to('/manual/plans') }}">what is free and what is paid</a>.</p>
+
+<p><a href="{{ to('/edr') }}">What is an EDR? How it works, and EDR vs antivirus software</a><br><a href="{{ to('/defender') }}">Is Microsoft Defender enough?</a><br><a href="{{ to('/organizations') }}">Using it in an organization with no IT staff</a></p>

@@ -1,3 +1,5 @@
 {# the same as _dated.html, in the common form that search engines read (after _trail.html) #}
 {% if page.updated %}{% from "_links.html" import addr with context %}
-<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": about, "inLanguage": lang(), "dateModified": page.updated, "url": addr(page.path, lang()), "image": site().public ~ "/site/og-" ~ lang() ~ ".png", "author": {"@type": "NGO", "name": _("PAPS, N.P.O."), "url": "https://www.paps.jp/"}}|tojson }}</script>{% endif %}
+{% set img = site().public ~ "/site/" ~ (page.share if page.share else "og") ~ "-" ~ lang() ~ ".png" %}
+{% set org = {"@type": "NGO", "name": _("PAPS, N.P.O."), "url": "https://www.paps.jp/", "logo": {"@type": "ImageObject", "url": site().public ~ "/site/icon.svg"}} %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": about, "inLanguage": lang(), "dateModified": page.updated, "url": addr(page.path, lang()), "image": img, "author": org, "publisher": org}|tojson }}</script>{% endif %}
