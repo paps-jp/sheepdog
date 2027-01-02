@@ -43,7 +43,7 @@
   "about": "A warning with a phone number fills the screen: how to close it, how to tell that it is fake, and what to do if you called, installed remote control software or paid."},
  {"path": "/clickfix", "template": "article.html", "id": "clickfix", "updated": "2026-12-31", "short": "Fake “I'm not a robot” checks", "title": "ClickFix: the fake robot check, and what to do if you pasted it",
   "about": "A check tells you to press Windows + R and Ctrl + V: how to tell that it is fake, what to do if you already pressed Enter, and how to prepare at work."},
- {"path": "/home-pc", "template": "article.html", "id": "home-pc", "updated": "2026-12-31", "short": "Home and personal PCs", "title": "Keeping a home PC safe from scams, fake warnings and takeovers",
+ {"path": "/home-pc", "template": "article.html", "id": "home-pc", "updated": "2027-01-02", "short": "Home and personal PCs", "title": "Keeping a home PC safe from scams, fake warnings and takeovers",
   "about": "The real threats to a home PC — fake warnings, fake robot checks, phishing, reused passwords, ransomware — and the habits that stop them."},
  {"path": "/words", "template": "article.html", "id": "words", "updated": "2027-01-02", "short": "Security words", "title": "Security words explained in plain language (glossary)",
   "about": "Security words in everyday language: EDR, antivirus, Microsoft Defender, ransomware, phishing, support scams, ClickFix, fileless attacks and more, each with where to read more."},

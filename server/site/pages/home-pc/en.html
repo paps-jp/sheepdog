@@ -2,6 +2,9 @@
 {% from "_diagrams.html" import clickfix_chain, shot with context %}
 <p class="lead">A home or personal PC is targeted with the same tricks a company is. There are not many of them. Learn the few that come up most, prepare a little, and you can stop almost all of them. This one page gathers them.</p>
 
+<h2>Is there an EDR for individuals? Yes — you can run one yourself</h2>
+<p>Most EDRs are made for companies, with a monthly fee and the assumption that a specialist looks after them, so people say there are few EDRs for individuals. sheepdog is one of the few a single person can run, for free. Where antivirus (such as Microsoft Defender) recognizes and stops a "bad file," an EDR notices the <b>suspicious behavior itself</b> and tells you. For many people Defender and Windows updates are enough; sheepdog is the one step you add on top. <a href="{{ to('/defender') }}">Is Defender enough?</a> / <a href="{{ to('/edr') }}">What is an EDR?</a></p>
+
 <h2>The common trick now is to make you do it</h2>
 <p>Catching a virus just by opening a file has become rarer. What is growing is a trick where you follow on-screen steps and <b>run the command yourself</b>. The leading example is the fake "I'm not a robot" check. It goes like this.</p>
 {{ clickfix_chain(
