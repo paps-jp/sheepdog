@@ -1,0 +1,9 @@
+{% if sells %}<h2>AI로 Claude를 쓸 때의 데이터 취급</h2>
+<p>유료인 ‘AI 분석’에서는 Anthropic의 AI ‘Claude’가 알림을 읽고, 위험해 보이는지와 권하는 대응을 쉬운 말로 적습니다. 쓸지 말지는 조직마다 고를 수 있습니다. 쓰지 않아도 모니터링은 똑같이 동작합니다.</p>
+<dl class="flines">
+<div><dt>보내는 양을 줄입니다</dt><dd>의심스러운 동작이 있을 때만 앱 이름과 명령 등을 보냅니다. 문서와 메일의 내용은 보내지 않습니다.</dd></div>
+<div><dt>이름을 바꿉니다</dt><dd>사용자의 이름, PC 이름, 이메일 주소는 알아볼 수 있는 범위에서 다른 글자로 바꾼 뒤에 보냅니다. 바뀌지 않고 남는 것도 있을 수 있습니다.</dd></div>
+<div><dt>학습에 쓰이지 않습니다</dt><dd>sheepdog이 쓰는 기업용 서비스에서는 보낸 데이터가 기본적으로 AI 학습에 쓰이지 않습니다. 원칙적으로 30일 안에 지워집니다(약관 위반이 의심되는 경우 등 예외가 있습니다).</dd></div>
+<div><dt>제3자의 심사</dt><dd>Anthropic은 SOC 2 Type II, ISO 27001, ISO 42001 등의 인증을 공개하고 있습니다(<a href="https://trust.anthropic.com/">Anthropic Trust Center</a>). 이는 Anthropic의 인증이며 sheepdog의 인증이 아닙니다.</dd></div>
+<div><dt>AI는 조작하지 않습니다</dt><dd>AI가 PC를 분리하거나 파일을 지우는 일은 없습니다. 결정은 담당자가 합니다. AI의 답은 틀릴 수 있습니다.</dd></div>
+</dl>{% endif %}

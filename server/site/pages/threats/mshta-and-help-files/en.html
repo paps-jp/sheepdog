@@ -1,8 +1,13 @@
 {% from "_links.html" import to with context %}{# written by tools/threat_pages.py: change tools/threats/ and run it again #}
 <p><a href="#tech">Go to the technical notes (ATT&amp;CK numbers, what is watched, what to look at)</a></p>
+<h2>What is mshta.exe?</h2>
+<p>It is a part of Windows that runs small apps of an old kind, .hta files. The genuine file is in C:\Windows\System32 or C:\Windows\SysWOW64.</p>
+<p>It seldom runs in everyday use. If it is running and you have no old business system that needs it, find out what started it.</p>
+<p>Even the genuine file can be used in an attack. That is explained next.</p>
 <h2>How it works</h2>
 <p>mshta is a Windows component that runs simple web screens. Attackers make it open their page, for example with a fake “verify you are human” screen that asks you to paste a command.</p>
 <p>Help files (.chm) and the Windows diagnostic tool (msdt) have been used in the same way.</p>
+<p><a href="{{ to('/clickfix') }}">ClickFix: when it starts from a fake “I'm not a robot”</a></p>
 <h2>It may be ordinary work</h2>
 <p>Old business systems and printer tools sometimes use scripts. Check whether your organization handed it out.</p>
 <h2>If you have no idea why it happened</h2>

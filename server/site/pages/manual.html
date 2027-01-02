@@ -11,7 +11,8 @@
     {% include "manual/" ~ page.id ~ "/" ~ lang() ~ ".html" %}
     {% for p in chapters %}{% if loop.previtem is defined and loop.previtem.path == page.path %}<p class="mnext"><a href="{{ to(p.path) }}">{{ _("Next: {chapter}", chapter=_(p.title)) }}</a></p>{% endif %}{% endfor %}
     <p class="small muted">{{ _("The pictures show made-up data. The page you see may differ a little, depending on the version.") }}</p>
+    {% include "_dated.html" %}
   </article>
 </div>
-{% if site().public %}{% set trail = [("sheepdog", "/"), (_("Manual"), "/manual")] + ([(title, page.path)] if page.path != "/manual" else []) %}{% include "_trail.html" %}{% endif %}
+{% if site().public %}{% set trail = [("sheepdog", "/"), (_("Manual"), "/manual")] + ([(title, page.path)] if page.path != "/manual" else []) %}{% include "_trail.html" %}{% include "_article_ld.html" %}{% endif %}
 {% endblock %}

@@ -1,0 +1,4 @@
+{# For a page that embeds one of the films (pages.json: "video"), the form a search engine reads. After _article_ld.html #}
+{% if page.video and site().public %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "VideoObject", "name": title, "description": about, "inLanguage": lang(), "thumbnailUrl": site().public ~ "/site/" ~ page.video.id ~ "-" ~ lang() ~ ".webp", "contentUrl": site().public ~ "/site/" ~ page.video.id ~ "-" ~ lang() ~ ".mp4", "uploadDate": page.updated, "duration": page.video.dur[lang()], "publisher": {"@type": "NGO", "name": _("PAPS, N.P.O."), "url": "https://www.paps.jp/"}}|tojson }}</script>
+{% endif %}

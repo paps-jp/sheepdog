@@ -8,6 +8,12 @@
 {{ fig("alert", "One notice. The list is on the left, its content on the right.") }}
 <ol class="fsteps" style="counter-reset:s 1"><li><b>Ask the person using the PC whether they know about it</b><span>“Fetch the records around it” shows what else happened on the PC just before and after.</span></li>
 <li><b>Choose the result</b><span>If it was everyday work, press “It was an ordinary operation”. If you have taken action, press “It has been dealt with”. The page on the PC goes back to normal in about a minute.</span></li></ol>
+<h2>When a dangerous script was stopped</h2>
+<p>When a PowerShell script is about to do something dangerous, such as deleting backups or reading sign-in information, sheepdog may stop it before it runs. The PowerShell window may close as well. “Detection history” on the PC then says “(this script was stopped)”.</p>
+<p>If somebody told you to paste the command, by phone, by email or on a web page, it may be a trick. Do not run it again.</p>
+<p>If it was a script you need for your work, do the following. If you use sheepdog alone, you can do this on your own admin page.</p>
+<ol class="fsteps"><li><b>Press “Do not stop this script” in the notice on the admin page</b><span>Only do this for a script you made yourselves, or one whose maker and purpose you know.</span></li>
+<li><b>Check the content and press “Let it run”</b><span>Run the script again about a minute later. If even one character is changed, it is stopped again.</span></li></ol>
 <h2>Disconnecting a PC from the network</h2>
 <p>If you suspect an infection, for example, you can disconnect the PC from the network. That keeps it from spreading to other PCs while you look into it. The PC stays in contact with the management server.</p>
 {{ fig("isolate", "The question before disconnecting. Tell the person by phone or face to face.") }}

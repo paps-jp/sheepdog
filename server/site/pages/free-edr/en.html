@@ -14,6 +14,7 @@
 <h2>Which one suits you</h2>
 <dl class="flines">
 <div><dt>You have no IT staff</dt><dd>Think about sheepdog. There is no server to set up, and it says what happened in everyday words. It watches Windows 11 only.</dd></div>
+<div><dt>You want it on your own PC</dt><dd>If it is Windows 11, think about sheepdog. One PC is enough{% if site().download %}, and you need not register{% endif %}.</dd></div>
 <div><dt>You also have Macs or Linux</dt><dd>Wazuh or Elastic Security. Both need somebody who can run a server and set it up.</dd></div>
 <div><dt>You want the logs of many devices</dt><dd>Wazuh or Elastic Security. They collect logs from servers and the cloud, not only from PCs.</dd></div>
 <div><dt>You want to build it yourself</dt><dd>OpenEDR can be built from its source code. It suits engineers.</dd></div>
@@ -44,4 +45,4 @@
 <p>We do not recommend it. The PC can become slow, and each may take the other for suspicious activity.</p>
 <h2>Where we looked</h2>
 <ul><li><a href="https://www.openedr.com/" rel="noopener">OpenEDR, official site</a>, <a href="https://github.com/ComodoSecurity/openedr" rel="noopener">source code</a></li><li><a href="https://documentation.wazuh.com/current/quickstart.html" rel="noopener">Wazuh, quickstart and server requirements</a>, <a href="https://github.com/wazuh/wazuh" rel="noopener">source code</a></li><li><a href="https://www.elastic.co/endpoint-detection-response" rel="noopener">Elastic Security, EDR</a>, <a href="https://www.elastic.co/subscriptions" rel="noopener">subscriptions</a>, <a href="https://www.elastic.co/docs/solutions/security/endpoint-response-actions/isolate-host" rel="noopener">requirements for isolating a host</a></li><li><a href="https://github.com/osquery/osquery" rel="noopener">osquery</a>, <a href="https://www.ossec.net/" rel="noopener">OSSEC</a>, <a href="https://www.microsoft.com/ja-jp/security/business/endpoint-security/microsoft-defender-business" rel="noopener">Microsoft Defender for Business (in Japanese)</a></li></ul>
-<p><a href="{{ to('/edr') }}">What is an EDR? How it differs from antivirus software</a><br><a href="{{ to('/organizations') }}">For organizations with no IT staff, schools and non-profits</a><br><a href="{{ to('/manual/plans') }}">What is free and what is paid in sheepdog</a></p>
+<p><a href="{{ to('/edr') }}">What is an EDR? How it differs from antivirus software</a><br><a href="{{ to('/defender') }}">Is Microsoft Defender enough?</a><br><a href="{{ to('/organizations') }}">For organizations with no IT staff, schools and non-profits</a><br><a href="{{ to('/manual/plans') }}">What is free and what is paid in sheepdog</a></p>

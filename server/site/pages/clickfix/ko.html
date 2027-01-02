@@ -1,0 +1,67 @@
+{% from "_links.html" import to with context %}
+<p class="lead">‘로봇이 아닙니다’를 눌렀더니 키를 누르라는 순서가 나왔다. 이것은 <b>클릭픽스(ClickFix)</b>라는 수법입니다. 순서대로 하지 말고 페이지를 닫아 주세요.</p>
+<h2>어떤 수법인가</h2>
+<p>가짜 확인 화면으로, 보고 있는 사람이 직접 나쁜 명령을 PC에서 실행하게 합니다. 화면에는 예를 들어 이렇게 나옵니다.</p>
+<ol class="fsteps">
+<li><b>‘로봇이 아닙니다’를 누르기</b><span>누를 때 나쁜 명령이 몰래 복사됩니다.</span></li>
+<li><b>Windows 키 + R 누르기</b><span>‘실행’이라는, 명령을 넣는 창이 열립니다.</span></li>
+<li><b>Ctrl + V 누르기</b><span>복사된 명령이 창에 붙여 넣어집니다.</span></li>
+<li><b>Enter 누르기</b><span>명령이 움직여 악성 프로그램이 들어옵니다.</span></li>
+</ol>
+<p>붙여 넣는 곳이 폴더 창의 주소 표시줄이나 ‘터미널’, ‘PowerShell’일 때도 있습니다. 보여 주는 방식도 브라우저 업데이트, 카메라나 마이크 수리, 동영상 재생, 오류 해결 등 여러 가지입니다.</p>
+<p>입구는 메일의 링크나 광고만이 아닙니다. 평소 보던 홈페이지가 바뀌어 가짜 화면이 나오기도 합니다.</p>
+<h2>가짜를 알아보는 방법</h2>
+<p><b>진짜 확인은 브라우저 안에서 끝납니다.</b> 체크하기, 그림 고르기, 글자 넣기 중 하나입니다. 다음 중 하나를 요구하면 가짜입니다.</p>
+<ul>
+<li>Windows 키 + R이나 Ctrl + V 누르기</li>
+<li>‘터미널’, ‘PowerShell’, ‘명령 프롬프트’ 열기</li>
+<li>복사한 것을 브라우저 밖에 붙여 넣기</li>
+</ul>
+<p>reCAPTCHA나 Cloudflare와 똑같은 그림이 쓰입니다. 겉모습으로 정하지 마세요.</p>
+<h2>어디까지 했는지에 따라 할 일이 다릅니다</h2>
+<h3>화면을 보거나 체크만 했다</h3>
+<p>페이지를 닫습니다. 명령을 실행하지 않았다면 위험은 낮다고 볼 수 있습니다. 만약을 위해 백신으로 검사해 두면 안심입니다.</p>
+<h3>붙여 넣었지만 Enter는 누르지 않았다</h3>
+<p>Enter를 누르지 말고 창을 ‘×’로 닫습니다. 그다음 다른 짧은 글자를 복사해, 복사된 명령을 덮어씁니다.</p>
+<h3 id="ran">Enter를 눌러 버렸다</h3>
+<p>아무 일도 없어 보여도 뒤에서 움직이고 있을 수 있습니다. 다음 순서로 진행합니다.</p>
+<ol class="fsteps">
+<li><b>네트워크에서 분리하기</b><span>LAN 케이블을 뽑고 Wi-Fi를 끕니다. 직장이나 학교의 PC라면 전원은 끄지 말고 여기서 담당자에게 알립니다.</span></li>
+<li><b>화면과 시각을 남기기</b><span>가짜 화면이 남아 있으면 스마트폰으로 찍습니다. 조사할 때 단서가 됩니다.</span></li>
+<li><b>다른 기기에서 비밀번호 바꾸기</b><span>스마트폰 등에서 메일, 은행, 쇼핑 순서로 바꿉니다. 2단계 인증도 씁니다.</span></li>
+<li><b>로그인된 기기를 모두 로그아웃하기</b><span>로그인된 상태를 도둑맞으면 비밀번호를 바꿔도 쓰일 수 있습니다.</span></li>
+<li><b>악성 프로그램 검사하기</b><span>‘Windows 보안’ → ‘바이러스 및 위협 방지’ → ‘검사 옵션’에서 ‘Microsoft Defender 바이러스 백신(오프라인 검사)’을 고릅니다. 다시 시작되므로 먼저 파일을 저장합니다.</span></li>
+<li><b>돈의 기록 보기</b><span>카드, 은행, 가상자산에 모르는 움직임이 있으면 바로 그 회사에 전화합니다.</span></li>
+</ol>
+<p>아무것도 나오지 않아도 안전하다고 단정할 수는 없습니다. 불안이 남으면 중요한 파일을 복사해 둔 뒤 Windows를 초기화합니다.</p>
+<h2>무엇을 도둑맞나</h2>
+<p>브라우저에 저장한 비밀번호, 로그인된 상태, 카드나 가상자산 정보 등입니다. 일본 경찰청은 인터넷 뱅킹이나 카드의 부정 사용 외에, 회사 시스템에 침입당해 랜섬웨어 피해로 이어질 우려도 들고 있습니다.</p>
+<p>보안 회사 ESET에 따르면 이 수법의 탐지는 2026년 상반기에 그 전 반년의 약 두 배(108% 증가)가 되었습니다. 나라별로는 일본이 14%로 가장 많았습니다.</p>
+<h2>직장이나 학교에서 대비하기</h2>
+<ul>
+<li><b>‘Windows 키 + R을 누르라고 하면 가짜’라고 알리기.</b> 짧고 외우기 쉬운 말입니다.</li>
+<li><b>눌러 버린 사람을 탓하지 않기.</b> 빨리 말해 줄수록 할 수 있는 일이 많습니다.</li>
+<li><b>쓰지 않는 사람의 ‘실행’을 막기.</b> 그룹 정책의 ‘Remove Run menu from Start Menu’(시작 메뉴에서 실행 메뉴 제거)로 Windows 키 + R도 쓸 수 없게 됩니다. 다른 곳에 붙여 넣는 방식은 남습니다.</li>
+<li><b>PowerShell을 쓸 수 있는 사람을 줄이기.</b> 일본 경찰청도 기업 담당자에게 사용을 지켜보거나 제한하라고 권합니다. 업무용 소프트웨어가 멈추지 않는지 먼저 시험해 주세요.</li>
+</ul>
+<p>명단 등의 개인정보를 보았을 우려가 있으면 신고 의무가 있는지 확인합니다. <a href="{{ to('/data-breach') }}">개인정보가 유출되었을 때의 대응</a></p>
+<h2>상담할 수 있는 곳</h2>
+<dl class="flines">
+<div><dt>한국인터넷진흥원(KISA)</dt><dd>해킹, 악성 프로그램 상담. 전화 118. <a href="https://www.krcert.or.kr/" rel="noopener">KISA 보호나라</a></dd></div>
+<div><dt>경찰</dt><dd>돈이나 계정의 피해가 있을 때 신고합니다. 전화 112.</dd></div>
+<div><dt>일본에 있을 때</dt><dd>IPA 상담 창구 03-5978-7509(평일 10시~17시), 경찰 상담 #9110. 모두 일본어입니다. <a href="https://www.ipa.go.jp/security/anshin/about.html" rel="noopener">IPA 상담 창구</a></dd></div>
+</dl>
+<h2>sheepdog로 할 수 있는 일</h2>
+<p>sheepdog는 무료로 쓸 수 있는 Windows 11용 경량 <a href="{{ to('/edr') }}">EDR</a>입니다. 이 수법에서 자주 쓰이는 형태를 흉내 낸 해가 없는 명령을 시험용 PC에서 실행해 확인했습니다(2026년 12월, 버전 1.0.3.4). 찾아서 알림을 낸 것은 다음 움직임입니다.</p>
+<ul>
+<li>내용을 숨긴 명령이 보이지 않는 창에서 실행됨</li>
+<li>PowerShell이 인터넷에서 가져온 것을 그대로 실행하려고 함</li>
+<li>Windows의 부품(mshta, msiexec)이 인터넷에 있는 것을 실행하려고 함</li>
+<li>임시 폴더에 놓인 스크립트가 실행됨</li>
+<li>PC를 켤 때마다 움직이도록 등록됨</li>
+</ul>
+<p>조직에서 쓰고 있다면 담당자가 관리 화면에서 알아차리고 그 PC를 네트워크에서 분리할 수 있습니다. 앞뒤로 무엇이 움직였는지도 7일 전까지 거슬러 조사할 수 있습니다.</p>
+<p>할 수 없는 일도 있습니다. 가짜 화면을 지우거나, 붙여 넣은 명령을 움직이기 전에 막을 수는 없습니다. <b>시험한 것 중에도 알림 없이 기록만 된 것과 찾지 못한 것이 있었습니다.</b> 알림이 없다고 해서 안전하다는 증거는 되지 않습니다. Microsoft Defender가 먼저 막은 명령도 있습니다. 백신을 반드시 함께 써 주세요.</p>
+<h2>조사한 곳</h2>
+<p class="small muted">2026년 12월 31일에 확인했습니다. 영어: <a href="https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix/" rel="noopener">ESET: 가짜 CAPTCHA를 알아보는 방법</a>, <a href="https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-startmenu" rel="noopener">Microsoft: 시작 메뉴의 정책</a>. 일본어: <a href="https://www.npa.go.jp/bureau/cyber/pdf/R7_Vol.7cpal.pdf" rel="noopener">일본 경찰청(PDF)</a>, <a href="https://www.police.pref.osaka.lg.jp/material/files/group/2/cybersecurity_tsushin_r080817.pdf" rel="noopener">오사카부 경찰(PDF)</a>, <a href="https://www.itmedia.co.jp/enterprise/articles/2607/30/news071.html" rel="noopener">ITmedia: ESET 보고서(2025년 12월~2026년 5월)</a></p>
+<p><a href="{{ to('/hacked') }}">PC가 해킹된 것 같을 때</a><br><a href="{{ to('/support-scam') }}">가짜 바이러스 경고가 떴을 때</a><br><a href="{{ to('/threats/mshta-and-help-files') }}">mshta를 악용하는 수법</a></p>

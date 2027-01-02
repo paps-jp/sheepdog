@@ -1,0 +1,33 @@
+{% from "_links.html" import to with context %}
+{% from "_manual_parts.html" import fig %}
+<p class="lead">Records of people who asked for help, lists of donors, the phone numbers of volunteers. Non-profits and NGOs protect very personal information with few hands. sheepdog is a free EDR for organizations without a specialist. It is made by a non-profit, too.</p>
+<h2>Small organizations have duties as well</h2>
+<ul>
+<li>In Japan, the law on personal information makes no difference between profit and non-profit. A non-profit or an informal group that uses a list of members falls under it (<a href="https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/">guideline of the Personal Information Protection Commission, in Japanese</a>).</li>
+<li>Illness, disability and having been the victim of a crime need special care. If they leak, it has to be reported and the person told, even when it is only one person.</li>
+<li>In the first half of 2026, 123 cases of ransomware were reported to the police in Japan, the most in any half year (<a href="https://scan.netsecurity.ne.jp/article/2026/09/25/56296.html">ScanNetSecurity, in Japanese</a>).</li>
+</ul>
+<h2>What it looks like at a non-profit</h2>
+<h3>You listen to people in trouble</h3>
+<p>If a name or an address reaches the person they fled from, a life can be at stake. sheepdog watches the PCs where the records are opened, and tells you about activity used for stealing information, such as reading saved passwords or running hidden commands. You can disconnect the PC on the spot.</p>
+{{ fig("isolate", "Checking before a PC is disconnected. It stays in contact with the management server, so you can undo it later.") }}
+<h3>You handle donations and fees</h3>
+<p>An attachment that looks like an invoice can start another app. What happens on the accountant's PC reaches the director's phone as well.</p>
+<h3>Many of you are volunteers or work from home</h3>
+<p>Send a link, and people install it themselves. One admin page shows whose PC is protected. For a PC that belongs to a person, explain what is looked at and get the owner's consent.</p>
+<h3>You work abroad</h3>
+<p>Where the connection comes and goes, the monitoring goes on inside the PC. The records arrive when it is connected again. The pages are in English, Japanese and Korean.</p>
+<h2>To keep it going with few hands</h2>
+<dl class="flines">
+<div><dt>One thing to remember</dt><dd>If the shield icon turns red, tell the administrator.</dd></div>
+<div><dt>Words you can understand</dt><dd>What happened and what to do are written in everyday words.</dd></div>
+<div><dt>No cost</dt><dd>Monitoring, notices and the admin page are free for any number of PCs. <a href="{{ to('/manual/plans') }}">What is free and what is paid</a></dd></div>
+<div><dt>Open to be checked</dt><dd>The source code is open. Anybody can check what it collects.</dd></div>
+</dl>
+{% include "ai/en.html" %}
+<h2>For grant applications and supporters</h2>
+<p>When you are asked how you protect personal data, you can answer like this. Write only what you really do.</p>
+<ul><li>Every PC we work with has an EDR, and somebody checks the suspicious activity.</li><li>We have <a href="{{ to('/data-breach') }}">written rules</a> for who is called and what is done when data leaks.</li><li>We keep Windows up to date and make backups.</li></ul>
+<h2>What it cannot do</h2>
+<p>It cannot find or stop every attack, nor prevent mail sent to the wrong person or papers left behind. Use it together with antivirus software, Windows updates and backups.</p>
+<p><a href="{{ to('/data-breach') }}">When personal data has leaked: what to do, and a model for your own rules</a><br><a href="{{ to('/personal-data') }}">Jobs that handle personal data</a><br><a href="{{ to('/organizations') }}">What to decide before you start</a></p>

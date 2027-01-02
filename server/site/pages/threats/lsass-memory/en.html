@@ -1,5 +1,9 @@
 {% from "_links.html" import to with context %}{# written by tools/threat_pages.py: change tools/threats/ and run it again #}
 <p><a href="#tech">Go to the technical notes (ATT&amp;CK numbers, what is watched, what to look at)</a></p>
+<h2>What is lsass.exe?</h2>
+<p>It is an important part of Windows that takes care of signing in. It is always running. Do not end it: Windows would restart.</p>
+<p>The genuine file is in C:\Windows\System32. To check, right-click its name under “Details” in “Task Manager” and choose “Open file location”. One that is somewhere else may be fake, and so may a name such as Isass.exe, with a capital I in place of the small L.</p>
+<p>Even when the file is genuine, attackers want the password information that it holds. That is explained next.</p>
 <h2>How it works</h2>
 <p>They use genuine administration tools or parts of Windows to write the memory to a file, and read it at leisure on their own PC.</p>
 <p>If an administrator's password is taken, other PCs and servers are open to them too.</p>

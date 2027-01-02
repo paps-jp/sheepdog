@@ -1,0 +1,70 @@
+{# Hand-drawn diagrams for the pages, in the site's colours (brand #009B9A), thin lines, no rounded corners.
+   The text is passed in, so each language's page draws the same picture with its own words.
+   {% from "_diagrams.html" import clickfix_chain, incident_flow, shot with context #}
+
+{# A real screenshot of sheepdog, per language. kind is ok|alert|hist. #}
+{% macro shot(kind, words, w, h) %}<figure class="shot"><img src="/site/cf-{{ kind }}-{{ lang() }}.webp?v={{ site_v() }}" width="{{ w }}" height="{{ h }}" loading="lazy" alt="{{ words }}"><figcaption>{{ words }}</figcaption></figure>{% endmacro %}
+
+{# The ClickFix chain, top to bottom, with the point where sheepdog notices. steps: list of (title, sub). #}
+{% macro clickfix_chain(title, steps, mark, infect) %}
+{% set last = 16 + (steps|length - 1) * 104 + 84 %}
+{% set iy = last + 18 %}
+<figure class="diagram">
+<svg viewBox="0 0 600 {{ iy + 64 }}" width="600" height="{{ iy + 64 }}" role="img" aria-label="{{ title }}" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .dg-t{font:700 15px system-ui,'Segoe UI',sans-serif;fill:#0f1e1e}
+    .dg-s{font:400 12.5px system-ui,'Segoe UI',sans-serif;fill:#5a6a6a}
+    .dg-n{font:700 15px system-ui,sans-serif;fill:#fff}
+    .dg-m{font:700 13px system-ui,sans-serif;fill:#007a79}
+    .dg-i{font:700 15px system-ui,sans-serif;fill:#b23b14}
+  </style>
+  {% for s in steps %}
+  {% set y = 16 + loop.index0 * 104 %}
+  <rect x="24" y="{{ y }}" width="356" height="84" fill="#ffffff" stroke="#c7d2d2"/>
+  <rect x="24" y="{{ y }}" width="4" height="84" fill="#009B9A"/>
+  <circle cx="60" cy="{{ y + 42 }}" r="17" fill="#009B9A"/>
+  <text x="60" y="{{ y + 47 }}" text-anchor="middle" class="dg-n">{{ loop.index }}</text>
+  <text x="92" y="{{ y + 34 }}" class="dg-t">{{ s[0] }}</text>
+  <text x="92" y="{{ y + 58 }}" class="dg-s">{{ s[1] }}</text>
+  <path d="M60 {{ y + 84 }} L60 {{ y + 100 }}" stroke="#9fb0b0" stroke-width="2"/><path d="M54 {{ y + 94 }} L60 {{ y + 100 }} L66 {{ y + 94 }}" fill="none" stroke="#9fb0b0" stroke-width="2"/>
+  {% endfor %}
+  {# the brace over the last two steps: where sheepdog notices #}
+  {% set yb = 16 + (steps|length - 2) * 104 %}
+  {% set yd = 16 + (steps|length - 1) * 104 + 84 %}
+  <path d="M392 {{ yb }} h10 v{{ yd - yb }} h-10" fill="none" stroke="#009B9A" stroke-width="2"/>
+  <rect x="412" y="{{ (yb + yd) / 2 - 28 }}" width="168" height="56" fill="#e6f4f3" stroke="#009B9A"/>
+  <text x="426" y="{{ (yb + yd) / 2 - 4 }}" class="dg-m">{{ mark[0] }}</text>
+  <text x="426" y="{{ (yb + yd) / 2 + 16 }}" class="dg-m">{{ mark[1] }}</text>
+  {# the end: infection #}
+  <rect x="24" y="{{ iy }}" width="356" height="46" fill="#fbeee8" stroke="#b23b14"/>
+  <rect x="24" y="{{ iy }}" width="4" height="46" fill="#b23b14"/>
+  <text x="44" y="{{ iy + 29 }}" class="dg-i">{{ infect }}</text>
+</svg>
+</figure>
+{% endmacro %}
+
+{# The incident flow for organizations: detect -> scope -> report -> notify, with where sheepdog helps. #}
+{% macro incident_flow(title, phases, help) %}
+<figure class="diagram"><div class="mscroll">
+<svg viewBox="0 0 860 240" width="860" height="240" role="img" aria-label="{{ title }}" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .if-t{font:700 14px system-ui,'Segoe UI',sans-serif;fill:#0f1e1e}
+    .if-s{font:400 12px system-ui,'Segoe UI',sans-serif;fill:#5a6a6a}
+    .if-h{font:700 12.5px system-ui,sans-serif;fill:#007a79}
+  </style>
+  <line x1="40" y1="70" x2="820" y2="70" stroke="#c7d2d2" stroke-width="2"/>
+  {% for p in phases %}
+  {% set cx = 110 + loop.index0 * 220 %}
+  <circle cx="{{ cx }}" cy="70" r="11" fill="{{ '#009B9A' if loop.index0 < 2 else '#ffffff' }}" stroke="#009B9A" stroke-width="2"/>
+  <text x="{{ cx }}" y="40" text-anchor="middle" class="if-t">{{ p[0] }}</text>
+  <text x="{{ cx }}" y="100" text-anchor="middle" class="if-s">{{ p[1] }}</text>
+  {% if p[2] %}<text x="{{ cx }}" y="116" text-anchor="middle" class="if-s">{{ p[2] }}</text>{% endif %}
+  {% if not loop.last %}<path d="M{{ cx + 140 }} 64 L{{ cx + 150 }} 70 L{{ cx + 140 }} 76" fill="none" stroke="#9fb0b0" stroke-width="2"/>{% endif %}
+  {% endfor %}
+  <rect x="40" y="150" width="340" height="62" fill="#e6f4f3" stroke="#009B9A"/>
+  <path d="M110 92 L110 150 M330 92 L330 150" stroke="#009B9A" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="56" y="175" class="if-h">{{ help[0] }}</text>
+  <text x="56" y="195" class="if-s">{{ help[1] }}</text>
+</svg>
+</div></figure>
+{% endmacro %}

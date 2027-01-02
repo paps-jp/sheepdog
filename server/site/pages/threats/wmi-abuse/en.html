@@ -1,5 +1,10 @@
 {% from "_links.html" import to with context %}{# written by tools/threat_pages.py: change tools/threats/ and run it again #}
 <p><a href="#tech">Go to the technical notes (ATT&amp;CK numbers, what is watched, what to look at)</a></p>
+<h2>What is WmiPrvSE.exe?</h2>
+<p>It is a part of Windows. It runs WMI, which looks up the state of the PC, on behalf of other apps. That it is running is nothing unusual.</p>
+<p>The genuine file is in C:\Windows\System32\wbem or C:\Windows\SysWOW64\wbem. To check, right-click its name under “Details” in “Task Manager” and choose “Open file location”. If it is somewhere else, scan it with your antivirus software.</p>
+<p>When it uses a lot of CPU, another app may be asking it again and again. Look at management software or tools from the maker of the PC that were installed recently.</p>
+<p>Even the genuine file can be used in an attack. That is explained next.</p>
 <h2>How it works</h2>
 <p>When an app is started with the tool wmic, it is harder to see where it was started from. Commands can also be sent to other PCs.</p>
 <p>A command can be tied to a signal such as “when the PC starts” or “at this time”, so that it stays without a file in a visible place.</p>

@@ -1,0 +1,51 @@
+{% from "_links.html" import to with context %}
+{% from "_manual_parts.html" import fig %}
+<p class="lead">The work of prefectures, cities, towns and villages is done in many places besides the main office: branch offices, libraries, community centers, contractors. Here is how sheepdog can watch over the Windows PCs where nobody is in charge of IT.</p>
+<h2>In a prefecture</h2>
+<h3>Branch offices and research stations</h3>
+<p>Far from the main office, somebody looking something up runs a false update. The administrator reads the notice on the admin page, asks by phone, and disconnects that PC from the network, before anybody has to travel there.</p>
+<h3>Consultation desks</h3>
+<p>What women, children and consumers tell a consultation desk can put them in danger if it becomes known. sheepdog tells you when saved passwords are read or a hidden command is run.</p>
+<h3>Facilities, committees and events</h3>
+<p>PCs rented for a time can have it in about 5 minutes each. It can be removed when the work is over.</p>
+<h2>In a city, a town or a village</h2>
+<h3>Libraries, community centers and sports facilities</h3>
+<p>Many of them handle lists of users and bookings with nobody in charge of IT. The staff has one thing to remember: if the shield icon turns red, call the section in charge.</p>
+{{ fig("home", "The admin page of the section in charge: which PCs are protected, all in one place.") }}
+<h3>Elections, benefits and surveys</h3>
+<p>For a short time, many people handle lists of names. You learn at once when an attachment has started another app.</p>
+<h3>Contractors</h3>
+<p>Data can also leak from those who run a facility or a project for you. They can install it on their own PCs for free, which makes it easier to do what the contract asks for.</p>
+<h3>Small town offices</h3>
+<p>Where one person looks after IT besides other work, the notices still come in everyday words, and say what to do next.</p>
+<h3>In a disaster</h3>
+<p>PCs set up in a hurry for shelters and helpers can be added with a link. You can see from far away whether the PCs with the lists of victims are protected.</p>
+<h2>Where it can be used</h2>
+<div class="mscroll"><table class="plans texts"><thead><tr><th>What the PC is connected to</th><th>sheepdog</th></tr></thead><tbody>
+<tr><th>The internet</th><td>It can be used, on Windows 11 (64-bit)</td></tr>
+<tr><th>LGWAN (the closed network of Japan's local governments)</th><td>Not suited, because the management server is on the internet</td></tr>
+<tr><th>The network for My Number work</th><td>Please do not use it there</td></tr>
+</tbody></table></div>
+<ul>
+<li>Ask the section in charge of information policy first, and follow the security policy of your government.</li>
+<li>It is not suited where a purchase requires registration in ISMAP or certification by others.</li>
+<li>Do not add it to PCs that already have another EDR or monitoring service.</li>
+</ul>
+<h2>What is asked of local governments in Japan</h2>
+<ul>
+<li>Since April 1, 2026, the Local Autonomy Act requires them to set and publish a policy for cybersecurity. This includes boards of education and assemblies (examples, in Japanese: <a href="https://www.city.shinjuku.lg.jp/kusei/joho01_000001_00022.html">Shinjuku City</a>, <a href="https://www.pref.tochigi.lg.jp/b03/securitykihonhoushin.html">Tochigi Prefecture</a>).</li>
+<li>Leaks are reported from a lower number of people: more than <b>100</b>, not 1,000 as for private organizations. Information named in a local ordinance counts too (<a href="https://www.ppc.go.jp/personalinfo/legal/leakAction/">Personal Information Protection Commission, in Japanese</a>).</li>
+</ul>
+<h2>How to try it</h2>
+<ol class="fsteps">
+<li><b>Agree on the scope with the section in charge of information policy</b><span>Start with one PC that is connected to the internet.</span></li>
+<li><b>Choose one facility or section and use it for a month</b><span>See how many notices come and how much work they are.</span></li>
+<li><b>Practice disconnecting a PC</b><span>Who decides, who is called, and when is it undone?</span></li>
+<li><b>Write it into your rules, then add more PCs</b><span>You can adapt the <a href="{{ to('/data-breach') }}">model for your own rules</a>.</span></li>
+</ol>
+{% include "ai/en.html" %}
+<h2>The cost</h2>
+<p>Monitoring, notices and the admin page are free for any number of PCs. The source code is open. <a href="{{ to('/manual/plans') }}">What is free and what is paid</a></p>
+<h2>What it cannot do</h2>
+<p>It cannot find or stop every attack, and it does not replace a company that watches around the clock. Use it together with antivirus software, Windows updates and backups.</p>
+<p><a href="{{ to('/schools') }}">For schools</a><br><a href="{{ to('/data-breach') }}">When personal data has leaked</a><br><a href="{{ to('/edr') }}">What is an EDR? How it differs from antivirus software</a></p>

@@ -1,0 +1,28 @@
+{% from "_links.html" import to with context %}
+<p class="lead">보안 용어를 쉬운 말로 짧게 정리했습니다. 자세한 내용은 각 링크에 있습니다.</p>
+
+<h2>지키기 위한 용어</h2>
+<dl class="flines">
+<div><dt>백신(안티바이러스)</dt><dd>알려진 바이러스를 실행되기 전에 찾아 막는 소프트웨어. Windows에는 <a href="{{ to('/defender') }}">Microsoft Defender</a>가 기본으로 들어 있습니다. <a href="{{ to('/edr') }}">EDR과의 차이</a>.</dd></div>
+<div><dt>Microsoft Defender</dt><dd>Windows에 무료로 들어 있는 백신. 이제 유료 제품과 대등하지만 EDR 기능은 별도(유료)입니다. <a href="{{ to('/defender') }}">Defender로 충분한가요?</a></dd></div>
+<div><dt>EDR</dt><dd>PC 안의 동작을 기록하고 의심스러운 동작을 알아차려 알립니다. 통과한 것에 대한 대비입니다. <a href="{{ to('/edr') }}">EDR이란?</a></dd></div>
+<div><dt>EPP</dt><dd>감염을 막기 위한 제품. 백신을 중심으로 한 것입니다.</dd></div>
+<div><dt>XDR</dt><dd>EDR이 보는 범위를 메일과 네트워크, 클라우드로 넓힌 것입니다.</dd></div>
+<div><dt>MDR</dt><dd>제품이 아니라 서비스. 전문 회사가 알림을 대신 보고 대응합니다.</dd></div>
+<div><dt>SIEM</dt><dd>여러 기기의 기록을 한곳에 모아 조사하는 것. 설정과 운영에 전문 지식이 필요합니다.</dd></div>
+</dl>
+
+<h2>공격의 용어</h2>
+<dl class="flines">
+<div><dt>랜섬웨어</dt><dd>파일을 읽을 수 없게 만들고 돈을 요구합니다. <a href="{{ to('/threats/backup-deletion') }}">전조(백업 삭제)</a>.</dd></div>
+<div><dt>피싱</dt><dd>진짜인 척하는 메일이나 사이트로 비밀번호 등을 입력하게 하는 수법. <a href="{{ to('/home-pc') }}">가정에서의 대비</a>.</dd></div>
+<div><dt>기술지원 사기</dt><dd>‘감염되었습니다’라는 가짜 경고로 전화를 걸게 하는 수법. 진짜 경고에는 전화번호가 없습니다. <a href="{{ to('/support-scam') }}">닫는 방법</a>.</dd></div>
+<div><dt>ClickFix(가짜 ‘로봇이 아닙니다’)</dt><dd>확인을 가장해 몇 개의 키로 본인이 직접 명령을 실행하게 하는 수법. <a href="{{ to('/clickfix') }}">구별법과 대처</a>.</dd></div>
+<div><dt>파일리스 공격</dt><dd>나쁜 파일을 쓰지 않고 Windows에 원래 있는 도구에 명령을 실행시키는 수법. 파일을 검사해도 알기 어렵습니다. <a href="{{ to('/threats/hidden-commands') }}">숨긴 명령</a>.</dd></div>
+<div><dt>LOLBins(정규 도구 악용)</dt><dd>Windows에 들어 있는 진짜 도구에 해로운 일을 시키는 것. <a href="{{ to('/threats/other-windows-tools') }}">자세히</a>.</dd></div>
+<div><dt>자격 증명 탈취(비밀번호 탈취)</dt><dd>저장된 비밀번호와 로그인 중인 정보를 훔치는 것. <a href="{{ to('/threats/lsass-memory') }}">메모리에서</a>.</dd></div>
+<div><dt>지속성(퍼시스턴스)</dt><dd>재시작해도 다시 실행되도록 시작 시 등에 심는 것. <a href="{{ to('/threats/startup-persistence') }}">시작 항목</a>.</dd></div>
+<div><dt>측면 이동(래터럴 무브먼트)</dt><dd>첫 PC에서 다른 PC와 서버로 퍼지는 것. <a href="{{ to('/threats/lateral-movement') }}">자세히</a>.</dd></div>
+<div><dt>MITRE ATT&amp;CK</dt><dd>널리 쓰이는 공격 수법 목록. <a href="{{ to('/threats') }}">공격 수법 목록</a>.</dd></div>
+</dl>
+<p><a href="{{ to('/edr') }}">EDR이란? 백신 프로그램과의 차이</a><br><a href="{{ to('/defender') }}">Microsoft Defender로 충분한가요?</a><br><a href="{{ to('/threats') }}">공격 수법 목록</a></p>

@@ -1,0 +1,58 @@
+{% from "_links.html" import to with context %}
+{% from "_diagrams.html" import incident_flow, shot with context %}
+<p class="lead">Lawyers, tax accountants, judicial and administrative scriveners, labour and social-security attorneys, health care, accounting. In work that holds other people's information, safe management is required by law, and a leak brings a duty to report. And a report needs a record of <b>what happened</b>. The thing that keeps that record is an <a href="{{ to('/edr') }}">EDR</a>.</p>
+
+<h2>Who has which duty</h2>
+<dl class="flines">
+<div><dt>Lawyers</dt><dd>The information-security rules of the Japan Federation of Bar Associations require setting a "basic handling method" for the information held, and taking safe-management measures. Client information learned through the work is covered, criminal and civil alike.</dd></div>
+<div><dt>Tax accountants and CPAs</dt><dd>Financial statements, tax returns, My Number. Beyond the personal-information law, My Number is held to stricter management under its own act. If files stop opening at filing time, your client's deadline is hit too.</dd></div>
+<div><dt>Labour attorneys, HR and payroll</dt><dd>Pay, My Number, health-checkup results. Health information is "special-care personal information," and a leak of even one person's can trigger a duty to report.</dd></div>
+<div><dt>Judicial and administrative scriveners</dt><dd>Family registers, registrations, licence papers. You hold identity documents that can be used for impersonation.</dd></div>
+<div><dt>Health care and welfare</dt><dd>Clinical records, test results. These are special-care personal information. Before installing anything on a vendor-managed device such as an electronic health record, check with the vendor first.</dd></div>
+<div><dt>Every business that handles personal data</dt><dd>The personal-information law requires reporting to the Personal Information Protection Commission and notifying the people affected when a leak is likely to seriously harm their rights and interests.</dd></div>
+</dl>
+
+<h2>The flow when an incident happens</h2>
+<p>When a leak is suspected, you move through the flow below. A report has to show the scope and the cause of the incident. This is where everyday records speak.</p>
+{{ incident_flow(
+ "The flow when a leak is suspected",
+ [("Notice", "suspicious activity found", ""),
+  ("Investigate", "scope and cause", "lawyers act under their rules"),
+  ("Report", "to the Protection Commission", "first report in about 3\u20135 days"),
+  ("Notify", "the people affected", "")],
+ ("sheepdog's records", "help you find the scope and the cause")) }}
+<p>The key is to <b>keep the record before you undo anything</b>. Rushing to reset or restore wipes out the clues to the cause and the scope along with it.</p>
+<ol class="fsteps">
+<li><b>Cut that PC off the network</b><span>Unplug the LAN cable and turn off Wi-Fi. Traffic to the outside, and spread to other devices, stop.</span></li>
+<li><b>Preserve the record</b><span>Keep the record of when, which app, and what it did. sheepdog holds this on each PC for seven days.</span></li>
+<li><b>Investigate scope and cause</b><span>Find out which information was touched, and whether it was sent out.</span></li>
+<li><b>Report and notify</b><span>Where the duty applies, report to the Protection Commission and notify the people affected.</span></li>
+</ol>
+
+<h2>What has actually happened</h2>
+<ul>
+<li><b>If a contractor is hit, the duty reaches the client too.</b> When a cloud service for labour attorneys was hit by ransomware, the Protection Commission issued guidance under the law, and the duty to report reached the businesses that used that cloud as clients. "We left it to the vendor" is not an answer.</li>
+<li><b>Digitised court procedure makes device security a premise.</b> With the digitisation of civil court procedure, lawyers acting as counsel are now required to use online procedures. The security of the very device that handles case records is questioned more than before.</li>
+<li><b>Smaller offices are the ones targeted.</b> According to Japan's National Police Agency, of the 123 ransomware cases in the first half of 2026, about 60% of the hit businesses were small or medium-sized. In about 60% of cases, recovery cost over ten million yen.</li>
+</ul>
+
+<h2>What sheepdog's records help with</h2>
+<p>sheepdog is a free, lightweight EDR for Windows 11. It notices suspicious activity that slips past anti-virus, and keeps a record you can trace back through.</p>
+{{ shot("hist", "The detection history. When, which app, what it did, and what it started are kept one by one. You can use it for the cause and scope a report needs.", 1680, 840) }}
+<ul>
+<li><b>Notice</b>: it tells you on the PC's screen about suspicious activity that anti-virus missed.</li>
+<li><b>Cut off and stop</b>: end an app, quarantine a file, cut that PC off the network. The quarantine and the cut-off can be undone later.</li>
+<li><b>Trace</b>: look back up to seven days at when, which app, what it did, and where it talked to.</li>
+</ul>
+
+<h2>How it relates to the safe management the law asks for</h2>
+<p>The Protection Commission's guidelines list, as examples of preventing unauthorised access, installing security software, keeping software up to date, and regularly analysing records to detect unauthorised access. sheepdog helps with the <b>detecting and the tracing</b> among these. Installing it does not by itself meet everything the law asks. Making rules and training staff are needed alongside it.</p>
+
+<h2>What it cannot do</h2>
+<p>It cannot find and stop every attack. It cannot prevent a misdirected email or a mislaid document. Use it together with anti-virus, Windows updates, and backups. When the information you handle is on a vendor-managed device, check with the vendor first about what you may install.</p>
+
+<h2>Related pages</h2>
+<p><a href="{{ to('/personal-data') }}">By profession: the information to protect and where it fits</a><br><a href="{{ to('/data-breach') }}">When personal data has leaked, and a template for an operating rule</a><br><a href="{{ to('/home-pc') }}">Keeping a home or personal PC safe</a><br><a href="{{ to('/manual/plans') }}">Free and paid</a></p>
+
+<h2>Where we checked</h2>
+<p class="small muted">Checked on 31 December 2026. <a href="https://www.nichibenren.or.jp/" rel="noopener">Japan Federation of Bar Associations</a>, <a href="https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/" rel="noopener">Personal Information Protection Commission: general guidelines</a>, <a href="https://www.ppc.go.jp/personalinfo/legal/leakAction/" rel="noopener">Protection Commission: handling a leak</a>, <a href="https://www.npa.go.jp/publications/statistics/cybersecurity/index.html" rel="noopener">National Police Agency: the threat landscape in cyberspace</a>, <a href="https://www.moj.go.jp/shingi1/housei02_003005.html" rel="noopener">Ministry of Justice: digitisation of civil court procedure</a></p>

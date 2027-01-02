@@ -1,0 +1,2 @@
+{# who wrote a page to read, and when: for the reader. For a search engine: _article_ld.html #}
+{% if page.updated %}<p class="muted small">{{ _("Written by PAPS, N.P.O.") }} / {{ _("Updated") }}: <time datetime="{{ page.updated }}">{{ page.updated }}</time></p>{% endif %}

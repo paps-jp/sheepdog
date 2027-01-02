@@ -1,0 +1,71 @@
+{% from "_links.html" import to with context %}
+{% from "_manual_parts.html" import fig %}
+<p class="lead">In Japan's GIGA School program every pupil has a device. sheepdog is a free EDR that can be added to the Windows devices that are already there. Nothing has to be replaced or bought. Further down there is a <a href="#letter">draft of a letter to parents</a>.</p>
+<h2>It costs nothing</h2>
+<p>The devices were bought with a subsidy of up to 45,000 yen each (<a href="https://www.mext.go.jp/content/20200605-mxt_chousa02-000007680-6.pdf">Ministry of Education, June 2020, in Japanese</a>). sheepdog is an app that you add to them. Monitoring, notices and the admin page are free for any number of PCs, so no new budget is needed.</p>
+<ul><li>What it takes is the work of installing it and of looking at the notices.</li><li>Only AI analysis is paid. If you do not use it, there is no charge. <a href="{{ to('/manual/plans') }}">What is free and what is paid</a></li></ul>
+<h2>Why pupils' devices need it too</h2>
+<ul>
+<li>The devices go home with the pupils. Outside the school, the protection of the school network may not reach them.</li>
+<li>A file found by searching, or sent by a friend, may start a harmful app.</li>
+<li>With a password stolen from one device, somebody could get into the learning services.</li>
+</ul>
+<h2>What the Ministry's papers say</h2>
+<div class="mscroll"><table class="plans texts"><thead><tr><th>In the papers</th><th>What sheepdog does</th></tr></thead><tbody>
+<tr><td>Pupils' devices, used in and out of school, need measures against malware (<a href="https://www.mext.go.jp/a_menu/shotou/zyouhou/detail/1397369.htm">security guideline for education</a>, March 2025, in Japanese)</td><td>It works next to the antivirus software and notices suspicious activity that got past it</td></tr>
+<tr><td>Keep watch over the security state of the devices (the same guideline)</td><td>One admin page shows the state of all devices</td></tr>
+<tr><td>Windows has protection against malware built in; adding something that raises it is an option (<a href="https://www.mext.go.jp/content/20240417-mxt_jogai02-000033777_3.pdf.pdf">minimum specifications for pupils' computers</a>, April 2024, in Japanese)</td><td>The protection of Windows stays as it is. sheepdog is added to it and replaces nothing</td></tr>
+<tr><td>Think carefully before adding heavy software to a device (the same specifications)</td><td>It is made to be light. Still, try it on a few devices first</td></tr>
+</tbody></table></div>
+<p>sheepdog is not certified or recommended by the Ministry. It does not replace web filtering or device management (MDM).</p>
+<h2>Devices it runs on</h2>
+<div class="mscroll"><table class="plans texts"><thead><tr><th>Device</th><th></th></tr></thead><tbody>
+<tr><th>Windows 11 (64-bit, Intel or AMD)</th><td>Yes. Windows devices that meet the specifications of the second phase (fiscal 2024 to 2028) have Windows 11</td></tr>
+<tr><th>Windows 10</th><td>No. Update to Windows 11 first</td></tr>
+<tr><th>Windows 11 SE</th><td>No. This Windows accepts only certain apps</td></tr>
+<tr><th>Chromebook, iPad</th><td>No. You can use it on the teachers' Windows PCs</td></tr>
+</tbody></table></div>
+<p>On one PC that we use for development it took about 70 MB of memory. The record of ordinary activity takes up to 200 MB of storage. We have not measured it on a GIGA School device yet.</p>
+<h2>Step by step</h2>
+<ol class="fsteps">
+<li><b>Ask the board of education or the school corporation</b><span>The devices belong to them. If a company looks after the devices, check the maintenance contract too.</span></li>
+<li><b>Try it on a few teachers' PCs</b><span>Use it for about two weeks and see whether the apps for lessons stay fast.</span></li>
+<li><b>Try it on one or two pupils' devices</b><span>Look at the time to start, the digital textbooks and the battery.</span></li>
+<li><b>Tell the parents and the pupils</b><span>Do this before you install it, with the letter below.</span></li>
+<li><b>Install it class by class</b><span>One registration code works for many PCs, and it can be installed without a window. If you use an MDM for this, test it on one device first.</span></li>
+</ol>
+<h2>When there is a notice</h2>
+<p>Tell the pupils one thing: if the shield turns red, stop and show it to a teacher. The person in charge reads the notice on the admin page and, if needed, disconnects the device from the network from a distance. Children who fear being scolded hide things, so begin with “thank you for telling me”.</p>
+{{ fig("alert", "One notice: what happened, why it needs attention, and what to do.") }}
+<h2>It is not for watching the children</h2>
+<p>sheepdog looks at what harmful apps do. It does not collect the contents of essays, photos or mail, the screen, or what is typed. Please do not use it to judge how a pupil learns or how long a device was used. Decide what is looked at and who may see it, and tell the parents.</p>
+{% include "ai/en.html" %}
+<h2 id="letter">A draft of a letter to parents</h2>
+<p>Replace what is in brackets. The Ministry advises schools and parents to share the purpose of the devices and whom to contact when something goes wrong (<a href="https://www.mext.go.jp/content/20220303-mxt_shuukyo01-000020967_4.pdf">points to share between schools and parents, in Japanese</a>). No specialist has checked this draft. Have the board of education or the school corporation check it before you hand it out.</p>
+<div class="form-text">
+<p>(Date)</p>
+<p>To all parents and guardians</p>
+<p>(Name of the school)<br>(Name), Principal</p>
+<p><b>An app that protects the learning devices</b></p>
+<p>Thank you for your support of our school.</p>
+<p>To protect the device your child uses for learning from viruses and harmful apps, we will add an app called “sheepdog”. There is no cost to families.</p>
+<p><b>1. Purpose</b><br>To notice harmful apps early, so that your child's information is not stolen and the harm does not spread to other devices. It is not for examining what your child does, or for grades.</p>
+<p><b>2. Which devices, and when</b><br>Devices: (learning devices of grade …)<br>When: (around …)<br>The school does the work. You do not need to do anything.</p>
+<p><b>3. What the app looks at</b><br>・Apps that start, and their commands<br>・The places that apps connect to<br>・Changes to important settings of the device<br>・The times when an app used the camera or the microphone (no picture or sound is recorded)</p>
+<p><b>4. What it does not collect</b><br>・The contents of essays, photos, mail and the like<br>・The screen<br>・What is typed</p>
+<p><b>5. How the records are handled</b><br>・The record of ordinary activity stays on the device, for 7 days only.<br>・Only when there is suspicious activity, the minimum needed is sent to a server run by PAPS, a non-profit in Japan. It may contain the name of the device and the name used to sign in.<br>・When the person in charge searches the records, or has the page of a device open, the records needed for that and things such as the running apps are sent.<br>・Only (the teacher in charge, the board of education) can see the records.<br>・The records are used only to keep the devices safe, not for grades or discipline.</p>
+<p><b>6. Use of AI</b> (keep one)<br>・We do not use AI analysis.<br>・Suspicious activity is analyzed by an AI (Claude, by Anthropic in the United States). Names are replaced with other words first, as far as they can be recognized. Some may remain.</p>
+<p><b>7. Please tell your child</b><br>・If the shield icon turns red, stop and tell a teacher or somebody at home.<br>・Do not open files you do not know. Do not install apps on your own.<br>・Do not tell your password to anybody, not even friends.<br>If something was opened by mistake, telling us quickly keeps the harm small. Please do not scold your child, and contact the school.</p>
+<p><b>8. What it cannot do</b><br>This app cannot prevent all harm. We will keep using antivirus protection and web filtering.</p>
+<p><b>9. Questions</b><br>If you have questions or concerns, please tell us by (date). You can also ask at any time after that.<br>(School, person in charge, phone number, hours)<br>If the shield turns red at night or on a holiday, stop using the device and tell the class teacher on the next school day. (Contact for urgent cases)</p>
+</div>
+<h3>Decide before you hand it out</h3>
+<ul>
+<li><b>Tell them, or ask for consent?</b> It depends on whether the device belongs to the school or to the family. For a device the family bought, get the consent of the parents.</li>
+<li><b>Who sees the records?</b> Keep the number small, and name them.</li>
+<li><b>Graduation or a change of school.</b> Remove sheepdog, or reset the device before the next child gets it.</li>
+<li><b>Will you use AI?</b> If so, say it under 6 of the letter.</li>
+</ul>
+<h2>What it cannot do</h2>
+<p>It cannot find or stop every attack. Use it together with antivirus software, web filtering and Windows updates.</p>
+<p><a href="{{ to('/schools') }}">In the staff room (for schools)</a><br><a href="{{ to('/data-breach') }}">When personal data has leaked: what to do, and a model for your own rules</a><br><a href="{{ to('/local-government') }}">For local governments and boards of education</a></p>

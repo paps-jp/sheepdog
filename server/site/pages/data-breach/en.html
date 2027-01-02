@@ -1,0 +1,95 @@
+{% from "_links.html" import to with context %}
+{% from "_manual_parts.html" import fig %}
+<p class="lead">Personal data has leaked, or may have leaked. Here is what to do in the first days, in order, for organizations in Japan. Further down is a model for your own rules that you can adapt.</p>
+<p class="small muted">A general explanation as of December 31, 2026, based on papers of Japan's Personal Information Protection Commission and IPA. It is not legal advice. When in doubt, ask the Commission or a lawyer. Other countries have other rules and deadlines.</p>
+<h2>All of it at a glance</h2>
+<div class="mscroll"><table class="plans texts"><thead><tr><th>When</th><th>What to do</th></tr></thead><tbody>
+<tr><th>At once</th><td>Disconnect the PC from the network. Leave it on. Tell the person responsible</td></tr>
+<tr><th>The same day</th><td>Decide who does what. Keep a record. Begin to find out what may have leaked, and of how many people</td></tr>
+<tr><th>Within 3 to 5 days</th><td>First report to the Commission. Tell the people concerned without delay, as the situation asks for</td></tr>
+<tr><th>Within 30 days</th><td>Full report. Within 60 days where bad intent is possible, such as unauthorized access</td></tr>
+<tr><th>After that</th><td>Keep it from happening again. Look over your rules. Make it public where needed</td></tr>
+</tbody></table></div>
+<p>The days count from when any part of the organization knew, not from when the person in charge heard of it.</p>
+<h2>1. Keep it from spreading</h2>
+<ol class="fsteps">
+<li><b>Stop using the PC and disconnect it from the network</b><span>With sheepdog you can do so on the admin page. Without it, pull out the network cable and turn off Wi-Fi.</span></li>
+<li><b>Leave it on</b><span>Turning it off or resetting it can destroy traces.</span></li>
+<li><b>Change passwords that may have been stolen</b><span>Do so on another device that is not infected.</span></li>
+<li><b>Tell the person responsible</b><span>Do not wait until you are sure. “May have leaked” is enough.</span></li>
+</ol>
+{{ fig("isolate", "Disconnecting a PC with sheepdog. It can be undone later.") }}
+<h2>2. Find out what happened</h2>
+<p>Look from the start for what the report will ask.</p>
+<dl class="flines">
+<div><dt>When</dt><dd>When it happened, and when it was noticed</dd></div>
+<div><dt>What</dt><dd>The kinds of data: names, addresses, illnesses, bank accounts, passwords. Is My Number among them?</dd></div>
+<div><dt>How many people</dt><dd>Until you know, go by the higher figure</dd></div>
+<div><dt>Why</dt><dd>Unauthorized access, a virus, mail to the wrong person, loss, theft from inside</dd></div>
+<div><dt>The danger now</dt><dd>Has it been misused, or could it be?</dd></div>
+</dl>
+<p>With sheepdog, “Fetch the records around it” in a notice and “Search records” show which app did what and where it connected. <b>The record of ordinary activity goes back only 7 days, so fetch it early.</b> Finding no proof that data was sent out does not prove that nothing leaked.</p>
+{{ fig("search", "Searching the records.") }}
+<p>If a lawsuit or a report to the police is likely, or you cannot find out by yourselves, leave the PC as it is and ask a specialist.</p>
+<h2>3. Decide whether it has to be reported</h2>
+<p>In any of these cases, you must report to the Commission and tell the people concerned, also when a leak is only possible.</p>
+<div class="mscroll"><table class="plans texts"><thead><tr><th>Case</th><th>Examples</th></tr></thead><tbody>
+<tr><th>Data that needs special care</th><td>Illness, disability, health checks, having been the victim of a crime. One person is enough</td></tr>
+<tr><th>Money could be lost</th><td>Credit card numbers, ID and password of a service that can pay</td></tr>
+<tr><th>Bad intent is possible</th><td>Unauthorized access, theft, ransomware that made data unreadable for good. One person is enough</td></tr>
+<tr><th>Many people</th><td>More than 1,000 for private organizations, more than 100 for public bodies</td></tr>
+</tbody></table></div>
+<p>The Commission also names this example: an infected PC was given orders from outside, and contact with that address was confirmed.</p>
+<h2>4. Report to the Commission</h2>
+<ul>
+<li><b>Where</b>: <a href="https://www.ppc.go.jp/personalinfo/legal/leakAction/">the form of the Personal Information Protection Commission</a> (in Japanese). In some trades, a ministry receives the report.</li>
+<li><b>My Number</b>: there is a form of its own, also for when you do not know whether it is among the data.</li>
+<li><b>Cyberattacks</b>: a form shared by the ministries can be used.</li>
+<li><b>Data entrusted to you</b>: tell the client at once.</li>
+</ul>
+<p>The first report needs only what you know by then. It asks for nine things.</p>
+<ol><li>What happened</li><li>The kinds of data</li><li>The number of people</li><li>The cause</li><li>Further harm, or the danger of it</li><li>What was done for the people concerned</li><li>Whether it was made public</li><li>What is done so that it does not happen again</li><li>Anything else that helps</li></ol>
+<h2>5. Tell the people concerned</h2>
+<p>By letter or email, in clear words. If you cannot reach them, you can make it public and offer a contact for questions.</p>
+<div class="form-text"><p>Subject: We are sorry: your personal data may have leaked</p><p>On (date), a PC of ours was accessed without permission. The following data may have reached others.</p><p>- Data that may have leaked: (name, address, ...)<br>- Cause: (what you know)<br>- Now: (how it was stopped, whether it was misused)<br>- What we ask of you: (change your password, beware of suspicious messages, ...)<br>- Contact: (phone, hours)</p><p>We deeply apologize for the trouble and the worry.</p></div>
+<p>Telling somebody can be a danger in itself, for example when they live with the person who harms them. Choose the way with their safety first.</p>
+<h2>6. Go back to normal, and keep it from happening again</h2>
+<ul><li>Remove the cause before the PC is used again. Check that a backup is from before the infection.</li><li>Ask two things apart: why it happened, and why it was not noticed earlier.</li><li>Give every measure a person and a date.</li><li>Send the full report, and tell those concerned how it ended.</li></ul>
+<h2>Who to call in Japan</h2>
+<dl class="flines">
+<div><dt>Reporting a leak</dt><dd><a href="https://www.ppc.go.jp/personalinfo/legal/leakAction/">Personal Information Protection Commission</a></dd></div>
+<div><dt>Technical questions</dt><dd><a href="https://www.ipa.go.jp/security/support/soudan.html">IPA, help for organizations</a></dd></div>
+<div><dt>Crimes</dt><dd><a href="https://www.npa.go.jp/bureau/cyber/soudan.html">National Police Agency, cyber incidents</a></dd></div>
+<div><dt>Help with an incident</dt><dd><a href="https://www.jpcert.or.jp/form/">JPCERT/CC</a></dd></div>
+<div><dt>Companies that help</dt><dd><a href="https://www.jnsa.org/emergency_response/">List of JNSA</a></dd></div>
+</dl>
+<h2 id="rules">A model for your own rules</h2>
+<p>For small organizations, schools and offices. Fill in what is in ( ), and keep only what you can really do.</p>
+<div class="form-text">
+<p><b>Rules for leaks of personal data and for watching over our PCs</b></p>
+<p><b>1. Purpose</b><br>These rules set out how (name of the organization) prevents the leak, loss or damage of personal data, and keeps the harm small when it happens or may have happened.</p>
+<p><b>2. Who does what</b><br>1. The person responsible is (position). They decide on reports, on telling the people concerned and on making it public.<br>2. The administrator is (position, name). They check the notices, disconnect PCs, find out what happened and keep the record.<br>3. When the administrator is away, (position, name) stands in.</p>
+<p><b>3. Being ready</b><br>1. Every PC used for work has antivirus software and an EDR, and Windows is kept up to date.<br>2. (Every Monday), the administrator opens the admin page and checks that all PCs are watched over.<br>3. Important files are backed up (weekly). One copy is kept off the network. (Once a year) we check that it can be restored.<br>4. We decide where personal data is kept, and delete what is no longer needed.<br>5. When somebody leaves or changes jobs, their access ends the same day.</p>
+<p><b>4. Telling the staff</b><br>1. Before an EDR is installed, the staff is told what it looks at, what it sends and how long it is kept.<br>2. For a PC that belongs to a person, the owner's consent is needed.<br>3. The records are used only to protect data, not to judge anybody's work.</p>
+<p><b>5. Who notices something</b><br>1. Whoever notices something suspicious, a loss or mail sent to the wrong person calls the administrator at once: (phone number).<br>2. They leave the PC on and delete nothing.<br>3. Nobody is put at a disadvantage for telling.</p>
+<p><b>6. First steps</b><br>1. Where harm could spread, the administrator may disconnect a PC without waiting for permission.<br>2. They tell the person using it and the person responsible at once.<br>3. It is undone once it is safe and the person responsible agrees.</p>
+<p><b>7. Finding out, and the record</b><br>1. The administrator writes down in order the times, what was done and what was found.<br>2. The records of the EDR are fetched and kept before they expire.<br>3. What we cannot find out by ourselves, we ask (specialist, contact).</p>
+<p><b>8. Reporting and telling</b><br>1. On the day it becomes known, the person responsible considers whether the law asks for a report.<br>2. If it does or may, the first report goes to the Commission or the ministry in charge within about 3 to 5 days.<br>3. The full report follows within 30 days (60 days where bad intent is possible).<br>4. The people concerned are told without delay, in a way they understand.<br>5. For data entrusted to us, we tell the client at once.<br>6. Where a crime is possible, we go to the police.</p>
+<p><b>9. Making it public</b><br>Where it prevents further harm, the person responsible makes the facts and the measures public, after checking that it endangers nobody.</p>
+<p><b>10. Learning from it</b><br>1. Within (one month) after the end, the person responsible writes down the cause and the measures.<br>2. (Once a year) we practice calling each other and disconnecting a PC.<br>3. These rules are looked over (once a year) and when the law changes.</p>
+<p>In force from (date).</p>
+</div>
+<h3>What to write down</h3>
+<div class="mscroll"><table class="plans texts"><thead><tr><th>Item</th><th>Example</th></tr></thead><tbody>
+<tr><th>When noticed, by whom</th><td>May 12, 10:20, office staff</td></tr>
+<tr><th>What happened</th><td>An attachment that looked like an invoice was opened</td></tr>
+<tr><th>What was done</th><td>10:25 PC disconnected. 10:30 person responsible called</td></tr>
+<tr><th>Kinds of data, how many people</th><td>List of members, up to 320 people (being checked)</td></tr>
+<tr><th>Reports</th><td>May 14 first report. May 16 letters sent</td></tr>
+<tr><th>Next step, until when</th><td>Change passwords, administrator, until May 13</td></tr>
+</tbody></table></div>
+<h2>The law is changing</h2>
+<p>An amendment of the law was promulgated on July 17, 2026, and its details are being worked out. The rules on reporting may change. See <a href="https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/">the page of the Commission</a> (in Japanese) for the latest.</p>
+<h2>Sources (in Japanese)</h2>
+<ul><li><a href="https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/">Guideline on the Act on the Protection of Personal Information</a>, Personal Information Protection Commission</li><li><a href="https://www.ppc.go.jp/personalinfo/legal/leakAction/">What to do about leaks</a>, Personal Information Protection Commission</li><li><a href="https://www.ipa.go.jp/security/guide/sme/ug65p90000019cbk-att/sme_guideline_v4.0_app_incidenttebiki.pdf">Handling security incidents, for small businesses</a>, IPA (June 2026)</li></ul>
+<p><a href="{{ to('/personal-data') }}">Jobs that handle personal data</a><br><a href="{{ to('/manual/found') }}">When suspicious activity is found: the pages, and what to do</a><br><a href="{{ to('/organizations') }}">What to decide before you start</a></p>

@@ -10,10 +10,11 @@
 <tr><th>日本語</th><td>公式の説明は英語</td><td>公式の説明は英語</td><td>画面に日本語あり</td><td>画面、お知らせ、説明とも日本語</td></tr>
 <tr><th>ライセンス</th><td>開発元の独自のもの (CASL)</td><td>主に GPLv2</td><td>無料の Basic と、有料の契約</td><td>MIT</td></tr>
 </tbody></table></div>
-<p>2026 年 12 月 31 日に、下の「調べた所」のページで確かめた内容です。変わることがあるので、入れる前に公式のページを見てください。</p>
+<p>2026 年 12 月 31 日に、下の「出典」で確かめた内容です。変わることがあるので、入れる前に公式のページを見てください。</p>
 <h2>どれが合うか</h2>
 <dl class="flines">
 <div><dt>IT 担当者がいない</dt><dd>sheepdog を考えてください。サーバの用意がなく、何が起きたかを日本語で知らせます。見守れるのは Windows 11 だけです。</dd></div>
+<div><dt>自分のパソコンで使いたい</dt><dd>Windows 11 なら、sheepdog を考えてください。{% if site().download %}登録しなくても、{% endif %}1 台から使えます。</dd></div>
 <div><dt>Mac や Linux も見たい</dt><dd>Wazuh か Elastic Security です。どちらもサーバを動かし、設定できる人が要ります。</dd></div>
 <div><dt>いろいろな機器の記録を集めたい</dt><dd>Wazuh か Elastic Security です。パソコンだけでなく、サーバやクラウドの記録も集められます。</dd></div>
 <div><dt>仕組みから自分で組み立てたい</dt><dd>OpenEDR は、ソースコードから自分で組み立てて使えます。技術者に向いています。</dd></div>
@@ -42,6 +43,6 @@
 <p>最初から入っているのは、ウイルス対策の機能です。EDR の機能は、有料の Microsoft Defender for Business などで加わります。</p>
 <h3>2 つの EDR を一緒に入れてもよいですか?</h3>
 <p>おすすめしません。動きが重くなったり、おたがいを不審な動きと見たりすることがあります。</p>
-<h2>調べた所</h2>
+<h2>出典</h2>
 <ul><li><a href="https://www.openedr.com/" rel="noopener">OpenEDR の公式サイト</a>、<a href="https://github.com/ComodoSecurity/openedr" rel="noopener">ソースコード</a></li><li><a href="https://documentation.wazuh.com/current/quickstart.html" rel="noopener">Wazuh の始め方と必要なサーバ</a>、<a href="https://github.com/wazuh/wazuh" rel="noopener">ソースコード</a></li><li><a href="https://www.elastic.co/jp/endpoint-detection-response" rel="noopener">Elastic Security の EDR</a>、<a href="https://www.elastic.co/subscriptions" rel="noopener">契約の一覧</a>、<a href="https://www.elastic.co/docs/solutions/security/endpoint-response-actions/isolate-host" rel="noopener">切り離しの条件</a></li><li><a href="https://github.com/osquery/osquery" rel="noopener">osquery</a>、<a href="https://www.ossec.net/" rel="noopener">OSSEC</a>、<a href="https://www.microsoft.com/ja-jp/security/business/endpoint-security/microsoft-defender-business" rel="noopener">Microsoft Defender for Business</a></li></ul>
-<p><a href="{{ to('/edr') }}">EDR とは? ウイルス対策ソフトとの違い</a><br><a href="{{ to('/organizations') }}">組織・学校・NPO で使う</a><br><a href="{{ to('/manual/plans') }}">sheepdog の無料と有料の違い</a></p>
+<p><a href="{{ to('/edr') }}">EDR とは? ウイルス対策ソフトとの違い</a><br><a href="{{ to('/defender') }}">Microsoft Defender で十分?</a><br><a href="{{ to('/organizations') }}">組織・学校・NPO で使う</a><br><a href="{{ to('/manual/plans') }}">sheepdog の無料と有料の違い</a></p>

@@ -8,10 +8,9 @@
   <article>
     <h1>{{ title }}</h1>
     {% include page.id ~ "/" ~ lang() ~ ".html" %}
-    {% if page.updated %}<p class="muted small">{{ _("Written by PAPS, N.P.O.") }} / {{ _("Updated") }}: <time datetime="{{ page.updated }}">{{ page.updated }}</time></p>{% endif %}
+    {% include "_dated.html" %}
     <p class="row mnext"><a class="btn" href="{{ to('/', 'start') }}">{{ _("Start for free") }}</a></p>
   </article>
 </div>
-{% if site().public %}{% set trail = [("sheepdog", "/"), (title, page.path)] %}{% include "_trail.html" %}{% if page.updated %}{% from "_links.html" import addr with context %}
-<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": about, "inLanguage": lang(), "dateModified": page.updated, "url": addr(page.path, lang()), "image": site().public ~ "/site/og-" ~ lang() ~ ".png", "author": {"@type": "NGO", "name": _("PAPS, N.P.O."), "url": "https://www.paps.jp/"}}|tojson }}</script>{% endif %}{% endif %}
+{% if site().public %}{% set trail = [("sheepdog", "/"), (title, page.path)] %}{% include "_trail.html" %}{% include "_article_ld.html" %}{% include "_video_ld.html" %}{% endif %}
 {% endblock %}

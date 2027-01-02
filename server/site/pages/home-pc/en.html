@@ -1,0 +1,55 @@
+{% from "_links.html" import to with context %}
+{% from "_diagrams.html" import clickfix_chain, shot with context %}
+<p class="lead">A home or personal PC is targeted with the same tricks a company is. There are not many of them. Learn the few that come up most, prepare a little, and you can stop almost all of them. This one page gathers them.</p>
+
+<h2>The common trick now is to make you do it</h2>
+<p>Catching a virus just by opening a file has become rarer. What is growing is a trick where you follow on-screen steps and <b>run the command yourself</b>. The leading example is the fake "I'm not a robot" check. It goes like this.</p>
+{{ clickfix_chain(
+ "From a fake check to infection",
+ [("Press the fake \u201cI'm not a robot\u201d", "a bad command is copied without you noticing"),
+  ("Press Windows + R", "the \u201cRun\u201d box opens"),
+  ("Press Ctrl + V", "the copied command is pasted"),
+  ("Press Enter", "the command runs")],
+ ("sheepdog", "notices here"),
+ "the PC is infected") }}
+<p>A real check (reCAPTCHA and the like) finishes inside the browser. <b>Anything that asks you to press keys is fake.</b> More is on <a href="{{ to('/clickfix') }}">what to do when "I'm not a robot" asks for Windows + R</a>.</p>
+
+<h2>Threats that come up most on a home PC</h2>
+<dl class="flines">
+<div><dt>Fake virus warnings and tech-support scams</dt><dd>"You are infected" appears with a loud sound and a phone number. A real warning never shows a phone number. Do not call; close the screen. <a href="{{ to('/support-scam') }}">How to close it, and what to do if you called</a></dd></div>
+<div><dt>Fake "I'm not a robot" checks</dt><dd>The trick in the diagram above. If you are asked to press keys, press nothing and close the tab.</dd></div>
+<div><dt>Fake mail and fake sites (phishing)</dt><dd>Mail or text pretending to be a delivery, a bank, or a card company. Do not follow the link; open the app or the official site from a bookmark and check there.</dd></div>
+<div><dt>Reusing passwords</dt><dd>If one place leaks, others with the same password are entered too. For the important ones (mail, bank, shopping) at least, use separate long passwords and turn on two-step verification.</dd></div>
+<div><dt>Ransomware</dt><dd>Your files stop opening and money is demanded. Keep a copy of photos and documents on an external disk you normally leave unplugged, and you can restore them.</dd></div>
+</dl>
+<p class="small muted">According to Japan's National Police Agency, ransomware cases in the first half of 2026 reached 123 — the most for any half-year. It is not only large companies that are targeted.</p>
+
+<h2>Everyday preparation</h2>
+<ol class="fsteps">
+<li><b>Do not stop Windows updates</b><span>They install on their own once ready. Staying old is what gets targeted most.</span></li>
+<li><b>Do not turn off Microsoft Defender</b><span>It is the anti-virus built into Windows 11. Unless you installed another, this is what protects you.</span></li>
+<li><b>Keep a backup</b><span>Put important files on an external disk or in the cloud. Once copied, unplug the disk.</span></li>
+<li><b>Do not rush to tap links in mail or messages</b><span>Be wary of anything that rushes you or asks for money or a password.</span></li>
+</ol>
+
+<h2>sheepdog works for one person too</h2>
+<p>sheepdog is a free, lightweight <a href="{{ to('/edr') }}">EDR</a> for Windows 11. Instead of acting after anti-virus has found something, it notices the <b>suspicious action itself</b> and tells you on the PC's screen. A single person gets the same features as an organization.</p>
+{{ shot("ok", "Normally it says \u201cThis PC is protected.\u201d You do not need to do anything.", 1680, 1080) }}
+<p>If the fake check fools you and you run the hidden command, this is what happens.</p>
+{{ shot("alert", "When it finds suspicious activity, the home screen turns amber and says \u201cSuspicious activity found.\u201d", 1680, 1140) }}
+{{ shot("hist", "What happened is in the detection history: \u201cA command with hidden contents was run in a window that cannot be seen,\u201d started by the Run box (explorer).", 1680, 840) }}
+<p class="small muted">The three pictures above were taken on a virtual PC by running a harmless command on purpose. No real virus was used.</p>
+<ul>
+<li><b>It works without registering.</b> With no name or email, you can <a href="{{ to('/manual/install') }}">use it right after installing</a>.</li>
+<li><b>Records stay on that PC.</b> You can look back up to seven days at when, which app, and what it did.</li>
+<li><b>Rule updates reach everyone at the same speed.</b> Being a single person does not make them slower.</li>
+</ul>
+
+<h2>What it cannot do</h2>
+<p>It cannot find and stop every attack. It cannot close the fake screen in your browser, and it cannot undo what you typed yourself after being fooled. It does not know what happened before it was installed. Use it <b>together with</b> anti-virus, Windows updates, and backups.</p>
+
+<h2>To learn more</h2>
+<p><a href="{{ to('/defender') }}">Is Microsoft Defender enough?</a><br><a href="{{ to('/hacked') }}">If your PC may have been hacked</a><br><a href="{{ to('/support-scam') }}">If a fake virus warning appears</a><br><a href="{{ to('/clickfix') }}">If "I'm not a robot" asks for Windows + R</a><br><a href="{{ to('/legal-duty') }}">For lawyers, tax accountants and others who hold people's information at work</a></p>
+
+<h2>Where we checked</h2>
+<p class="small muted">Checked on 31 December 2026. <a href="https://www.npa.go.jp/publications/statistics/cybersecurity/index.html" rel="noopener">National Police Agency: the threat landscape in cyberspace</a>, <a href="https://www.ipa.go.jp/security/anshin/about.html" rel="noopener">IPA: the information security help desk</a>, <a href="https://www.microsoft.com/en-us/security/blog/" rel="noopener">Microsoft: security blog</a></p>

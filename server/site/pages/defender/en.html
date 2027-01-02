@@ -1,0 +1,53 @@
+{% from "_links.html" import to with context %}
+<p class="lead">Microsoft Defender, the antivirus that comes free with Windows, has become strong. For many home PCs it is enough on its own, and sheepdog does not replace it. This page is about what the free Defender does not do, how paid antivirus differs, and where a free EDR fits alongside it.</p>
+
+<h2>What the free Defender already does</h2>
+<p>On Windows 11, Microsoft Defender Antivirus is on by default and costs nothing. It is not the weak tool it once was.</p>
+<ul>
+<li>It stops known viruses, and uses behaviour and a cloud check to catch some it has not seen before.</li>
+<li>Independent testing labs rate its detection close to the paid products, near the top.</li>
+<li>It includes a firewall, SmartScreen for bad sites and downloads, and a ransomware option (Controlled Folder Access) you can turn on.</li>
+</ul>
+<p>So for a careful person on a single PC who keeps Windows updated, the free Defender is a reasonable answer to “is this enough?”. Keep it on.</p>
+
+<h2>What the free Defender does not do</h2>
+<p>Defender is built to <b>prevent</b> — to block at the moment something runs. What it does not give you, for free, is the layer that assumes something got past and helps you see and respond. That layer is an EDR.</p>
+<div class="mscroll"><table class="plans versus"><thead><tr><th></th><th>Free Defender</th><th>An EDR (such as sheepdog)</th></tr></thead><tbody>
+<tr><th>A record to look back on</th><td>Little: it blocks and quarantines, quietly</td><td>A timeline of what ran, so you can see what happened</td></tr>
+<tr><th>Telling a person</th><td>A brief pop-up to whoever is at the PC</td><td>Tells the person, or an administrator, what the suspicious activity was</td></tr>
+<tr><th>Many PCs at once</th><td>Each PC on its own</td><td>One view across all the PCs</td></tr>
+<tr><th>Fileless attacks</th><td>Harder, because no bad file is involved</td><td>Watches what apps do, not just files</td></tr>
+</tbody></table></div>
+<p>The hardest case for any antivirus is the attack where <b>you run the command yourself</b> — a support scam, or a fake “I am not a robot” check (<a href="{{ to('/clickfix') }}">ClickFix</a>) that has you paste a command and press Enter. Nothing on disk is a known virus, so prevention may let it through. Noticing the <i>behaviour</i> afterwards, and keeping a record, is what helps here.</p>
+<p>Microsoft does sell the EDR layer — Microsoft Defender for Endpoint — but it is a paid, business product, not the free Defender in Windows.</p>
+
+<h2>How paid antivirus differs</h2>
+<p>Paid consumer suites (Norton, ESET and others) are worth knowing about, but the difference from the free Defender is smaller than the adverts suggest.</p>
+<ul>
+<li><b>Detection is about the same.</b> In independent tests, paid suites and the free Defender all sit near the top. You are mostly paying for extras: a VPN, a password manager, cover for Macs and phones, parental controls, extra phishing filters.</li>
+<li><b>Most paid antivirus is still antivirus, not an EDR.</b> A consumer licence does not usually give you the record, the notices to an administrator, or the view across many PCs.</li>
+<li><b>A full EDR is sold separately.</b> Vendors sell EDR per PC, often tied to a service that watches it for you (an MDR). In Japan a common guide is around 6,600 yen a year per PC with that watching included; Microsoft Defender for Business is about 449 yen a month per user (<a href="https://www.microsoft.com/ja-jp/security/business/endpoint-security/microsoft-defender-business" rel="noopener">official price, in Japanese</a>, checked December 2026).</li>
+</ul>
+
+<h2>So do you need sheepdog?</h2>
+<div class="mscroll"><table class="plans versus"><thead><tr><th></th><th>The free Defender is likely enough</th><th>Adding sheepdog helps</th></tr></thead><tbody>
+<tr><th>How the PC is used</th><td>One careful person, kept updated</td><td>Exposed to support scams and fake checks</td></tr>
+<tr><th>The data on it</th><td>Only your own</td><td>Other people’s personal data (a legal duty)</td></tr>
+<tr><th>Number of PCs</th><td>One</td><td>Several, with no IT staff</td></tr>
+<tr><th>After an incident</th><td>Stopping it is enough</td><td>You want to know what happened</td></tr>
+</tbody></table></div>
+
+<h2>Where sheepdog fits</h2>
+<p>sheepdog is a lightweight, open source <a href="{{ to('/edr') }}">EDR</a> for Windows 11. It gives that missing layer — a record, notices in everyday words, and a view across PCs — <b>free</b>, with no server of your own and no service contract. It is made by PAPS, a non-profit in Japan, for people and small organizations that commercial EDRs price out.</p>
+<p>It runs <b>alongside</b> Defender, not instead of it. It cannot find or stop every attack, and it is not a replacement for antivirus, updates or backups. Keep all of those.</p>
+
+<h2>Common questions</h2>
+<h3>Should I turn Defender off and use sheepdog instead?</h3>
+<p>No. They do different jobs. Leave Defender on to block known viruses; sheepdog watches behaviour and keeps a record. What you avoid is two antivirus products at once — not an antivirus and an EDR.</p>
+<h3>I already pay for antivirus. Do I still gain anything?</h3>
+<p>If your paid product is a consumer antivirus suite, you probably still have no record, no administrator notice and no multi-PC view — the EDR layer. Check whether yours includes it; many do not.</p>
+<h3>Is the free Defender really as good as paid antivirus?</h3>
+<p>For core detection, independent tests put them close. Paid suites mainly add convenience features. Neither, in its ordinary form, is an EDR.</p>
+<h3>Can a home user run an EDR at all?</h3>
+<p>Most are made for companies, but sheepdog can be installed on a personal PC, with the same features an organization gets.</p>
+<p><a href="{{ to('/edr') }}">What is an EDR? How it differs from antivirus software</a><br><a href="{{ to('/free-edr') }}">Free EDRs compared, and how to choose</a><br><a href="{{ to('/home-pc') }}">Keeping a home PC safe</a><br><a href="{{ to('/support-scam') }}">Fake virus warnings (support scams)</a></p>

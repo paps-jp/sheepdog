@@ -12,18 +12,25 @@
 {{ r("Disconnecting a PC from a distance", "No", "Yes", "Yes") }}
 {{ r("Search records", "No", "Yes", "Yes") }}
 {% if sells %}{{ r("AI analysis", "No", "No", per_pc ~ " a month for each PC (at least " ~ at_least ~ " a month)") }}
-{{ r("Who looks at the notices", "You, one by one", "The administrator, one by one", "The AI reads them first and marks ordinary operations as handled. The administrator looks at the rest") }}{% endif %}
+{{ r("Who looks at the notices", "You, one by one", "The administrator, one by one", "The AI reads them and decides. The administrator decides only about dangerous activity that has not been stopped yet") }}{% endif %}
 </tbody></table></div>
 {% if sells %}<h2 id="why">Why only the AI analysis is paid</h2>
 <p>Each time the AI reads a notice, there is a fee to pay to the company that runs the AI (Anthropic). The price of the Standard plan is there so that those who use the AI cover this fee.</p>
 <p>sheepdog is not run for profit. It is made by PAPS, a non-profit in Japan. Monitoring, notices and the admin page are free, so that organizations and schools with no IT staff can protect their PCs too.</p>
 <p>Without the AI, sheepdog finds just as much. You are welcome to stay on the free plan.</p>
 <h2>What AI analysis does</h2>
-<p>When suspicious activity is found, an AI (Claude, by Anthropic) reads it. It writes in everyday words what the activity does, whether it looks dangerous and what you could do.</p>
+<p>When suspicious activity is found, an AI model of the latest generation (Claude, by Anthropic) reads it right away. It writes in everyday words what the activity does, whether it looks dangerous and what you could do.</p>
 {{ fig("plan_reading", "What the AI wrote, with its reasons and what it suggests.") }}
-<ul><li>What it sees as an ordinary operation is marked as handled automatically. You can review it later and move it back.</li><li>The AI never operates a PC. Disconnecting one, for example, is for the administrator to decide.</li><li>The AI can be wrong.</li></ul>
+<dl class="flines">
+<div><dt>Run it without a security engineer of your own</dt><dd>The AI takes over the work of making sense of commands that look like code. The administrator reads the result in everyday words and decides what to do.</dd></div>
+<div><dt>New techniques nobody has named yet are judged too, automatically</dt><dd>The AI does not compare with a list of known viruses. It reads what the activity is trying to do. Even a new threat without a name is judged, as long as sheepdog found it as suspicious activity.</dd></div>
+<div><dt>You can concentrate on what matters</dt><dd>The AI reads each notice and decides, up to marking it as handled. Only dangerous activity that has not been stopped yet is left to you. You can review everything later and move it back.</dd></div>
+<div><dt>At night and on holidays as well</dt><dd>Within the number for the month, what happens while nobody is there has already been read when you next open the admin page.</dd></div>
+<div><dt>You learn the reasons</dt><dd>It writes why something looks dangerous and what it suggests. You can use this to explain it to others.</dd></div>
+</dl>
+<ul><li>The AI never operates a PC. Disconnecting one, for example, is for the administrator to decide.</li><li>The AI can be wrong, and not every attack can be found.</li><li>When the harm may be great, for example when data may have leaked, ask a specialist as well. <a href="{{ to('/data-breach') }}">When personal data has leaked</a></li></ul>
 <h3>What is sent to the AI</h3>
-<p>Something is sent only when there was suspicious activity: the name and location of the app, the content of the command and so on. Names of people, PC names and email addresses are replaced with other words first, as far as they can be recognized. A person's name written inside a command, for example, may not be replaced.</p>
+<p>Something is sent only when there was suspicious activity: the name and location of the app, the content of the command, the part of a script that matched and so on. Names of people, PC names and email addresses are replaced with other words first, as far as they can be recognized. A person's name written inside a command or a script, for example, may not be replaced.</p>
 <h2>Signing up</h2>
 <ol class="fsteps"><li><b>On the admin page, open “Settings”, then “Plan”</b><span>Only the main administrator can sign up or make changes.</span></li><li><b>Press “Sign up for the Standard plan”</b><span>You enter your card number on the page of Stripe, the payment company. It is not kept on the sheepdog server.</span></li><li><b>Turn on AI analysis</b><span>Signing up does not start it. Choose it under “Settings”, then “AI analysis”.</span></li></ol>
 {{ fig("plan_free", "The plan page before signing up.") }}

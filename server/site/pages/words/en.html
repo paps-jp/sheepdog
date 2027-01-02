@@ -1,0 +1,28 @@
+{% from "_links.html" import to with context %}
+<p class="lead">Security words, put plainly and kept short. For more, follow each link.</p>
+
+<h2>Words for defending</h2>
+<dl class="flines">
+<div><dt>Antivirus</dt><dd>Software that finds and stops known viruses before they run. Windows comes with <a href="{{ to('/defender') }}">Microsoft Defender</a>. <a href="{{ to('/edr') }}">How it differs from an EDR</a>.</dd></div>
+<div><dt>Microsoft Defender</dt><dd>The antivirus that comes free with Windows. It is now a match for paid products, but the EDR features are separate and paid. <a href="{{ to('/defender') }}">Is Defender enough?</a></dd></div>
+<div><dt>EDR</dt><dd>Records what happens inside a PC, notices suspicious behaviour and tells you — for what got past the door. <a href="{{ to('/edr') }}">What is an EDR?</a></dd></div>
+<div><dt>EPP</dt><dd>A product for preventing infection, built around antivirus.</dd></div>
+<div><dt>XDR</dt><dd>An EDR that also looks at mail, the network and the cloud.</dd></div>
+<div><dt>MDR</dt><dd>A service, not a product: a specialist company watches the alerts for you and responds.</dd></div>
+<div><dt>SIEM</dt><dd>Collects the logs of many devices in one place to search them. Setting it up takes expert knowledge.</dd></div>
+</dl>
+
+<h2>Words for attacks</h2>
+<dl class="flines">
+<div><dt>Ransomware</dt><dd>Makes your files unreadable and asks for money. <a href="{{ to('/threats/backup-deletion') }}">An early sign (deleted backups)</a>.</dd></div>
+<div><dt>Phishing</dt><dd>Mail or sites that pose as the real thing to make you type a password. <a href="{{ to('/home-pc') }}">At home</a>.</dd></div>
+<div><dt>Support scam</dt><dd>A fake “you are infected” warning that tells you to phone a number. A real warning never shows one. <a href="{{ to('/support-scam') }}">How to close it</a>.</dd></div>
+<div><dt>ClickFix (fake “I am not a robot”)</dt><dd>Posing as a check, it has you run a command yourself with a few keys. <a href="{{ to('/clickfix') }}">How to tell, and what to do</a>.</dd></div>
+<div><dt>Fileless attack</dt><dd>Uses no bad file; it gives commands to tools that come with Windows, so checking files finds little. <a href="{{ to('/threats/hidden-commands') }}">Hidden commands</a>.</dd></div>
+<div><dt>LOLBins (abusing genuine tools)</dt><dd>Making a genuine Windows tool do the harmful work instead. <a href="{{ to('/threats/other-windows-tools') }}">More</a>.</dd></div>
+<div><dt>Credential theft</dt><dd>Stealing saved passwords and signed-in sessions. <a href="{{ to('/threats/lsass-memory') }}">From memory</a>.</dd></div>
+<div><dt>Persistence</dt><dd>Planting something so it runs again after a restart, for example at startup. <a href="{{ to('/threats/startup-persistence') }}">Startup entries</a>.</dd></div>
+<div><dt>Lateral movement</dt><dd>Spreading from the first PC to other PCs and servers. <a href="{{ to('/threats/lateral-movement') }}">More</a>.</dd></div>
+<div><dt>MITRE ATT&amp;CK</dt><dd>A widely used catalogue of attacker techniques. <a href="{{ to('/threats') }}">Techniques of attackers</a>.</dd></div>
+</dl>
+<p><a href="{{ to('/edr') }}">What is an EDR? How it differs from antivirus software</a><br><a href="{{ to('/defender') }}">Is Microsoft Defender enough?</a><br><a href="{{ to('/threats') }}">Techniques of attackers</a></p>

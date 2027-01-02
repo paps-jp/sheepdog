@@ -1,0 +1,37 @@
+{% from "_links.html" import to with context %}
+{% from "_manual_parts.html" import fig %}
+<p class="lead">School PCs hold grades, health records and family matters that must not get out. sheepdog is a free EDR that watches over the Windows PCs of teachers and office staff, and tells you about activity that can lead to ransomware or stolen data.</p>
+<h2>Why a school needs an EDR</h2>
+<ul>
+<li>In Japan, 190 leaks of personal data at schools were counted in fiscal 2025, touching more than 310,000 people (<a href="https://scan.netsecurity.ne.jp/article/2026/06/30/55593.html">survey by AISEN, reported by ScanNetSecurity, in Japanese</a>).</li>
+<li>The <a href="https://www.mext.go.jp/a_menu/shotou/zyouhou/detail/1397369.htm">security guideline of Japan's Ministry of Education</a> (March 2025, in Japanese) names EDR as an effective way to find out how an infection began and how far it reached.</li>
+</ul>
+<p>An EDR does not prevent papers left behind or mail sent to the wrong person. It helps with suspicious activity inside a PC.</p>
+<h2>What it looks like at a school</h2>
+<h3>Somebody opened an attachment that seemed to come from a parent</h3>
+<p>A document was opened in the staff room, and another app began to run behind it. sheepdog says so. The teacher in charge reads it on a phone and disconnects that PC from the network, before it can spread to the others.</p>
+{{ fig("alert", "One notice: what happened, why it needs attention, and what to do.") }}
+<h3>Signs of ransomware while grades are being written</h3>
+<p>Before it makes files unreadable, ransomware often deletes the backups Windows keeps. sheepdog notices this and tells you. Keep another backup that is not always connected, too.</p>
+<h3>Passwords saved in the browser were read</h3>
+<p>If the passwords of school systems are saved in the browser, somebody could steal them and log in from outside. You are told when another app reads them, so you can change them at once.</p>
+<h3>The staff room is empty during the holidays</h3>
+<p>Notices can be read on a phone, and a PC can be disconnected from far away.</p>
+<h2>Who does what</h2>
+<div class="mscroll"><table class="plans texts"><thead><tr><th></th><th>Ordinary days</th><th>When there is a notice</th></tr></thead><tbody>
+<tr><th>Teachers and staff</th><td>Nothing, while the shield is teal</td><td>If it turns red, tell the teacher in charge. Leave the PC on</td></tr>
+<tr><th>The teacher or clerk in charge</th><td>Looks at the admin page to see that all PCs are protected</td><td>Asks the person using the PC, and disconnects it if needed</td></tr>
+<tr><th>The principal</th><td>Decides who is in charge, and who stands in</td><td>Reports to the board of education or the school corporation</td></tr>
+</tbody></table></div>
+<h2>Before you install it</h2>
+<ul>
+<li>At a public school, first ask the board of education whether apps may be installed. If a company looks after the PCs, ask them too.</li>
+<li>It runs on Windows 11 (64-bit). It does not run on Chromebooks or iPads.</li>
+<li>Tell the staff what is looked at and what is sent before you install it. For PCs that pupils use, tell the parents too. <a href="{{ to('/giga-school') }}">GIGA School devices, and a draft of a letter to parents</a></li>
+</ul>
+{% include "ai/en.html" %}
+<h2>The cost</h2>
+<p>Monitoring, notices and the admin page are free for any number of PCs. <a href="{{ to('/manual/plans') }}">What is free and what is paid</a></p>
+<h2>What it cannot do</h2>
+<p>It cannot find or stop every attack. Use it together with antivirus software, Windows updates and backups.</p>
+<p><a href="{{ to('/data-breach') }}">When personal data has leaked: what to do, and a model for your own rules</a><br><a href="{{ to('/organizations') }}">What to decide before you start</a><br><a href="{{ to('/edr') }}">What is an EDR? How it differs from antivirus software</a></p>

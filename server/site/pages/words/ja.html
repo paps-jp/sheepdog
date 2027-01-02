@@ -1,0 +1,28 @@
+{% from "_links.html" import to with context %}
+<p class="lead">セキュリティの言葉を、ふだんの言葉で短くまとめました。くわしくは、それぞれのリンク先にあります。</p>
+
+<h2>守るための言葉</h2>
+<dl class="flines">
+<div><dt>ウイルス対策ソフト (アンチウイルス)</dt><dd>知られているウイルスを、動く前に見つけて止めるソフト。Windows には <a href="{{ to('/defender') }}">Microsoft Defender</a> が初めから入っています。<a href="{{ to('/edr') }}">EDR との違い</a>。</dd></div>
+<div><dt>Microsoft Defender</dt><dd>Windows に無料で付いてくるウイルス対策。いまは有料のソフトと互角の力があります。ただし EDR の機能は別 (有料) です。<a href="{{ to('/defender') }}">Defender で十分?</a></dd></div>
+<div><dt>EDR</dt><dd>パソコンの中の動きを記録し、不審なふるまいに気づいて知らせる仕組み。すり抜けたものへの備えです。<a href="{{ to('/edr') }}">EDR とは?</a></dd></div>
+<div><dt>EPP</dt><dd>感染を防ぐための製品。ウイルス対策ソフトを中心にしたものです。</dd></div>
+<div><dt>XDR</dt><dd>EDR の見る範囲を、メールやネットワーク、クラウドにも広げたものです。</dd></div>
+<div><dt>MDR</dt><dd>製品ではなくサービス。専門の会社が、お知らせを代わりに見て対応します。</dd></div>
+<div><dt>SIEM</dt><dd>いろいろな機器の記録を 1 か所に集めて調べる仕組み。設定と運用に専門の知識が要ります。</dd></div>
+</dl>
+
+<h2>攻撃の言葉</h2>
+<dl class="flines">
+<div><dt>ランサムウェア</dt><dd>ファイルを読めなくして、お金を要求するウイルス。<a href="{{ to('/threats/backup-deletion') }}">前ぶれ (バックアップ削除)</a>。</dd></div>
+<div><dt>フィッシング</dt><dd>本物をよそおったメールやサイトで、パスワードなどを入力させる手口。<a href="{{ to('/home-pc') }}">家庭での備え</a>。</dd></div>
+<div><dt>サポート詐欺</dt><dd>「ウイルスに感染」と偽の警告を出し、電話をかけさせる手口。本物の警告に電話番号は載りません。<a href="{{ to('/support-scam') }}">消し方</a>。</dd></div>
+<div><dt>ClickFix (偽の「私はロボットではありません」)</dt><dd>確認を装い、キー操作で命令を自分で動かさせる手口。<a href="{{ to('/clickfix') }}">見分け方と対処</a>。</dd></div>
+<div><dt>ファイルレス攻撃</dt><dd>悪いファイルを使わず、Windows に元からある道具に命令を実行させる手口。ファイルを調べても気づきにくい。<a href="{{ to('/threats/hidden-commands') }}">隠した命令</a>。</dd></div>
+<div><dt>LOLBins (正規の道具の悪用)</dt><dd>Windows に入っている本物の道具に、不正な仕事をさせること。<a href="{{ to('/threats/other-windows-tools') }}">くわしく</a>。</dd></div>
+<div><dt>認証情報の窃取 (パスワード窃取)</dt><dd>保存したパスワードや、ログイン中の情報を盗むこと。<a href="{{ to('/threats/lsass-memory') }}">メモリからの窃取</a>。</dd></div>
+<div><dt>永続化 (持続)</dt><dd>パソコンを再起動しても不正なアプリがまた動くように、起動時などに仕込むこと。<a href="{{ to('/threats/startup-persistence') }}">起動時の仕込み</a>。</dd></div>
+<div><dt>横展開 (ラテラルムーブメント)</dt><dd>最初の 1 台から、ほかのパソコンやサーバへ広がること。<a href="{{ to('/threats/lateral-movement') }}">くわしく</a>。</dd></div>
+<div><dt>MITRE ATT&amp;CK</dt><dd>攻撃の手口を整理した、世界で使われている一覧。<a href="{{ to('/threats') }}">攻撃の手口の一覧</a>。</dd></div>
+</dl>
+<p><a href="{{ to('/edr') }}">EDR とは? ウイルス対策ソフトとの違い</a><br><a href="{{ to('/defender') }}">Microsoft Defender で十分?</a><br><a href="{{ to('/threats') }}">攻撃の手口の一覧</a></p>

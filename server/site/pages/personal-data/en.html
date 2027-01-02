@@ -1,0 +1,47 @@
+{% from "_links.html" import to with context %}
+{% from "_manual_parts.html" import fig %}
+<p class="lead">Patients, clients, applicants, members. Where you are trusted with people's data, one infected PC can harm many of them. Here is, job by job, what is worth protecting and where sheepdog helps.</p>
+<h2>Health and care</h2>
+<dl class="flines">
+<div><dt>Doctors, dentists, pharmacists, nurses</dt><dd>Medical records, test results, prescriptions. In Japan a leak has to be reported even when it is one person's. Start with the PCs at the reception and in the office. Where a company looks after a PC, such as one for medical records, ask them first.</dd></div>
+<div><dt>Care workers and visiting nurses</dt><dd>People's condition, the phone numbers of the family, keys kept for them. PCs that are carried around can be watched over from far away too.</dd></div>
+<div><dt>Social workers and counselors</dt><dd>What people told you, family matters, harm they suffered. That it becomes known can be a danger in itself.</dd></div>
+</dl>
+<h2>Law, accounting and labor</h2>
+<dl class="flines">
+<div><dt>Lawyers and legal scriveners</dt><dd>Case files, family registers, contracts. You notice when an attachment that seems to come from the other side starts a suspicious app.</dd></div>
+<div><dt>Accountants</dt><dd>Accounts, tax returns, tax numbers. If files become unreadable in the tax season, your clients miss their deadlines. You are told about signs of ransomware.</dd></div>
+<div><dt>Labor consultants, HR and payroll</dt><dd>Pay, results of health checks, tax numbers. Leaked health checks of employees have to be reported in Japan as well.</dd></div>
+</dl>
+<h2>Education and childcare</h2>
+<dl class="flines">
+<div><dt>Teachers and school staff</dt><dd>Grades, health records, family matters. <a href="{{ to('/schools') }}">For schools</a></dd></div>
+<div><dt>Nurseries, after-school care, tutoring</dt><dd>Pictures of children, allergies, who picks them up. Even a small place can start with one person in charge.</dd></div>
+</dl>
+<h2>Work with customers' data</h2>
+<dl class="flines">
+<div><dt>Recruiters</dt><dd>CVs. Opening files from strangers is part of the day. You are told when a document starts another app.</dd></div>
+<div><dt>Real estate and insurance</dt><dd>Income, family, illness, bank accounts. Laptops used outside the office can be watched over as well.</dd></div>
+<div><dt>Online shops, hotels, beauty salons</dt><dd>Addresses, bookings, purchases. If the password of your shop is saved in the browser, it could be stolen and used. You are told when it is read.</dd></div>
+<div><dt>Call centers and office services</dt><dd>Lists entrusted to you. If they leak, tell the client at once.</dd></div>
+</dl>
+<h2>Public work, research and the press</h2>
+<dl class="flines">
+<div><dt>Local government and its contractors</dt><dd>Data of residents, records of consultations. <a href="{{ to('/local-government') }}">For prefectures, cities and towns</a></dd></div>
+<div><dt>Non-profits and NGOs</dt><dd>People who asked for help, donors, members. <a href="{{ to('/npo') }}">For non-profits and NGOs</a></dd></div>
+<div><dt>Researchers</dt><dd>Answers to surveys, recorded interviews. To keep a promise of anonymity, the PC with the raw data has to be protected.</dd></div>
+<div><dt>Journalists and editors</dt><dd>Contacts and sources. It is one part of protecting who told you.</dd></div>
+</dl>
+<h2>What sheepdog does in every job</h2>
+<ul>
+<li><b>Notice</b>: it tells you about suspicious activity that got past the antivirus software.</li>
+<li><b>Stop</b>: end the app, quarantine the file, disconnect the PC from the network. Quarantine and disconnection can be undone later.</li>
+<li><b>Trace</b>: look up when which app did what and where it connected. This helps with the cause and the extent that a report on a leak asks for.</li>
+</ul>
+{{ fig("search", "Searching the records. Each PC keeps its record of ordinary activity for 7 days.") }}
+<h2>How this relates to the law in Japan</h2>
+<p>The law asks those who handle personal data to keep it safe. As examples against unauthorized access, the <a href="https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/">guideline of the Personal Information Protection Commission</a> (in Japanese) names security software, keeping software up to date, and analyzing logs regularly to detect it. sheepdog helps with the detecting. Installing it does not fulfil everything the law asks for: rules and training are needed too.</p>
+{% include "ai/en.html" %}
+<h2>What it cannot do</h2>
+<p>It cannot find or stop every attack, nor prevent mail sent to the wrong person or papers left behind. Use it together with antivirus software, Windows updates and backups.</p>
+<p><a href="{{ to('/data-breach') }}">When personal data has leaked: what to do, and a model for your own rules</a><br><a href="{{ to('/manual/plans') }}">What is free and what is paid</a><br><a href="{{ to('/manual/install') }}">Installing it, with pictures</a></p>

@@ -1,0 +1,9 @@
+{% if sells %}<h2>How data is handled when Claude is used</h2>
+<p>With the paid AI analysis, Claude, an AI by Anthropic, reads a notice and writes in everyday words whether it looks dangerous and what to do. Each organization chooses whether to use it. Without it, the monitoring works just the same.</p>
+<dl class="flines">
+<div><dt>Little is sent</dt><dd>Only when there is suspicious activity: the names of apps, their commands and the like. Never the contents of documents or mail.</dd></div>
+<div><dt>Names are replaced</dt><dd>The names of people and PCs and mail addresses are replaced, as far as they can be recognized, before anything is sent. Some may remain.</dd></div>
+<div><dt>Not used for training</dt><dd>sheepdog uses Anthropic's service for businesses, where by default the data is not used to train the AI. As a rule it is deleted within 30 days (there are exceptions, such as a suspected breach of their terms).</dd></div>
+<div><dt>Checked by others</dt><dd>Anthropic publishes its certifications, such as SOC 2 Type II, ISO 27001 and ISO 42001 (<a href="https://trust.anthropic.com/">Anthropic Trust Center</a>). They are Anthropic's, not sheepdog's.</dd></div>
+<div><dt>The AI does not act</dt><dd>It never disconnects a PC or deletes a file. The administrator decides. The AI can be wrong.</dd></div>
+</dl>{% endif %}

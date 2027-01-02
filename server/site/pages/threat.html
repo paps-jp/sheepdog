@@ -11,8 +11,9 @@
     <h1>{{ title }}</h1>
     <p class="lead">{{ _(page.about) }}</p>
     {% include page.id ~ "/" ~ lang() ~ ".html" if page.group else "threats/" ~ lang() ~ ".html" %}
+    {% include "_dated.html" %}
     <p class="row mnext"><a class="btn" href="{{ to('/', 'start') }}">{{ _("Start for free") }}</a></p>
   </article>
 </div>
-{% if site().public %}{% set trail = [("sheepdog", "/"), (_("Attack techniques"), "/threats")] + ([(title, page.path)] if page.group else []) %}{% include "_trail.html" %}{% endif %}
+{% if site().public %}{% set trail = [("sheepdog", "/"), (_("Attack techniques"), "/threats")] + ([(title, page.path)] if page.group else []) %}{% include "_trail.html" %}{% include "_article_ld.html" %}{% endif %}
 {% endblock %}

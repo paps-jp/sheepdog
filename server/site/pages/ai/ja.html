@@ -1,0 +1,10 @@
+{# about the AI, the same words on several pages (schools, npo, local-government, personal-data) #}
+{% if sells %}<h2>AI に Claude を使うときの、データの扱い</h2>
+<p>有料の「AI による分析」では、Anthropic 社の AI「Claude」がお知らせを読み、危なそうかどうかと、すすめる対応をふだんの言葉で書きます。使うかどうかは、組織ごとに選べます。使わなくても、見守りは同じように動きます。</p>
+<dl class="flines">
+<div><dt>送る量を絞る</dt><dd>不審な動きがあったときだけ、アプリの名前や命令などを送ります。文書やメールの中身は送りません。</dd></div>
+<div><dt>名前を置き換える</dt><dd>使う人の名前、パソコン名、メールアドレスは、分かる範囲で別の文字に置き換えてから送ります。置き換えられないものが残ることもあります。</dd></div>
+<div><dt>学習に使われない</dt><dd>sheepdog が使う事業者向けのサービスでは、送ったデータは、既定では AI の学習に使われません。原則 30 日以内に消されます (規約違反の疑いがある場合などの例外があります)。</dd></div>
+<div><dt>第三者の審査</dt><dd>Anthropic 社は、SOC 2 Type II、ISO 27001、ISO 42001 などの認証を公開しています (<a href="https://trust.anthropic.com/">Anthropic Trust Center</a>)。これは Anthropic 社の認証で、sheepdog の認証ではありません。</dd></div>
+<div><dt>AI は操作しない</dt><dd>AI がパソコンを切り離したり、ファイルを消したりすることはありません。決めるのは担当者です。AI の答えは、間違うことがあります。</dd></div>
+</dl>{% endif %}

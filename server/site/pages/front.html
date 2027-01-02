@@ -8,11 +8,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% from "_links.html" import to, addr with context %}
-{% set full_title = "sheepdog | " ~ _("Free, lightweight, open source EDR for Windows") %}
+{% set full_title = _("sheepdog: a free EDR for Windows, for your own PC, small organizations and schools") %}
 <title>{{ full_title }}</title>
 {% set about = _("sheepdog is a lightweight, open source EDR that finds suspicious activity on Windows PCs and tells you. For organizations and workplaces with no IT staff, for schools and other public institutions, and for your own PC. Made by PAPS, a non-profit in Japan.") %}
 {% include "_site_meta.html" %}
-{% if site().public %}{% set maker = {"@type": "NGO", "name": _("PAPS, N.P.O."), "url": "https://www.paps.jp/"} %}
+{% if site().public %}{% set maker = {"@type": "NGO", "name": _("PAPS, N.P.O."), "url": "https://www.paps.jp/", "logo": {"@type": "ImageObject", "url": site().public ~ "/site/icon.svg"}} %}
+{% if site().source %}{% set done = maker.update({"sameAs": [site().source]}) %}{% endif %}
 {% set app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "sheepdog",
   "description": about, "url": site().public ~ "/", "operatingSystem": "Windows 11", "applicationCategory": "SecurityApplication",
   "image": site().public ~ "/site/home-" ~ lang() ~ ".webp", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
@@ -27,6 +28,7 @@
 <body>
 <svg class="sprite" aria-hidden="true">
 <symbol id="i-shield" viewBox="0 0 24 24"><path class="a" d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M12 8v5.5M12 16v1"/></symbol>
+<symbol id="i-safe" viewBox="0 0 24 24"><path class="a" d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
 </svg>
 <div class="site">
 {% include "_site_head.html" %}
@@ -35,7 +37,7 @@
   <h1>{{ _("Finds suspicious activity on your PC, and tells you.") }}</h1>
   <p class="lead">{{ _("sheepdog is a lightweight, open source EDR for Windows. It is for organizations and workplaces with no IT staff, for schools and other public institutions, and for anyone who wants their own PC watched over. It is made by PAPS, a non-profit in Japan.") }}</p>
   <p class="row">{% if site().download %}<a class="btn" href="{{ site().download }}">{{ _("Download without registering") }}</a><a class="ghost" href="{{ to('/signup') }}">{{ _("Register for free") }}</a>{% else %}<a class="btn" href="{{ to('/signup') }}">{{ _("Register for free") }}</a>{% endif %}<span class="muted">{{ _("Windows 11 (64-bit). Monitoring is free.") }}</span></p>
-  <figure><video controls muted playsinline preload="metadata" width="1600" height="900" poster="/site/demo-{{ lang() }}.webp?v={{ site_v() }}" aria-label="{{ _('sheepdog at work: a PC is watched over, suspicious activity is found, and the administrator reads what happened, disconnects the PC from the network, and later undoes it.') }}"><source src="/site/demo-{{ lang() }}.mp4?v={{ site_v() }}" type="video/mp4"></video><figcaption>{{ _("How it works, in one minute. There is no sound. The data is made up.") }}</figcaption></figure>
+  <figure><video controls playsinline preload="metadata" width="1600" height="900" poster="/site/demo-{{ lang() }}.webp?v={{ site_v() }}" aria-label="{{ _('sheepdog at work: a PC is watched over, suspicious activity is found, and the administrator reads what happened, disconnects the PC from the network, and later undoes it.') }}"><source src="/site/demo-{{ lang() }}.mp4?v={{ site_v() }}" type="video/mp4"></video><figcaption>{{ _("How it works, in about a minute, with narration. The data is made up.") }}</figcaption></figure>
 </section>
 
 <section id="edr">
@@ -62,13 +64,27 @@
     <div><dt>{{ _("Reading of saved passwords") }}</dt><dd>{{ _("Another app read the passwords that the browser remembers.") }}</dd></div>
     <div><dt>{{ _("New devices") }}</dt><dd>{{ _("A device not seen before joined the same network.") }}</dd></div>
   </dl>
-  <p><a href="{{ to('/threats') }}">{{ _("30 techniques of attackers, and what sheepdog watches for each") }}</a><br><a href="{{ to('/hacked') }}">{{ _("What to do if your PC may have been hacked") }}</a></p>
+  <p><a href="{{ to('/threats') }}">{{ _("30 techniques of attackers, and what sheepdog watches for each") }}</a><br><a href="{{ to('/hacked') }}">{{ _("What to do if your PC may have been hacked") }}</a><br><a href="{{ to('/support-scam') }}">{{ _("What to do if a fake virus warning appears") }}</a><br><a href="{{ to('/clickfix') }}">{{ _("What to do if “I'm not a robot” asks for Windows + R") }}</a><br><a href="{{ to('/home-pc') }}">{{ _("Protecting a home or personal PC") }}</a></p>
+</section>
+
+<section id="looks">
+  <h2>{{ _("How it looks on the PC") }}</h2>
+  <div>
+    <p>{{ _("The color of the window tells you how the PC is. When it is orange or red, the icon next to the clock turns red too.") }}</p>
+    <dl class="looks">
+      <dt>{{ _("On an ordinary day") }}</dt>
+      <dd class="hero ok"><svg class="ic" aria-hidden="true"><use href="#i-safe"></use></svg><div><div class="big">{{ _("This PC is protected") }}</div><div>{{ _("There is nothing you need to do.") }}</div></div></dd>
+      <dt>{{ _("When there was suspicious activity") }}</dt>
+      <dd class="hero mid"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg><div><div class="big">{{ _("Suspicious activity was found") }}</div><div>{{ _("The record was sent to your administrator. You can go on using the PC until they contact you.") }}</div></div></dd>
+      <dt>{{ _("While the PC is disconnected from the network") }}</dt>
+      <dd class="hero warn"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg><div><div class="big">{{ _("This PC is disconnected from the network") }}</div><div>{{ _("Leave the PC on and contact your administrator.") }}</div></div></dd>
+    </dl>
+  </div>
 </section>
 
 <section>
   <h2>{{ _("When something is found") }}</h2>
   <div>
-    <div class="hero mid"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg><div><div class="big">{{ _("Suspicious activity was found") }}</div><div>{{ _("The record was sent to your administrator. You can go on using the PC until they contact you.") }}</div></div></div>
     <ol class="fsteps">
       <li><b>{{ _("The PC shows a notification") }}</b><span>{{ _("There is one thing to remember: if the icon turns red, tell your administrator.") }}</span></li>
       <li><b>{{ _("The administrator checks it on the admin page") }}</b><span>{{ _("What happened, why it needs attention and what to do are written in everyday words. If you use sheepdog alone, you check it yourself.") }}</span></li>
@@ -90,12 +106,26 @@
   </div>
 </section>
 
+<section id="for">
+  <h2>{{ _("Who it is for") }}</h2>
+  <dl class="flines">
+    <div><dt><a href="{{ to('/schools') }}">{{ _("For schools") }}</a></dt><dd>{{ _("The staff room, grades and health records, the holidays.") }}</dd></div>
+    <div><dt><a href="{{ to('/giga-school') }}">{{ _("GIGA School devices") }}</a></dt><dd>{{ _("One device for each pupil. Free to add, with a draft of a letter to parents.") }}</dd></div>
+    <div><dt><a href="{{ to('/npo') }}">{{ _("For non-profits and NGOs") }}</a></dt><dd>{{ _("Records of consultations, donors, volunteers, work abroad.") }}</dd></div>
+    <div><dt><a href="{{ to('/local-government') }}">{{ _("For local governments") }}</a></dt><dd>{{ _("Branch offices, libraries, contractors, disasters.") }}</dd></div>
+    <div><dt><a href="{{ to('/personal-data') }}">{{ _("Jobs that handle personal data") }}</a></dt><dd>{{ _("Health care, law, accounting, HR, shops and more.") }}</dd></div>
+    <div><dt><a href="{{ to('/legal-duty') }}">{{ _("Lawyers and licensed professionals") }}</a></dt><dd>{{ _("Your duty under the law, and what an EDR records for a report.") }}</dd></div>
+    <div><dt><a href="{{ to('/home-pc') }}">{{ _("Home and personal PCs") }}</a></dt><dd>{{ _("The few real threats at home, and habits that stop them.") }}</dd></div>
+    <div><dt><a href="{{ to('/data-breach') }}">{{ _("When personal data has leaked") }}</a></dt><dd>{{ _("The first days, the report to the authorities, a model for your own rules.") }}</dd></div>
+  </dl>
+</section>
+
 <section id="price">
   <h2>{{ _("Price") }}</h2>
   <div>
   <dl class="flines">
     <div><dt>{{ _("Free ##price") }}</dt><dd>{{ _("Monitoring, notifications and the admin page. The detection definitions and updates are the same as for paying users.") }}</dd></div>
-    {% if sells %}<div><dt>{{ _("Standard plan") }}<br>{% if price %}{{ _("{price} a month for each PC", price=price) }}{% else %}<span class="muted small">{{ _("The price is shown when you sign up.") }}</span>{% endif %}</dt><dd>{{ _("An AI reads the suspicious activity, says whether it looks dangerous, and marks ordinary operations as handled. Names and mail addresses are replaced as far as they can be recognized before the data goes to Anthropic's AI.") }}</dd></div>{% endif %}
+    {% if sells %}<div><dt>{{ _("Standard plan") }}<br>{% if price %}{{ _("{price} a month for each PC", price=price) }}{% else %}<span class="muted small">{{ _("The price is shown when you sign up.") }}</span>{% endif %}</dt><dd>{{ _("Personal information such as names and mail addresses is anonymized as far as possible before it goes to Anthropic's AI. This kind of feature is standard in antivirus software too.") }}</dd></div>{% endif %}
   </dl>
   {% if sells %}<p>{{ _("The price of the Standard plan covers the fee for using the AI. sheepdog is made by a non-profit and is not run for profit.") }}</p>{% endif %}
   <p><a href="{{ to('/manual/plans') }}">{{ _("Compare free and paid") }}</a>{% if sells %}<br><a href="{{ to('/manual/plans', 'why') }}">{{ _("Why only the AI analysis is paid") }}</a>{% endif %}</p>

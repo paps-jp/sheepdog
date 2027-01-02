@@ -19,7 +19,7 @@
 .fgo::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);transition:transform .18s ease-out} .fgo:hover::after{transform:translateX(4px) rotate(45deg)}
 .ffoot{position:relative;overflow:hidden;margin-top:auto;border-top:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:14px}
 .fmark{position:absolute;right:-150px;top:50%;width:300px;height:300px;margin-top:-150px;overflow:visible;fill:none;stroke:#009B9A;stroke-width:1.5;opacity:.7;pointer-events:none}
-.ffoot .fin{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:36px 40px;padding-top:68px;padding-bottom:30px}
+.ffoot .fin{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:36px 32px;padding-top:68px;padding-bottom:30px}
 .ffoot .logo{width:46px;height:46px} .ffoot .brand b{font-size:27px;letter-spacing:.2px}
 .ffoot .fown p{max-width:20em;margin:14px 0 0;line-height:1.8}
 .ffoot nav b{display:block;margin:0 0 14px;color:var(--fg);font-size:14px}
@@ -37,22 +37,23 @@
 .front p + h3{margin-top:34px}
 .front [id]{scroll-margin-top:80px}
 .front p{margin:0 0 16px;line-height:1.8}
-.front .lead{max-width:44em;font-size:16.5px}
+.front .lead{font-size:16.5px}
 .front .first{padding:44px 0 56px}
 .front .first .btn,.front .first .ghost{padding:11px 26px;font-size:16px}
-.front figure{margin:32px 0 0}
+.front .first .row,.front figure{max-width:760px;margin-left:auto;margin-right:auto}   /* the film stands in the middle, the buttons begin where it begins */
+.front .first .row{margin-top:28px} .front figure{margin-top:32px;margin-bottom:0}
 .front figure video{display:block;width:100%;height:auto;border:1px solid var(--line)}
 .front figcaption{margin-top:8px;font-size:12.5px;color:var(--mut)}
 .front section + section{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px 40px;padding:40px 0;border-top:1px solid var(--line)}
 .front section + section > *{grid-column:2;min-width:0} .front section + section > h2{grid-column:1}     /* whatever a part holds stays beside its name */
-.front .hero{margin-bottom:20px}
+.looks{margin:0} .looks dt{margin:0 0 6px;font-size:14px;font-weight:600} .looks dd{margin:0 0 20px} .looks dd:last-child{margin-bottom:0}
 .flines{margin:0} .flines + p{margin-top:14px}
 .flines > div{display:grid;grid-template-columns:230px minmax(0,1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
 .flines > div:first-child{padding-top:2px} .flines > div:last-child{border-bottom:0}
 .flines dt{font-weight:700} .flines dd{margin:0;line-height:1.75}
 .fsteps{list-style:none;counter-reset:s;margin:0 0 18px;padding:0}
-.fsteps li{counter-increment:s;position:relative;padding:0 0 14px 42px}
-.fsteps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;border-bottom:2px solid var(--brand);color:var(--brand-ink);font-size:18px;line-height:1.35;font-weight:700}
+.fsteps li{counter-increment:s;position:relative;padding:0 0 18px 42px}
+.fsteps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--btn-bg);color:var(--btn-fg);font-size:14px;line-height:28px;font-weight:700;text-align:center;font-variant-numeric:lining-nums tabular-nums}
 .fsteps b,.fsteps span{display:block} .fsteps span{line-height:1.75}
 @media (max-width:760px){
   .fin,.front{padding-left:16px;padding-right:16px}
@@ -78,14 +79,20 @@
 .manual h3{margin:30px 0 8px;font-size:16.5px}
 .manual p{margin:0 0 14px} .manual article ul{margin:0 0 16px;padding-left:22px} .manual li{margin:4px 0}
 .manual .fsteps li{margin:0} .manual .flines dd,.manual .flines dt{line-height:1.8}
+.manual h2[id]{scroll-margin-top:96px} /* not under the bar at the top */
+.form-text{margin:0 0 24px;padding:20px 24px 8px;border:1px solid var(--line);border-left:3px solid var(--brand);background:var(--panel);font-size:14.5px} /* words to take over: a letter, rules of one's own */
 .shot{margin:22px 0 30px} .shot img{display:block;width:auto;max-width:100%;height:auto;border:1px solid var(--line);background:#fff}
 .shot figcaption{margin-top:8px;color:var(--mut);font-size:13px;line-height:1.6}
 .mscroll{overflow-x:auto;margin:0 0 20px}
+.diagram{margin:22px 0 28px} .diagram>svg{display:block;max-width:100%;height:auto} .diagram .mscroll{margin:0}
+.vid{margin:22px 0 30px;max-width:900px} .vid video{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.vid figcaption{margin-top:8px;color:var(--mut);font-size:13px;line-height:1.6}
 .plans{width:100%;min-width:640px;border-collapse:collapse;font-size:14.5px;line-height:1.6}
 .plans th,.plans td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .plans thead th{border-bottom:2px solid var(--brand);font-size:15px} .plans thead small{display:block;color:var(--mut);font-weight:400}
 .plans tbody th{width:25%;color:var(--fg);font-size:14.5px;font-weight:700} .plans thead th{color:var(--fg)} .plans tr:last-child>*{border-bottom:1px solid var(--line)} .plans .no{color:var(--mut)}
 .plans td:last-child,.plans thead th:last-child{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.plans.texts{min-width:0} .plans.texts th{white-space:normal} .plans.texts td:last-child,.plans.texts thead th:last-child{background:none}   /* sentences, not two plans: they wrap, and no column is the one to choose */
 .plans.versus{min-width:0;table-layout:fixed} .plans.versus th{white-space:normal} .manual .mnext .btn{width:auto}        /* two kinds side by side fit a phone; a button as wide as its words */
 .mnext{margin:44px 0 24px!important;padding-top:22px;border-top:1px solid var(--line);font-weight:700}
 .auth .pick label{display:block}
