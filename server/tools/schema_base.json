@@ -136,6 +136,18 @@
   "token_hash",
   "uses"
  ],
+ "gate_allow": [
+  "agent_id",
+  "alert_id",
+  "created_at",
+  "created_by",
+  "id",
+  "note",
+  "path",
+  "rule_id",
+  "sha256",
+  "tenant_id"
+ ],
  "invite": [
   "accepted_at",
   "created_at",
@@ -262,6 +274,16 @@
   "kind",
   "tenant_id"
  ],
+ "purpose_log": [
+  "agent_id",
+  "at",
+  "by_user",
+  "id",
+  "kind",
+  "tenant_id",
+  "use",
+  "was"
+ ],
  "quiet": [
   "actor_name",
   "actor_signer",
@@ -278,6 +300,15 @@
   "starter_signer",
   "tenant_id",
   "title"
+ ],
+ "signin": [
+  "created_at",
+  "expires_at",
+  "id",
+  "label",
+  "last_used",
+  "token_hash",
+  "user_id"
  ],
  "startlist": [
   "agent_id",

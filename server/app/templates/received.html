@@ -24,7 +24,7 @@
 {% endif %}
 {% if lines %}
 <div class="dets rcd"{% if not one %} id="received"{% endif %}>
-{% for d in lines %}{% set a = d.alert %}{% set c = d.way.letter %}{% set r = d.way.steps[3] %}
+{% for d in lines %}{% set a = d.alert %}{% set c = d.way.letter %}{% set r = d.way.steps[-1] %}
 <details class="det"{% if one %} open{% endif %}>
   <summary><span class="lv {{ d.lv }}">{{ d.lv_word }}</span>
     <span class="tt">{{ d.title }}{% if d.app %} <span class="muted small">{{ d.app }}</span>{% endif %}{% if d.says %}<span class="says mono">{{ d.says }}</span>{% endif %}</span>

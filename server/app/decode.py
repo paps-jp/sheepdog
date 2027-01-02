@@ -50,6 +50,8 @@ HOW_XOR = N("A part made unreadable by combining it with a number (XOR), turned 
 HOW_HEX = N("A part written in hexadecimal, turned back into text")
 HOW_TIDY = N("Parts written in pieces, joined back together")
 HOW_EXE = N("An app's file itself was embedded in the command")
+HOW_UNSEEN = N("A part written in characters that cannot be seen, turned back into text")
+HOW_SEEN = N("The command with the characters that cannot be seen taken out")
 
 
 @dataclass
@@ -70,6 +72,56 @@ class Decoded:
     @property
     def found(self) -> bool:
         return bool(self.layers) or self.unreadable
+
+
+# ---------------------------------------------------------------- characters that draw nothing
+
+# The same ones as the agent's src/hidden.c. A row of them can stand for any bytes (a variation
+# selector for each byte, a tag for each letter, two fillers for 0 and 1), and one in the middle of
+# a word hides the word from whoever searches for it. Alone, after an emoji or between the letters
+# of some scripts, they are ordinary.
+HIDDEN = "\u00ad\u115f\u1160\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\u3164\ufe00-\ufe0f\ufeff\uffa0" \
+         "\U000e0000-\U000e007f\U000e0100-\U000e01ef"
+_HIDDEN = re.compile(f"[{HIDDEN}]+")
+_ORDINARY = re.compile("[\ufe0e\ufe0f\u200c-\u200f]")     # with emoji, and in Persian, Hindi, Arabic, Hebrew
+HIDDEN_RUN = 32       # so many in a row stand in no ordinary text (SD_HID_RUN)
+_READ_RUN = 8         # a shorter row is not tried to be read: the flag of England is six
+
+
+def bare(text: str) -> str:
+    """`text` without the characters that cannot be seen."""
+    return _HIDDEN.sub("", text)
+
+
+def _unseen(run: str) -> str:
+    """What a row of characters that cannot be seen says, or ""."""
+    codes = [ord(c) for c in run]
+    tags = [c - 0xE0000 for c in codes if 0xE0020 <= c <= 0xE007E]
+    if len(tags) * 2 > len(codes):
+        return "".join(map(chr, tags))
+    raw = [bytes(c - 0xFE00 if c <= 0xFE0F else c - 0xE0100 + 16 for c in codes if 0xFE00 <= c <= 0xFE0F or 0xE0100 <= c <= 0xE01EF)]
+    kinds = sorted(set(codes))
+    if len(kinds) == 2 and len(codes) >= 32:        # two of them: 0 and 1, whichever is which
+        for one in kinds:
+            bits = "".join("1" if c == one else "0" for c in codes)
+            raw.append(bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits) - 7, 8)))
+    for b in raw:
+        for coding in ("utf-8", "utf-16-le"):
+            try:
+                s = b.decode(coding)
+            except UnicodeDecodeError:
+                continue
+            if len(s) >= 4 and _ratio(s) > 0.95 and sum(c.isascii() for c in s) * 2 > len(s):
+                return s
+    return ""
+
+
+def hides(fields: dict) -> bool:
+    """A detection about text that cannot be seen: the PC says so, or one of its commands holds a
+    long row. It is always put before a person."""
+    if not isinstance(fields, dict):
+        return False
+    return bool(fields.get("Hidden")) or any(len(r) >= HIDDEN_RUN for k in FIELDS for r in _HIDDEN.findall(str(fields.get(k, ""))))
 
 
 # ---------------------------------------------------------------- pieces glued together again
@@ -363,8 +415,24 @@ def unpack(text: str, ends: bool | None = None) -> Decoded:
     seen = set()
 
     def walk(src: str, depth: int):
-        glued = tidy(src)
-        if glued != src[:MAX_IN] and glued not in seen and len(done.layers) < MAX_LAYERS:
+        src = src[:MAX_IN]
+        for run in _HIDDEN.findall(src):
+            if len(run) < _READ_RUN or run in seen:
+                continue
+            seen.add(run)
+            said = _unseen(run)
+            if not said:
+                done.unreadable = done.unreadable or len(run) >= HIDDEN_RUN
+            elif len(done.layers) < MAX_LAYERS:
+                done.layers.append(Layer(HOW_UNSEEN, said[:MAX_OUT], depth=depth, packed=run))
+                if depth < MAX_DEPTH:
+                    walk(said, depth + 1)
+        plain = bare(src)
+        if plain != _ORDINARY.sub("", src) and plain.strip() and plain not in seen and len(done.layers) < MAX_LAYERS:
+            seen.add(plain)
+            done.layers.append(Layer(HOW_SEEN, plain[:MAX_OUT], depth=depth))
+        glued = tidy(plain)
+        if glued != plain and glued not in seen and len(done.layers) < MAX_LAYERS:
             seen.add(glued)
             done.layers.append(Layer(HOW_TIDY, glued[:MAX_OUT], depth=depth))
         parts, unread = _packed(glued, depth == 1 and (record_cut(src) if ends is None else ends))
@@ -420,7 +488,7 @@ def does(fields: dict) -> list:
     """The kinds of thing (DOES) the commands of a detection are seen to do, unpacked parts included."""
     if not isinstance(fields, dict):
         return []
-    text = "\n".join([str(fields.get(k, "")) for k in FIELDS] + [l.text for _, d in of_fields(fields) for l in d.layers])
+    text = "\n".join([bare(str(fields.get(k, ""))) for k in FIELDS] + [l.text for _, d in of_fields(fields) for l in d.layers])
     return [k for k, rx in DOES.items() if rx.search(text)]
 
 
@@ -430,7 +498,7 @@ def calm(fields: dict) -> bool:
     A command the PC recorded only the beginning of (Layer.cut) is judged by that beginning:
     an agent before 1.0.2.27 keeps the first 511 letters of a long command, a later one all of
     it up to 32 KB where the process was still there to ask (CUT_FIELD)."""
-    if not isinstance(fields, dict):
+    if not isinstance(fields, dict) or hides(fields):
         return False
     unpacked = of_fields(fields)
     for _, d in unpacked:
@@ -441,6 +509,6 @@ def calm(fields: dict) -> bool:
     # ended this above). A tool that packs its commands does it in every one of them - the whole
     # command of such a tool, which a PC sends from 1.0.2.27 on, would never be calm otherwise.
     # Running what was turned back takes one of the other words of "run".
-    text = "\n".join([str(fields.get(k, "")) for k in FIELDS] + [l.text for _, d in unpacked for l in d.layers])
+    text = "\n".join([bare(str(fields.get(k, ""))) for k in FIELDS] + [l.text for _, d in unpacked for l in d.layers])
     text = _UNPACKS.sub(" ", text)
     return not any(rx.search(text) for rx in DOES.values())

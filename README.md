@@ -17,8 +17,9 @@ sheepdog finds suspicious activity on a PC (PowerShell started with a hidden com
 from an Office document, attempts to take credentials, and so on), records it, and sends it to an
 admin page that the organization's administrators look at.
 
-- **What it looks at**: the start of apps and their command lines, the places they connect to, and
-  changes to important settings.
+- **What it looks at**: the start of apps and their command lines, the places they connect to,
+  changes to important settings, and which apps are using the camera or the microphone (never the picture
+  or the sound).
 - **What it does not collect**: the contents of documents and mail, the screen, what is typed.
 - **What stays on the PC**: a journal of what was seen, 7 days and at most 200 MB. It is not sent to the
   server in normal use. When an administrator searches it, only the lines that match are sent.

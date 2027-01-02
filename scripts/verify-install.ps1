@@ -517,7 +517,7 @@ function Get-DataDirAclProblems([string]$path) {
 # Whether the installed files are all there with the same contents as the package. Returns the list of problems.
 function Get-InstalledFileProblems([string]$packageDir, [string]$installDir) {
     $problems = @()
-    $files = 'sheepdog.exe', 'sheepdogw.exe', 'rules\sheepdog.rules',
+    $files = 'sheepdog.exe', 'sheepdogw.exe', 'sheepdog-gate-1.dll', 'sheepdog-gate-1-x86.dll', 'rules\sheepdog.rules',
              'driver\sheepdog-sensor.inf', 'driver\sheepdog-sensor.cat', 'driver\sheepdog-sensor.sys'
     foreach ($rel in $files) {
         $src = Join-Path $packageDir $rel
@@ -672,7 +672,7 @@ function Invoke-Preflight {
             Ng '配布物がそろっている' "配布物のフォルダが無い。先に scripts\make-release.ps1 を流す ($($script:PackageDir))"
             return
         }
-        $missing = @('sheepdog.exe', 'sheepdogw.exe', 'rules\sheepdog.rules', 'driver\sheepdog-sensor.inf',
+        $missing = @('sheepdog.exe', 'sheepdogw.exe', 'sheepdog-gate-1.dll', 'sheepdog-gate-1-x86.dll', 'rules\sheepdog.rules', 'driver\sheepdog-sensor.inf',
                      'driver\sheepdog-sensor.cat', 'driver\sheepdog-sensor.sys') |
                    Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:PackageDir $_) -PathType Leaf) }
         if (@($missing).Count) { Ng '配布物がそろっている' ("無い: " + (@($missing) -join ', ')); return }

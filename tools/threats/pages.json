@@ -1,4 +1,5 @@
 {
+ "updated": "2026-12-31",
  "groups": [
   ["in", ["office-and-mail", "disguised-files", "mshta-and-help-files", "download-by-windows-tools", "web-server-intrusion"]],
   ["run", ["hidden-commands", "regsvr32-and-rundll32", "other-windows-tools", "dll-sideloading", "wmi-abuse", "attack-frameworks"]],

@@ -16,6 +16,7 @@
  * Everything here needs Administrator. */
 #define _CRT_SECURE_NO_WARNINGS
 #include "sheepdog.h"
+#include "gate.h"
 #include <sddl.h>
 #include <shellapi.h>
 #include <shlobj.h>
@@ -370,6 +371,9 @@ static int install_files(const char* src_dir, const char* dst_dir) {
     if (sd_rules_keep_installed(rp, ri))
         sd_log("install: keeping the rules that are here, they are newer than the ones in this package");
     else if (copy_one(src_dir, dst_dir, "rules\\sheepdog.rules", 1) < 0) return -1;
+    /* what PowerShell loads (gate.c). A program that runs keeps the old one; without it scripts are still seen. The service tells Windows about it */
+    copy_one(src_dir, dst_dir, SD_GATE_DLL, 0);
+    copy_one(src_dir, dst_dir, SD_GATE_DLL32, 0);
     /* the kernel sensor is optional: without it the agent reads Sysmon */
     copy_one(src_dir, dst_dir, "driver\\sheepdog-sensor.inf", 0);
     copy_one(src_dir, dst_dir, "driver\\sheepdog-sensor.cat", 0);
@@ -863,7 +867,9 @@ int uninstall_all(int* reboot) {
         uploader_flush_bounded(5000);
     }
 
+    sd_gate_end();                      /* before its files go */
     if (uninstall_driver() && reboot) *reboot = 1;
+    sd_scripts_end();
     cred_undo();                        /* reads HKLM\SOFTWARE\sheepdog: before it goes */
     RegDeleteTreeA(HKEY_LOCAL_MACHINE, "SOFTWARE\\sheepdog");
     RegDeleteKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\sheepdog");

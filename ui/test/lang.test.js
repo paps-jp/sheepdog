@@ -163,8 +163,8 @@ test('used without registering: nothing the page says speaks of a console, in an
 
 test('what a rule found is said in each language: the sentences of the rules sheepdog comes with', () => {
   const said = new Set((read('rules', 'sheepdog.rules').match(/^\s*ja\s*=\s*.+$/gm) || []).map((l) => l.replace(/^\s*ja\s*=\s*/, '').trim()));
-  /* and the three the agent words itself */
-  for (const f of ['ksource.c', 'stops.c']) for (const m of read('src', f).matchAll(/\.ja, sizeof r(?:\[\d\])?\.ja, "([^"]+)"\)/g)) said.add(m[1]);
+  /* and the four the agent words itself */
+  for (const f of ['ksource.c', 'stops.c', 'gatekeep.c']) for (const m of read('src', f).matchAll(/ja, sizeof r(?:\[\d\]|->)?\.?ja, "([^"]+)"\)/g)) said.add(m[1]);
   assert.ok(said.size >= 83, 'the sentences were found: ' + said.size);
   for (const lang of ['en', 'ko']) {
     for (const ja of said) {
@@ -297,10 +297,10 @@ test('every sentence of the windows, the menu and the notifications is there in 
 });
 
 test('the windows and the notifications are written in English only: the other languages are in src/lang.c', () => {
-  /* (what a rule found is the rule's own sentence, in Japanese: ksource.c and stops.c bring the
+  /* (what a rule found is the rule's own sentence, in Japanese: ksource.c, stops.c and gatekeep.c bring the
    * built-in ones; the installer that stands by itself carries its few sentences: setupstub.c) */
   for (const f of CFILES) {
-    if (['lang.c', 'ksource.c', 'stops.c', 'setupstub.c'].includes(f)) continue;
+    if (['lang.c', 'ksource.c', 'stops.c', 'gatekeep.c', 'setupstub.c'].includes(f)) continue;
     const m = csrc(f).match(/"(?:[^"\\\n]|\\.)*[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3](?:[^"\\\n]|\\.)*"/);
     assert.equal(m, null, 'src/' + f + ' says something that is not English: ' + (m && m[0]));
   }

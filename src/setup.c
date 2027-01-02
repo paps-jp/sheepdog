@@ -359,8 +359,8 @@ static void consent_words(void) {
         SetWindowTextW(g_ctxt[0], sd_tw(L"It is a PC of the organization, and I was told to by the organization or decide for it."));
     }
     SetWindowTextW(g_c[1], sd_tw(L"I agree to the sending of device information, to check suspicious activity"));
-    SetWindowTextW(g_ctxt[1], g_alone ? sd_tw(L"What is sent: the device name, the state of the monitoring, and what was suspicious (app, command, address). Passwords and other typed text, contents of documents and mail, and the screen are not collected.")
-                               : sd_tw(L"What is sent: the device name, the name of its user, the state of the monitoring, and what was suspicious (app, command, address). Passwords and other typed text, contents of documents and mail, and the screen are not collected."));
+    SetWindowTextW(g_ctxt[1], g_alone ? sd_tw(L"What is sent: the device name, the monitoring state, and what was suspicious (app, command, script excerpt, address). Passwords and other typed text, document and mail contents, and the screen are not collected.")
+                               : sd_tw(L"What is sent: the device name, its user's name, the monitoring state, and what was suspicious (app, command, script excerpt, address). Passwords and other typed text, document and mail contents, and the screen are not collected."));
     if (g_local) {
         SetWindowTextW(g_c[1], sd_tw(L"I agree to the sending of the version, to receive updates"));
         SetWindowTextW(g_ctxt[1], sd_tw(L"What is sent: a number given to this PC for updates, and the versions of the app and its detection definitions. The device name and what was found are not sent."));

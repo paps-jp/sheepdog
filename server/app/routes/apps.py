@@ -23,6 +23,7 @@ from ..i18n import N, tr
 from .. import apps, icons, launchers
 from ..db import get_db
 from ..deps import current_user
+from ..keep import looking_may
 from ..models import AppIcon, AppList, Command, Launcher, User, utcnow
 from ..plain import pc_label
 from ..ratelimit import allow
@@ -171,6 +172,7 @@ def apps_page(agent_id: int, request: Request, f: str = "",
 
 
 @router.post("/pcs/{agent_id}/apps/live")
+@looking_may
 def apps_live(agent_id: int, request: Request, csrf: str = Form(""), view: str = Form("full"), have: int = Form(0),
               tab: str = Form(""),
               db: Session = Depends(get_db), user: User = Depends(current_user)):

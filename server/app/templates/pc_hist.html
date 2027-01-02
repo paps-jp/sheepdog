@@ -34,7 +34,7 @@
     <dt>{{ _("Time found") }}</dt><dd>{{ i.alert.received_at|exact_time }}</dd>
     {% if d.image %}<dt>{{ _('Driver') if i.alert.category == 'driver_load' else _('App') }}</dt><dd class="mono">{{ d.image }}</dd>{% endif %}
     {% if d.parent %}<dt>{{ _("Started by") }}</dt><dd class="mono">{{ d.parent }}</dd>{% endif %}
-    {% if d.target %}<dt>{{ {'file_event': _('File'), 'registry_event': _('Setting location'), 'process_access': _('Target app'), 'create_remote_thread': _('Target app'), 'image_load': _('File loaded'), 'network_device': _('Device found'), 'credential_read': _('File read')}.get(i.alert.category, _('Target')) }}</dt><dd class="mono">{{ d.target }}</dd>{% endif %}
+    {% if d.target %}<dt>{{ {'file_event': _('File'), 'hidden_text': _('File'), 'mass_file_change': _('File'), 'ps_script': _('File of the script'), 'registry_event': _('Setting location'), 'process_access': _('Target app'), 'create_remote_thread': _('Target app'), 'image_load': _('File loaded'), 'network_device': _('Device found'), 'credential_read': _('File read')}.get(i.alert.category, _('Target')) }}</dt><dd class="mono">{{ d.target }}</dd>{% endif %}
     <dt>{{ _("Rule matched") }}</dt><dd>{{ i.alert.title or i.alert.rule_id }}{% if i.alert.title %} <span class="muted">({{ i.alert.rule_id }})</span>{% endif %}</dd>
   </dl>
   <p style="margin:0;padding:0 12px 14px"><a class="ghost" href="/alerts/{{ i.alert.id }}">{{ _('See and handle it') if i.open and i.actionable else _('See details') }}</a></p>

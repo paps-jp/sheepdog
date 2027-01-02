@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import text
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -50,6 +51,32 @@ if settings.allowed_hosts != "*":
         TrustedHostMiddleware,
         allowed_hosts=[h.strip() for h in settings.allowed_hosts.split(",") if h.strip()],
     )
+
+
+class ZipOpenMiddleware:
+    """Sends the open pages and our style sheets and scripts compressed: they are what a visitor on a slow
+    line waits for. Never a page of who is signed in, nor a form: how long a compressed answer is can give
+    away a secret in it (BREACH). Pictures and films are compressed already."""
+
+    def __init__(self, app):
+        self.app, self.zipped = app, GZipMiddleware(app, minimum_size=1000)
+
+    async def __call__(self, scope, receive, send):
+        return await (self.zipped if self.may(scope) else self.app)(scope, receive, send)
+
+    @staticmethod
+    def may(scope) -> bool:
+        if scope["type"] != "http" or scope["method"] != "GET":
+            return False
+        path = scope["path"]
+        if path.startswith(("/static/", "/site/")):
+            return path.endswith((".css", ".js", ".svg"))
+        if any(k == b"cookie" and settings.session_cookie.encode() in v for k, v in scope["headers"]):
+            return False
+        return path == "/sitemap.xml" or (path != "/signup" and path in i18n.open_pages())
+
+
+app.add_middleware(ZipOpenMiddleware)
 
 
 @app.middleware("http")

@@ -56,6 +56,21 @@ _BY_CATEGORY = Words({
         N("It may be there for ordinary work, or without the person using the PC knowing about it."),
         N("Find out who put it there and why, from another device or by phone."),
     ),
+    "hidden_text": (
+        N("A file with many characters that cannot be seen was created"),
+        N("Commands can be hidden in characters that show nothing on the screen. Extensions of development apps and packages from the internet have been used to spread viruses this way."),
+        N("Check which app or extension the file belongs to, and whether it came from a source you trust."),
+    ),
+    "mass_file_change": (
+        N("Many documents were renamed or replaced in a short time"),
+        N("Viruses that hold files for ransom (ransomware) do this. Apps that compress or encrypt files can do it too."),
+        (_ASK_USER, N("If nobody recognizes it, disconnect the PC from the network.")),
+    ),
+    "ps_script": (
+        N("A PowerShell script did something that needs attention"),
+        N("PowerShell comes with Windows. It is used for ordinary administration, and attackers use it as well because nothing new has to be put on the PC."),
+        _ASK_USER,
+    ),
     "registry_event": (
         N("An important setting that decides how Windows behaves was changed"),
         N("Viruses often use this to stay on a PC, but it also happens when ordinary software is installed."),
@@ -158,6 +173,12 @@ def is_private(rule_id: str, said: int | None = 0) -> bool:
 
 def hidden(alert) -> bool:
     return is_private(alert.rule_id, alert.private)
+
+
+def stopped(alert) -> bool:
+    """The PC ended the program as it found this (an agent from 1.0.3.6 on says so), or kept a script from
+    running and ended the program with it (3). Not where the program goes on (4): what it does next is not known."""
+    return (alert.act or 0) in (1, 3)
 
 
 def _private_note(rule_id: str) -> dict:
@@ -293,8 +314,17 @@ def month_start_utc(now: dt.datetime) -> dt.datetime:
     return first - dt.timedelta(minutes=settings.tz_offset_min)
 
 
+def pc_time(ts: str) -> dt.datetime | None:
+    """A time as a PC writes it (UTC); None = it is not one."""
+    try:
+        t = dt.datetime.fromisoformat((ts or "").strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t.astimezone(dt.timezone.utc).replace(tzinfo=None) if t.tzinfo else t
+
+
 def when(t: dt.datetime | None, now: dt.datetime, relative: bool = True) -> str:
-    """「たった今」「5 分前」「今日 16:31」「昨日 18:40」「12 月 18 日 11:02」"""
+    """「たった今」「5 分前」「今日 16:31」「昨日 18:40」「12 月 18 日 11:02」、前の年は「2026 年 12 月 18 日 11:02」"""
     if t is None:
         return tr("Not yet")
     lt, ln = to_local(t), to_local(now)
@@ -311,7 +341,7 @@ def when(t: dt.datetime | None, now: dt.datetime, relative: bool = True) -> str:
         return tr("yesterday {hm}", hm=hm)
     if lt.year == ln.year:
         return f"{i18n.month_day(lt.month, lt.day)} {hm}"
-    return i18n.year_month_day(lt.year, lt.month, lt.day)
+    return f"{i18n.year_month_day(lt.year, lt.month, lt.day)} {hm}"
 
 
 def full_time(t: dt.datetime | None) -> str:

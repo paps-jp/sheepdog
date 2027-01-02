@@ -81,7 +81,7 @@ def clean_state(events) -> Optional[dict]:
         if isinstance(it, dict) and it.get("id") == "user_stop":     # a person's own choice stays on the PC, whatever a PC sends
             continue
         if isinstance(it, dict) and len(out["stopped"]) < 100:
-            out["stopped"].append({"t": _int(it.get("t")), "ok": _int(it.get("act"), 2, 1, 2) == 1, "id": _text(it.get("id"), 120),
+            out["stopped"].append({"t": _int(it.get("t")), "act": _int(it.get("act"), 4, 1, 2), "id": _text(it.get("id"), 120),
                                    "ja": _text(it.get("ja"), 200), "title": _text(it.get("title"), 200), "image": _text(it.get("image"), 300)})
     p = o.get("posture")
     if isinstance(p, dict):
@@ -263,7 +263,8 @@ def stopped(state: Optional[dict], now: dt.datetime) -> Optional[list[dict]]:
         at = _at(it["t"])
         out.append({"when": when(at, now, False) if at else "", "what": it["ja"] or it["title"] or it["id"],
                     "prog": it["image"].replace("/", "\\").rsplit("\\", 1)[-1], "image": it["image"],
-                    "res": tr("App stopped") if it["ok"] else tr("Could not be stopped"), "ok": it["ok"]})
+                    "res": {1: tr("App stopped"), 3: tr("Script stopped before it ran"), 4: tr("Only the script stopped")}.get(it["act"], tr("Could not be stopped")),
+                    "ok": it["act"] != 2})
     return out
 
 

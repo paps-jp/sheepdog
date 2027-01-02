@@ -11,11 +11,15 @@ Putting a file there does not send it to anybody. `rollout.json` in the same fol
 is being rolled out, and to whom:
 
     {"installer": {"version": "1.0.2", "to": "first"},
-     "rules":     {"version": "2026.12.26.1", "to": "all"}}
+     "rules":     {"version": "2026.12.26.1", "to": "all"},
+     "gate": "off"}
 
     "first"  only PCs an administrator marked "新しい版を先に受け取る" (a few, to try it)
     "all"    every PC of every organization that has not switched updates off
     anything else, or no entry: nobody
+
+"gate": "off" takes our part out of PowerShell on every PC, at its next heartbeat (src/gatekeep.c);
+without it, or with "on", the PCs put it back.
 
 The installer holds the rules without those few, since anybody may have it. The set with them says
 a version one higher in the last number than the one in its name (tools/rules_all.py), so that a PC
@@ -63,7 +67,7 @@ _VERSION = re.compile(r"^\d{1,5}(?:\.\d{1,5}){0,3}$")
 # what an agent may say about its last attempt (src/update.c, sd_upd_word)
 NOTES = ("hash", "signature", "publisher", "version", "content", "download", "install", "unsigned")
 
-_plan_cache: tuple | None = None            # (mtime_ns, size, plan)
+_plan_cache: tuple | None = None            # (mtime_ns, size, plan, the word about the gate, whom it stops for)
 _hash_cache: dict[tuple, str] = {}
 
 
@@ -101,10 +105,14 @@ def plan() -> dict[str, tuple[str, str]]:
     if _plan_cache and _plan_cache[:2] == (st.st_mtime_ns, st.st_size):
         return _plan_cache[2]
     out: dict[str, tuple[str, str]] = {}
+    gate, stops = "on", ""
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(data, dict):
             raise ValueError("not an object")
+        gate = "off" if data.get("gate") == "off" else "on"
+        if data.get("gate") == "stop":          # (without a word we know about whom: nobody's scripts are stopped)
+            stops = data.get("gate_to") if data.get("gate_to") in TARGETS else ""
         for kind in KINDS:
             entry = data.get(kind)
             if entry is None:
@@ -118,8 +126,27 @@ def plan() -> dict[str, tuple[str, str]]:
     except (OSError, ValueError) as e:
         log.warning("rollout.json cannot be read (%s): nothing is offered", e)
         out = {}
-    _plan_cache = (st.st_mtime_ns, st.st_size, out)
+        gate, stops = "", ""                # nothing is known: the PCs leave it as it is
+    _plan_cache = (st.st_mtime_ns, st.st_size, out, gate, stops)
     return out
+
+
+def gate(agent=None, knows: bool = False) -> dict[str, str]:
+    """The word about our part in PowerShell, for the answer to a heartbeat; {} = none. "off" = it is not
+    used, "on" = it counts the scripts that are not to run, "stop" = it stops them. `knows`: the PC said
+    that it can. A PC used without registering (no agent) is never told "stop": there is nobody who could
+    let one of its scripts run again (gateallow.py)."""
+    plan()
+    word, stops = _plan_cache[3:5] if _plan_cache else ("", "")
+    if word == "on" and agent is not None and knows and (stops == "all" or (stops == "first" and agent.update_first)):
+        word = "stop"
+    return {"gate": word} if word else {}
+
+
+def gate_word() -> str:
+    """What rollout.json says of it, for the person who set it (tools/rollout.py show)."""
+    word, stops = gate().get("gate", ""), _plan_cache[4] if _plan_cache else ""
+    return f"stop -> {stops}   (the other PCs count)" if stops else word or "no word: the PCs leave it as it is"
 
 
 def file_for(kind: str, version: str, name: str = "") -> UpdateFile | None:
@@ -159,10 +186,13 @@ def file_for(kind: str, version: str, name: str = "") -> UpdateFile | None:
 
 
 def registered_rules(version: str) -> UpdateFile | None:
-    """The set for registered PCs that is made from these rules, under the version it says itself."""
+    """The set for registered PCs that is made from these rules, under the version it says itself:
+    written the same way, with the zeros of its date (2027.01.01.2 -> 2027.01.01.3). A PC compares it
+    with what the rules file says letter by letter, and refuses 2027.1.1.3."""
     key = version_key(version)
     f = file_for("rules", version, REGISTERED) if key else None
-    return replace(f, version=".".join(map(str, key[:3] + (key[3] + 1,)))) if f else None
+    parts = (version.split(".") + ["0"] * 3)[:3] if key else []
+    return replace(f, version=".".join(parts + [str(key[3] + 1)])) if f else None
 
 
 def _registered(tenant) -> bool:

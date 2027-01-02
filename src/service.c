@@ -26,6 +26,7 @@ int run_console(const char* rules_path, const char* out_path) {
     if (rules_load(rules_path, rs) < 0) { free(rs); return 1; }
     sd_log("loaded %d rules from %s", rs->rule_count, rules_path);
     sd_copy(g_rules_version, sizeof g_rules_version, rs->version);
+    sd_modules_rules(rs);
     if (sink_open(&sink, out_path, 1) != 0) { free(rs); return 1; }
 
     eng.rs = rs; eng.sink = &sink; eng.seen = 0; eng.hits = 0;
@@ -238,6 +239,7 @@ static void WINAPI svc_main(DWORD argc, LPSTR* argv) {
         svc_stop_requested(svc_retry_ms(GetTickCount64() - t0));
     }
 
+    sd_modules_stop();              /* first: the parts leave Windows as it may stay without them */
     uploader_stop();
     isolate_stop();                 /* the filters go with the service; the record stays for its next start */
     status_mark_running("none");

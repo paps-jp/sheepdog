@@ -164,6 +164,9 @@ static int who_process_image(unsigned long pid, char* out, int outsz) {
     return ok;
 }
 
+/* ...for the parts that know a program by its number only (scripts.c) */
+int sd_who_image(unsigned long pid, char* out, int outsz) { return who_process_image(pid, out, outsz); }
+
 /* ---- the whole command ---- */
 
 /* The command a running process was started with, as UTF-16 (not ended with a 0): the number of
@@ -307,6 +310,16 @@ void sd_who_enrich(SdEvent* e) {
     char windir[MAX_PATH];
     if (!e || !g_who_live) return;
     if (!GetWindowsDirectoryA(windir, MAX_PATH)) windir[0] = 0;
+    if (sd_striequals(e->category, SD_SCRIPT_CATEGORY) && !who_has(e, "ParentProcessId")) {     /* (the part that found it may not ask: the table is this thread's) */
+        const char* v = sd_event_get(e, "ProcessId");
+        char image[SD_APP_PATHSZ], num[16];
+        unsigned long up = 0;
+        if (v && SD_WHO_UP(strtoul(v, NULL, 10), &up, image, sizeof image)) {
+            snprintf(num, sizeof num, "%lu", up);
+            who_set(e, "ParentProcessId", num);
+            who_set(e, "ParentImage", image);
+        }
+    }
     if (!who_has(e, "ParentImage")) {
         const char* v = sd_event_get(e, "ParentProcessId");
         char image[SD_APP_PATHSZ];

@@ -14,7 +14,7 @@
 
 extern const SdModule sd_mod_upload, sd_mod_live, sd_mod_posture, sd_mod_journal, sd_mod_apps, sd_mod_netdev,
                       sd_mod_stops, sd_mod_icons, sd_mod_vault, sd_mod_autoruns, sd_mod_response, sd_mod_recent,
-                      sd_mod_update, sd_mod_page, sd_mod_netblock, sd_mod_netpolicy, sd_mod_credwatch, sd_mod_progseen, sd_mod_share;
+                      sd_mod_update, sd_mod_page, sd_mod_netblock, sd_mod_netpolicy, sd_mod_credwatch, sd_mod_capuse, sd_mod_progseen, sd_mod_share, sd_mod_purpose, sd_mod_hidden, sd_mod_scripts, sd_mod_gate, sd_mod_manyfiles;
 
 static const SdModule* const MODULES[] = {
     &sd_mod_upload,     /* detections go to the management server */
@@ -34,8 +34,14 @@ static const SdModule* const MODULES[] = {
     &sd_mod_netblock,   /* devices of the network this PC is not to talk with */
     &sd_mod_netpolicy,  /* ...and what to do about the ones nobody has vouched for */
     &sd_mod_credwatch,  /* which program reads the browsers' saved passwords */
+    &sd_mod_capuse,     /* which program uses the camera or the microphone */
     &sd_mod_progseen,   /* every program, once, with who signed it and what it calls itself */
     &sd_mod_share,      /* whether support may look at what was found here */
+    &sd_mod_purpose,    /* what this PC is mainly used for */
+    &sd_mod_hidden,     /* text that cannot be seen, in files that run */
+    &sd_mod_scripts,    /* the scripts Windows shows the antivirus just before they run */
+    &sd_mod_gate,       /* ...and the answer to them, while the program waits */
+    &sd_mod_manyfiles,  /* many documents renamed or replaced by one program */
 };
 #define N_MODULES ((int)(sizeof MODULES / sizeof MODULES[0]))
 
@@ -44,6 +50,16 @@ const SdModule* const* sd_modules(int* n) { if (n) *n = N_MODULES; return MODULE
 void sd_modules_start(void) {
     int i;
     for (i = 0; i < N_MODULES; i++) if (MODULES[i]->start) MODULES[i]->start();
+}
+
+void sd_modules_stop(void) {
+    int i;
+    for (i = 0; i < N_MODULES; i++) if (MODULES[i]->stop) MODULES[i]->stop();
+}
+
+void sd_modules_rules(const SdRuleSet* rs) {
+    int i;
+    for (i = 0; i < N_MODULES; i++) if (MODULES[i]->on_rules) MODULES[i]->on_rules(rs);
 }
 
 void sd_modules_event(const SdEvent* e, const SdJudged* j) {

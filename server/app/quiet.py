@@ -93,12 +93,20 @@ def fields_of(alert: Alert) -> dict:
     return f if isinstance(f, dict) else {}
 
 
+HIDDEN_RULES = "invisible_code"     # what is found in a file is about the file, not about the (signed) program that wrote it
+SCRIPT_RULES = "ps_script_"         # what a script did: the program is PowerShell itself, and an exception would hide every script
+
+
 def can_except(level: str, rule_id: str = "", private: int | None = 0) -> bool:
-    return (level or "").lower() in CHECK and not is_private(rule_id, private)
+    return (level or "").lower() in CHECK and not is_private(rule_id, private) and not (rule_id or "").startswith((HIDDEN_RULES, SCRIPT_RULES))
 
 
 def why_not(alert: Alert, w: Who) -> str:
     """"" = an exception can be made from this alert; otherwise the reason, for the page."""
+    if (alert.rule_id or "").startswith(HIDDEN_RULES):
+        return tr("Notices about characters that cannot be seen are to be checked one by one, so they cannot be marked as no problem together.")
+    if (alert.rule_id or "").startswith(SCRIPT_RULES):
+        return tr("Notices about what a script did are to be checked one by one, so they cannot be marked as no problem together.")
     if not can_except(alert.level, alert.rule_id, alert.private):
         return tr("“Important” notices are to be checked one by one, so they cannot be marked as no problem together.")
     if not w.actor_name:
@@ -116,6 +124,10 @@ def why_not(alert: Alert, w: Who) -> str:
 
 def short_why(alert: Alert, w: Who) -> str:
     """The same, in a few words, for a line of a list."""
+    if (alert.rule_id or "").startswith(HIDDEN_RULES):
+        return tr("Notices about characters that cannot be seen are excluded")
+    if (alert.rule_id or "").startswith(SCRIPT_RULES):
+        return tr("Notices about what a script did are excluded")
     if not can_except(alert.level, alert.rule_id, alert.private):
         return tr("“Important” notices are excluded")
     if not w.actor_name:

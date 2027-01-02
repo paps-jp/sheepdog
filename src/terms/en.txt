@@ -1,59 +1,62 @@
 sheepdog License Agreement
 
-This is a translation for your convenience. If it differs from the Japanese text, the Japanese text applies.
+This is a translation provided for convenience. If it differs from the Japanese text, the Japanese text prevails.
 
-This agreement is between the organization or person who uses the PC monitoring app "sheepdog" (the "Software"; the "User") and PAPS, N.P.O. ("PAPS").
-By ticking "I agree to the license agreement" and going on, you agree to what is written here. If you do not agree, press "Cancel". The Software is then not installed.
-On a PC of an organization, go on only if you can agree for the organization, or were told to by somebody who can.
+This agreement sets out the terms on which an organization or individual (the "User") may use the PC monitoring app "sheepdog" (the "Software"). It is made between the User and PAPS, N.P.O. ("PAPS").
+By ticking "I agree to the license agreement" and continuing, you accept this agreement. If you do not agree, press "Cancel". The Software will not be installed.
+To install the Software on an organization's PC, you must be authorized to accept this agreement on behalf of the organization, or be acting on the instructions of someone who is.
 
-1. What you may do
-- The User may use the Software on the User's own PCs and on PCs the User has been put in charge of.
-- Prices, payment and the use of the management server are as in the "Terms of use" on the admin page. Where this agreement and the Terms of use differ, the Terms of use apply to prices and to the management server.
+1. Scope of use
+- The User may use the Software on PCs the User owns and on PCs the User has been entrusted to manage.
+- Prices, payment and use of the management server are governed by the "Terms of use" shown on the admin page. If this agreement and the Terms of use differ, the Terms of use prevail as to prices and use of the management server.
 
-2. PCs it must not be installed on
-- Do not install it on a PC that you have no right to use, or whose owner has not agreed.
-- Do not use it to watch a family member, a partner or anybody else without their knowledge.
-- With an organization or work account, tell the people who use the PC beforehand that the Software is installed and what the administrators can see on the admin page.
+2. PCs on which the Software must not be installed
+- Do not install the Software on a PC you are not authorized to use, or without the consent of the PC's owner.
+- Do not use the Software to monitor a family member, partner, acquaintance or anyone else without their knowledge.
+- When using an organization or work account, tell the people who use the PC in advance that the Software will be installed and what information administrators can see on the admin page.
 
 3. What the Software does
-- It watches the starting of apps and their commands, the addresses they connect to, and changes to important settings. The parts needed for this (a Windows service and a driver) are installed with it.
-- It reads from the records of Windows which apps used the camera and the microphone, and when. It does not see the picture or hear the sound.
-- It keeps a record of what it watches on the PC.
-- The Software, and the detection definitions by which it recognizes suspicious activity, are updated automatically.
-- From the admin page, apps can be ended, files can be quarantined, apps that start by themselves can be turned off, and the PC can be disconnected from the network. With an organization or work account its administrators can do this; for personal use, only that person.
+- The Software monitors the starting of apps, the running of commands and scripts, the addresses connected to, and changes to important settings. The Windows service and driver needed for monitoring are also installed.
+- The Software asks Windows which apps are using the camera or microphone, and notes the app's name and the time of use. It does not capture video from the camera or sound from the microphone.
+- The Software checks the content of PowerShell scripts before they run. On registered PCs, it may stop a script it judges to be dangerous and close the PowerShell that was about to run it. If a script you need is stopped, you can set it not to be stopped on the admin page. The component used for this check runs inside PowerShell and other apps that run scripts.
+- If Word, Excel, Outlook or a similar app starts an app that runs commands, or a Windows tool often used in attacks, the Software may automatically end the app that was started. It does not end Word, Excel or the like.
+- Monitoring records are stored on this PC.
+- The Software and its detection definitions are updated automatically.
+- From the admin page, it is possible to end apps, quarantine files, turn off apps that start automatically, and disconnect the PC from the network. With an organization or work account, administrators can do this; for personal use, the User can.
 
 4. Data that is sent
-- When it is used without registering: only a number given to the PC for updates, and the versions of the Software and its detection definitions, to receive updates. What was found is not sent. What follows is about registered PCs.
-- When registering: the device name, and a number that tells the PC from others. For a PC of an organization the Windows user name is sent as well, to tell whose PC it is. Passwords are not sent.
-- While monitoring: the version of the Software, and whether the monitoring is working.
-- When there was suspicious activity: the minimum of data that is needed (the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, when it used the camera or the microphone).
-- When somebody looks on the admin page: what the admin page asks for, such as the running apps, the apps that start by themselves, and the monitoring record.
-- The contents of documents and mail, the screen, the picture of the camera, the sound of the microphone and typed text are not collected. A name written in a command or a file name may be included, however.
-- "AI analysis" works only if it was turned on on the admin page. The data of the suspicious activity is then sent to the AI of Anthropic, a company in the United States. Names and email addresses are replaced with other text before that.
-- "Help improve detection" is optional. If you help, the records of suspicious activity are used to respond to new attacks. Names are made anonymous as far as possible before sheepdog support looks. The same protection reaches you if you do not help. You can stop at any time.
+- When used without registering: to receive updates, the Software sends a number assigned to this PC and the versions of the Software and its detection definitions. It does not send what it has detected. The rest of this section applies to registered PCs.
+- When registering: the Software sends the device name and a number that identifies the PC. For an organization's PC, it also sends the Windows user name, so that the organization can tell whose PC it is. It does not send passwords.
+- While monitoring: the Software sends its version and whether monitoring is working.
+- When suspicious activity is detected: the Software sends the minimum information necessary. This includes the name and location of the app, the content of commands and scripts, the names and locations of related files and settings, the addresses connected to, and the times the camera or microphone was used.
+- When information is viewed on the admin page: the Software sends the information requested from the admin page, such as running apps, apps that start automatically, and monitoring records.
+- The Software does not collect the text of documents or emails, the screen, video from the camera, sound from the microphone, or typed text. However, names that appear in commands, file names and the like may be included in the information sent.
+- "AI analysis": only if this is turned on on the admin page, information about suspicious activity is sent to the AI of Anthropic, a company in the United States. Names and email addresses are replaced with other text before sending.
+- "Help improve detection": taking part is optional. If you take part, records of suspicious activity are used to respond to new methods of attack. Names and similar information are made anonymous as far as possible before sheepdog support reviews the records. You receive the same protection even if you do not take part, and you can stop at any time.
 
-5. What you must not do
-- Give or sell copies of the Software as PAPS hands it out (the signed apps and driver) to others without permission from PAPS.
-- Make or hand out anything that could be mistaken for the real one by using the name or logo of the Software or of PAPS.
-- Use it for an unlawful purpose, such as attacking other people's PCs or servers.
+5. Prohibited acts
+The User must not:
+- distribute or sell to a third party, without permission from PAPS, the Software as distributed by PAPS (the signed app and driver);
+- use the name or logo of the Software or of PAPS to create or distribute anything that could be mistaken for the genuine product; or
+- use the Software for any unlawful purpose, such as attacking another person's PC or server.
 
 6. Rights
-- The copyright of the Software belongs to PAPS. What the User receives by this agreement is the right to use it.
-- Parts made by others (such as the published detection definitions "Sigma") are under their own licenses.
-- Where PAPS has published something under another license, that license comes first. The published source code of the Software is under the MIT License: it may be used, changed, given to others and sold.
+- The copyright in the Software belongs to PAPS. This agreement grants the User the right to use the Software.
+- Parts created by third parties (such as the published detection definitions "Sigma") are subject to their own license terms.
+- Anything PAPS has published under separate license terms is subject to those terms. The published source code of the Software is under the MIT License and may be used, modified, distributed and sold in accordance with that license.
 
 7. Warranty and liability
-- The Software does not guarantee that every attack or malicious app is found or stopped. Use it together with other measures, such as antivirus software, Windows updates and backups.
-- The liability of PAPS is as in the section on warranty and liability in the Terms of use. Liability that the law does not allow to be limited is not limited by this agreement either.
+- PAPS does not guarantee that the Software will detect or stop every attack or malicious app. Use it together with other measures, such as antivirus software, Windows updates and backups.
+- The extent of PAPS's liability is as set out under "Warranty and liability" in the Terms of use. Nothing in this agreement limits liability that cannot be limited by law.
 
-8. When it ends
-- When you remove the Software under "Apps" in the Windows settings, the monitoring of this PC ends.
-- The registration and the data on the management server are deleted when you ask for it.
-- If 2 or 5 is broken, PAPS may stop the use after giving notice.
+8. Ending use
+- Monitoring of a PC ends when the Software is uninstalled from that PC under "Apps" in the Windows settings.
+- Registration information and data stored on the management server are deleted at the User's request.
+- If the User breaches section 2 or section 5, PAPS may suspend the User's use of the Software after giving notice.
 
-9. Changes, law and court
-- If this agreement changes, what changes and from when is announced beforehand on the admin page or by email.
-- This agreement is governed by the law of Japan. The Tokyo District Court has exclusive jurisdiction in the first instance over any dispute.
+9. Changes, governing law and jurisdiction
+- If this agreement is to be changed, the changes and the date they take effect will be announced in advance on the admin page or by email.
+- This agreement is governed by the laws of Japan. The Tokyo District Court has exclusive jurisdiction in the first instance over any dispute relating to this agreement.
 
-Established December 30, 2026, revised December 31, 2026 (version: 2026-12-31)
+Established December 30, 2026; revised January 2, 2027 (version: 2027-01-02)
 PAPS, N.P.O.

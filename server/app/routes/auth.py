@@ -5,10 +5,11 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
-from .. import billing, i18n, notify
+from .. import billing, i18n, keep, notify
 from ..i18n import tr
 from ..config import settings
 from ..db import get_db
+from ..deps import signed_in
 from ..models import Invite, Tenant, User, utcnow
 from ..plain import one_line
 from ..ratelimit import allow
@@ -34,6 +35,15 @@ def _local(path) -> str:
     """A path on this site to go back to, or "/" (never another site)."""
     ok = isinstance(path, str) and path.startswith("/") and not path.startswith("//") and "\\" not in path
     return path if ok else "/"
+
+
+def _let_in(request: Request, db: Session, user: User, resp):
+    """The answer to who has just given a password: a browser that was kept for somebody else is that
+    person's no more, and one person's own account is asked once whether to keep this one."""
+    keep.forget(request, db, resp, unless=user)
+    if keep.offered(db, user) and keep.row_of(request, db) is None:
+        request.session["keep_ask"] = 1
+    return resp
 
 
 def _with_lang(resp, code: str):
@@ -120,9 +130,10 @@ def signup(
     _sign_in(request, user)
     if pc:
         start_pc.approve(db, user, pc)
-        return RedirectResponse(f"/start/{pc}", 303)      # says to go back to the window, which goes on by itself
+        # says to go back to the window, which goes on by itself
+        return keep.forget(request, db, RedirectResponse(f"/start/{pc}", 303), unless=user)
     flash(request, tr("Registered. First, add a PC to monitor."), "info")
-    return RedirectResponse("/pcs", 303)
+    return keep.forget(request, db, RedirectResponse("/pcs", 303), unless=user)
 
 
 @router.get("/legal")
@@ -145,9 +156,8 @@ def terms(request: Request, db: Session = Depends(get_db)):
 
 def _open_page(request: Request, db: Session, name: str, **ctx):
     """A page anybody may read: inside the console for who is signed in, alone otherwise."""
-    uid = request.session.get("uid")
-    user = db.get(User, uid) if uid else None
-    if user is not None and not user.disabled:
+    user = signed_in(request, db)
+    if user is not None:
         from .console import _page
         return _page(request, db, user, name, **ctx)
     return render(request, name, support_email=settings.support_email, **ctx)
@@ -184,17 +194,51 @@ def login(
     # where a link (e.g. from a notification mail) was heading; local paths only
     nxt = request.session.get("next", "")
     _sign_in(request, user)
-    if not (isinstance(nxt, str) and nxt.startswith("/") and not nxt.startswith("//") and "\\" not in nxt):
-        nxt = "/"
-    return _keep_lang(request, db, user, RedirectResponse(nxt, 303))
+    return _let_in(request, db, user, _keep_lang(request, db, user, RedirectResponse(_local(nxt), 303)))
+
+
+@router.get("/password")
+def password_form(request: Request, db: Session = Depends(get_db)):
+    """A browser that opened by itself (app/keep.py) may look; to change something, the password."""
+    user = signed_in(request, db)
+    if user is None:
+        return RedirectResponse("/login", 303)
+    if not request.state.looking:
+        return RedirectResponse(_local(request.session.pop("at", "/")), 303)
+    return render(request, "password.html", email=user.email)
+
+
+@router.post("/password")
+def password(request: Request, password: str = Form(...), csrf: str = Form(""), db: Session = Depends(get_db)):
+    user = signed_in(request, db)
+    if user is None:
+        return RedirectResponse("/login", 303)
+    back = RedirectResponse("/password", 303)
+    ip = request.client.host if request.client else "?"
+    # counted with the logins of this address, and for the account wherever it is tried from
+    if not allow(f"login:{ip}", 10, 300) or not allow(f"password:{user.id}", 10, 300):
+        flash(request, tr("Too many attempts. Wait a while."), "error")
+        return back
+    if not csrf_ok(request.session.get("csrf"), csrf):
+        flash(request, tr("The page has expired. Enter it again."), "error")
+        return back
+    if not verify_password(user.password_hash, password):
+        flash(request, tr("The password is wrong."), "error")
+        return back
+    user.last_login = utcnow()
+    db.commit()
+    at = _local(request.session.get("at", "/"))
+    _sign_in(request, user)
+    flash(request, tr("You can make changes now. If you had pressed something, press it again."), "info")
+    return RedirectResponse(at, 303)
 
 
 @router.post("/logout")
-def logout(request: Request, csrf: str = Form("")):
+def logout(request: Request, csrf: str = Form(""), db: Session = Depends(get_db)):
     if not csrf_ok(request.session.get("csrf"), csrf):
         return RedirectResponse("/", 303)   # another site cannot sign a person out
     request.session.clear()
-    return RedirectResponse("/login", 303)
+    return keep.forget(request, db, RedirectResponse("/login", 303))      # nor does it open by itself any more
 
 
 # ---- joining a tenant by an invite link (made by the owner in Settings) ----
@@ -245,4 +289,4 @@ def invite_accept(
     db.commit()
     _sign_in(request, user)
     flash(request, tr("Registered."), "info")
-    return RedirectResponse("/", 303)
+    return keep.forget(request, db, RedirectResponse("/", 303), unless=user)

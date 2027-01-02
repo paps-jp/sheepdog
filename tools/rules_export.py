@@ -45,6 +45,11 @@ def main():
         "ja": "このパソコンの見守りの仕組みが、外から止められたようです",
         "do": "見守りを無効にしようとする攻撃のおそれがあります。パソコンをネットワークから切り離して調べてください。",
     }
+    texts["self_gate_off"] = {
+        "title": "The part that stops scripts was switched off", "level": "medium", "category": "edr_selfprotect",
+        "ja": "危険なスクリプトを止める部品を、使うのをやめました",
+        "do": "この部品が動いているときにアプリが落ちた、という記録が Windows にあったためです。スクリプトは止まらなくなりますが、見守りと記録は続いています。sheepdog サポートに知らせてください。",
+    }
     if WORDS.exists():
         words = json.loads(WORDS.read_text(encoding="utf-8"))
         words["rules"] = {r["id"]: texts.pop(r["id"]) for r in rules if r.get("extra")}

@@ -16,11 +16,11 @@ from sqlalchemy.orm import Session
 
 from .. import i18n
 from ..i18n import N, Words, sentences, tr
-from .. import ai, attention, billing, decode, devices, installer, known, mailer, quiet, setup_link, support
+from .. import ai, attention, billing, decode, devices, gateallow, installer, known, mailer, purpose, quiet, setup_link, support
 from ..config import settings
 from ..db import get_db
 from ..deps import current_user, visitor
-from ..models import Agent, Alert, Command, EnrollmentToken, Lookup, Notification, Quiet, Tenant, User, utcnow
+from ..models import Agent, Alert, Command, EnrollmentToken, GateAllow, Lookup, Notification, Quiet, Tenant, User, utcnow
 from ..plain import CHECK, IMPORTANT, explain, level_label, month_start_utc, one_line, pc_label, when
 from ..ratelimit import allow
 from ..security import csrf_ok, format_enroll_code, new_enroll_code, new_setup_token, sha256_hex
@@ -71,7 +71,7 @@ def _page(request: Request, db: Session, user: User, name: str, **ctx):
 
 
 # the parts of one PC's pages, as the PC's own page names them (templates/_pc_head.html)
-PC_TABS = ("home", "log", "hist", "apps", "net", "guard", "about")
+PC_TABS = ("home", "log", "hist", "apps", "net", "guard", "about", "settings")
 
 
 def _pc_page(request: Request, db: Session, user: User, name: str, agent: Agent, ptab: str, **ctx):
@@ -157,6 +157,8 @@ def _detail(db: Session, user: User, alert: Alert) -> dict:
     sib = _siblings(db, alert)
     count, first_at, newest = sib.with_entities(func.count(Alert.id), func.min(Alert.received_at),
                                                 func.max(Alert.id)).one()
+    if (alert.level or "").lower() in ACTIONABLE:       # (a rule that only records, and is important where its script was stopped: src/gatekeep.c)
+        newest = sib.filter(func.lower(Alert.level).in_(ACTIONABLE)).with_entities(func.max(Alert.id)).scalar()
     if newest and newest != alert.id:
         alert = db.get(Alert, newest)
     agent = db.query(Agent).filter(Agent.id == alert.agent_id, Agent.tenant_id == user.tenant_id).first()
@@ -197,6 +199,8 @@ def _detail(db: Session, user: User, alert: Alert) -> dict:
         "why_not": quiet.why_not(alert, w),
         # ...and which programs did it, when the alerts of this notice are not all by the same ones
         "by_who": quiet.breakdown(sib.order_by(desc(Alert.id)).limit(500)) if quiet.can_except(alert.level, alert.rule_id, alert.private) and agent is not None else ([], 0),
+        # 「このスクリプトは止めない」: the scripts that were stopped (a notice can hold several), and what lets them run since
+        "scripts": gateallow.of_notice(db, user.tenant_id, alert.agent_id, sib),
         "under": _quiet_row(db, under, {}, {agent.id: agent} if agent else {}, {}) if under else None,
         # (the beginning of a long one, and how much more there is: a packed command is shown whole, unpacked, below)
         "fields": [(str(k)[:80], str(v)[:2000] + (f" … [+{len(str(v)) - 2000:,}]" if len(str(v)) > 2000 else "")) for k, v in fields.items()],
@@ -238,6 +242,16 @@ def _quiet_rows(db: Session, tid: int) -> list[dict]:
     return [_quiet_row(db, q, counts, agents, users) for q in rows]
 
 
+def _allow_rows(db: Session, tid: int) -> list[dict]:
+    """The scripts that are let run (app/gateallow.py), the newest first."""
+    rows = db.query(GateAllow).filter(GateAllow.tenant_id == tid).order_by(desc(GateAllow.id)).all()
+    agents = {a.id: a for a in db.query(Agent).filter(Agent.tenant_id == tid, Agent.removed_at.is_(None))} if rows else {}
+    users = {u.id: u for u in db.query(User).filter(User.tenant_id == tid)} if rows else {}
+    return [{"q": q, "title": explain(q.rule_id, "ps_script", "high")["title"],
+             "pc": tr("All PCs") if q.agent_id is None else (pc_label(agents[q.agent_id]) if q.agent_id in agents else tr("A PC removed from the list")),
+             "by": (users[q.created_by].name or users[q.created_by].email) if q.created_by in users else ""} for q in rows]
+
+
 def _alerts_view(request, db, user, show: str, picked: Alert | None):
     """The list on the left (a line each) and one notice on the right, as the pages of the PCs. With
     none picked the first of the list is the one shown (`auto`: a narrow screen then shows the list
@@ -260,6 +274,7 @@ def _alerts_view(request, db, user, show: str, picked: Alert | None):
         picked = items[0].alert
     detail = _detail(db, user, picked) if picked is not None else None
     return _page(request, db, user, "alerts.html", items=items, show=show, detail=detail, auto=auto, quiets=quiets,
+                 allows=_allow_rows(db, tid) if show == "quiet" and detail is None else [],
                  n_quiet=db.query(func.count(Quiet.id)).filter(Quiet.tenant_id == tid).scalar() or 0,
                  isolation_note=tr(ISOLATION_NOTE),
                  n_open=_open_count(db, tid, ACTIONABLE))
@@ -397,6 +412,76 @@ def quiet_revoke(quiet_id: int, request: Request, csrf: str = Form(""),
     return RedirectResponse(back, 303)
 
 
+# ---- 「このスクリプトは止めない」 (app/gateallow.py)
+
+def _allow_from(db: Session, user: User, alert_id: int):
+    """(the alert, its PC, its fields, the script's fingerprint, why not)"""
+    alert = db.query(Alert).filter(Alert.id == alert_id, Alert.tenant_id == user.tenant_id).first()
+    if not alert:
+        return None, None, {}, "", tr("That notice was not found.")
+    agent, fields = _own_agent(db, user, alert.agent_id), quiet.fields_of(alert)
+    script = gateallow.hash_of(alert, fields)
+    why = ""
+    if not script:
+        why = tr("This notice is not about a script that can be let run.")
+    elif not agent:
+        why = tr("It cannot be set from a notice of a PC removed from the list.")
+    elif gateallow.find(db, user.tenant_id, agent.id, script):
+        why = tr("This script is already let run.")
+    return alert, agent, fields, script, why
+
+
+@router.get("/alerts/{alert_id}/allow")
+def allow_confirm(alert_id: int, request: Request,
+                  db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """The step before it: what the script was stopped for is read first. Never a button on the notice itself."""
+    alert, agent, fields, script, why = _allow_from(db, user, alert_id)
+    back = f"/alerts/{alert.id}" if alert else "/alerts"
+    if alert and not _can_manage(user):
+        why = tr("Only administrators can do this.")
+    if why:
+        flash(request, why, "error")
+        return RedirectResponse(back, 303)
+    return _page(request, db, user, "allow_confirm.html", alert=alert, agent=agent, back=back,
+                 fields={k: v for k, v in fields.items() if isinstance(v, str)}, text=explain(alert.rule_id, alert.category, alert.level),
+                 n_pcs=db.query(func.count(Agent.id)).filter(Agent.tenant_id == user.tenant_id, Agent.removed_at.is_(None)).scalar() or 0)
+
+
+@router.post("/alerts/{alert_id}/allow")
+def allow_make(alert_id: int, request: Request, scope: str = Form("pc"), note: str = Form(""), csrf: str = Form(""),
+               db: Session = Depends(get_db), user: User = Depends(current_user)):
+    back = f"/alerts/{alert_id}"
+    if (r := _guard(request, user, csrf, back)):
+        return r
+    alert, agent, fields, script, why = _allow_from(db, user, alert_id)
+    if not why and (db.query(func.count(GateAllow.id)).filter(GateAllow.tenant_id == user.tenant_id).scalar() or 0) >= gateallow.MAX_PER_TENANT:
+        why = tr("Up to {n} scripts can be let run. Revoke ones not in use and try again.", n=gateallow.MAX_PER_TENANT)
+    if why:
+        flash(request, why, "error")
+        return RedirectResponse(back if alert else "/alerts", 303)
+    path = fields.get("ScriptPath")
+    db.add(GateAllow(tenant_id=user.tenant_id, agent_id=None if scope == "all" else agent.id, sha256=script, rule_id=alert.rule_id,
+                     path=_clean(path, 520) if isinstance(path, str) else "", note=_clean(note, 200), alert_id=alert.id,
+                     created_by=user.id, created_at=utcnow().replace(microsecond=0)))
+    db.commit()
+    flash(request, tr("The script is let run from now on. It reaches the PC in about a minute; then run the script again."), "info")
+    return RedirectResponse(back, 303)
+
+
+@router.post("/allow/{allow_id}/revoke")
+def allow_revoke(allow_id: int, request: Request, csrf: str = Form(""),
+                 db: Session = Depends(get_db), user: User = Depends(current_user)):
+    back = "/alerts?show=quiet"
+    if (r := _guard(request, user, csrf, back)):
+        return r
+    q = db.query(GateAllow).filter(GateAllow.id == allow_id, GateAllow.tenant_id == user.tenant_id).first()
+    if q:
+        db.delete(q)
+        db.commit()
+        flash(request, tr("It was revoked. The script is stopped again from about a minute from now."), "info")
+    return RedirectResponse(back, 303)
+
+
 @router.post("/alerts/{alert_id}/resolve")
 def resolve_alert(
     alert_id: int, request: Request, resolution: str = Form(...), note: str = Form(""),
@@ -445,7 +530,7 @@ def reopen_alert(
         # one that a reading closed (app/ai.py, follow) and a person puts back stays for a person: marked,
         # so that the next reading of the same thing does not close it again
         _siblings(db, alert).update({
-            Alert.status: "open", Alert.resolution: ai.KEPT if alert.resolution == ai.FOLLOWED else "", Alert.resolved_by: None,
+            Alert.status: "open", Alert.resolution: ai.KEPT if alert.resolution in ai.ENDED else "", Alert.resolved_by: None,
             Alert.resolved_at: None, Alert.resolve_note: "",
         }, synchronize_session=False)
         db.commit()
@@ -819,7 +904,7 @@ def remove_pc(
     """Take a PC off the list: one that is no longer used, or what is left of a PC that was
     registered twice. Its key stops working and its open notices are closed; nothing is deleted,
     and the PC comes back with its history when sheepdog is installed on it again."""
-    back = f"/pcs/{agent_id}/about#remove"
+    back = f"/pcs/{agent_id}/settings#remove"
     if (r := _guard(request, user, csrf, back)):
         return r
     agent = _own_agent(db, user, agent_id)
@@ -868,7 +953,7 @@ def set_update_first(
     db: Session = Depends(get_db), user: User = Depends(current_user),
 ):
     """Mark a PC to take a new version before the others (rollout.py, "first")."""
-    back = f"/pcs/{agent_id}/about"
+    back = f"/pcs/{agent_id}/settings"
     if (r := _guard(request, user, csrf, back)):
         return r
     agent = _own_agent(db, user, agent_id)
@@ -881,12 +966,33 @@ def set_update_first(
     return RedirectResponse(back, 303)
 
 
+@router.post("/pcs/{agent_id}/purpose")
+def set_purpose(
+    agent_id: int, request: Request, use: str = Form(""), csrf: str = Form(""),
+    db: Session = Depends(get_db), user: User = Depends(current_user),
+):
+    """What a PC is mainly used for (app/purpose.py). Also the answer to what its person wished for."""
+    back = f"/pcs/{agent_id}/settings"
+    if (r := _guard(request, user, csrf, back)):
+        return r
+    agent = _own_agent(db, user, agent_id)
+    if not agent:
+        return _no_pc(request)
+    if use not in purpose.ALL:
+        flash(request, tr("Choose one of the three."), "error")
+        return RedirectResponse(back, 303)
+    purpose.choose(db, agent, use, user.id)
+    db.commit()
+    flash(request, tr("The main use of this PC was saved: {use}", use=purpose.NAMES[use]), "info")
+    return RedirectResponse(back, 303)
+
+
 @router.post("/pcs/{agent_id}/name")
 def rename_agent(
     agent_id: int, request: Request, display_name: str = Form(""), csrf: str = Form(""),
     db: Session = Depends(get_db), user: User = Depends(current_user),
 ):
-    back = f"/pcs/{agent_id}/about"
+    back = f"/pcs/{agent_id}/settings"
     if (r := _guard(request, user, csrf, back)):
         return r
     agent = _own_agent(db, user, agent_id)
@@ -903,7 +1009,7 @@ def queue_kill(
     agent_id: int, request: Request, pid: str = Form(...), csrf: str = Form(""),
     db: Session = Depends(get_db), user: User = Depends(current_user),
 ):
-    dest = f"/pcs/{agent_id}/about"
+    dest = f"/pcs/{agent_id}/settings"
     if (r := _guard(request, user, csrf, dest)):
         return r
     agent = _own_agent(db, user, agent_id)

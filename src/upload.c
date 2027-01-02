@@ -337,7 +337,7 @@ static void note_rules(const char* resp) {
 
 static void heartbeat(void) {
     char url[600], body[600];
-    static char resp[16384];            /* one heartbeat at a time; the lists of devices are in it */
+    static char resp[32768];            /* one heartbeat at a time; the lists of devices and of scripts are in it */
     static char settled[SD_SETTLED_MAX];
     long long asked_at;
     int was_empty;
@@ -352,7 +352,7 @@ static void heartbeat(void) {
     sd_device_ids(hw, os_id);
     snprintf(body, sizeof body,
              "{\"version\":\"%s\",\"sensor\":\"%s\",\"isolated\":%s,\"rules\":\"%s\",\"update\":\"%s\","
-             "\"hw\":\"%s\",\"os_id\":\"%s\",\"netpolicy\":1,\"settled\":2}",     /* netpolicy: "say what is to be done about unknown devices"; settled: "say what became of this PC's detections", with the times */
+             "\"hw\":\"%s\",\"os_id\":\"%s\",\"netpolicy\":1,\"settled\":3,\"gate\":1}",     /* netpolicy: "say what is to be done about unknown devices"; settled: "say what became of this PC's detections", with the times; gate: "scripts can be stopped before they run here" (gatekeep.c) */
              SD_VERSION, esensor, isolate_applied() ? "true" : "false", erules, update_error_word(), hw, os_id);
     resp[0] = 0;
     asked_at = sd_unix_now();
@@ -450,9 +450,10 @@ static void local_note(void) {
     char was[8], open[8], at[32];
     status_get("local", was, sizeof was);
     if (!g_local) {
-        if (was[0]) status_setv("local", "", "solo", "", "open", "", "open_at", "", NULL);
+        if (was[0]) status_setv("local", "", "solo", "", "open", "", "open_at", "", "purpose", "", NULL);
         return;
     }
+    if (!was[0]) status_setv("purpose", "", "purpose_ask", "", "purpose_wish", "", "purpose_held", "", NULL);       /* (what a server held is not this PC's own answer) */
     if (!was[0]) DeleteFileA(g_spool_path);         /* queued for a server that is not to have it any more */
     status_setv("local", "1", "solo", "1", "ai_invite", "", "share", "", "contact_name", "", "contact_phone", "",
                 "notice", "", "notice_at", "", "auth", "", "pending", "", NULL);
@@ -847,12 +848,23 @@ void uploader_stop(void) {
     }
 }
 
+/* A detection as the server gets it: with what sheepdog did about the program (SD_ACT_*), which the
+ * server cannot know otherwise. Nothing was done = nothing is said. */
+int upload_alert_json(char* buf, int bufsz, const SdRule* r, const SdEvent* e, int act) {
+    int len = sd_format_alert_json(buf, bufsz - 16, r, e);
+    if (act != SD_ACT_NONE && len > 1 && buf[len - 1] == '}')
+        len += snprintf(buf + len - 1, 16, ",\"act\":%d}", act) - 1;
+    return len;
+}
+
 /* ---- as a part (modules.c): a detection is queued for the server ---- */
 static void upload_on_alert(const SdRule* r, const SdEvent* e, int act) {
     char* j;
-    (void)act;
     if (!g_uploader_on || g_local) return;
     j = (char*)malloc(SD_ALERT_JSON_MAX);
-    if (j) { sd_format_alert_json(j, SD_ALERT_JSON_MAX, r, e); uploader_enqueue_json(j); free(j); }
+    if (!j) return;
+    upload_alert_json(j, SD_ALERT_JSON_MAX, r, e, act);
+    uploader_enqueue_json(j);
+    free(j);
 }
 const SdModule sd_mod_upload = { "upload", NULL, NULL, upload_on_alert };

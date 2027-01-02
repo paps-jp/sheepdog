@@ -278,6 +278,26 @@
     <p class="acts"><button class="btn" type="submit">{{ _("Save") }}</button></p>
   </form>
 </section>
+{% if keep_days %}
+<section class="setp" id="keep">
+  <h2>{{ _("Open the admin page automatically") }}</h2>
+  <p class="lead">{{ _("On a browser you choose, the admin page opens without a password for {days} days. You can only look at it: to make changes, you enter the password.", days=keep_days) }}</p>
+  <div class="onoff">
+    <span class="st {{ 'ok' if keep_here else 'off' }}">{% if keep_here %}{{ _("It opens automatically on this browser.") }}{% else %}{{ _("It does not open automatically on this browser.") }}{% endif %}</span>
+    {% if not keep_here %}<form method="post" action="/settings/keep"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" type="submit">{{ _("Open automatically on this browser") }}</button></form>{% endif %}
+  </div>
+  {% if keep_rows %}
+  <ul class="keeps" aria-label="{{ _('Browsers where it opens automatically') }}">
+    {% for r, name in keep_rows %}<li><span><b>{{ name }}</b>{% if keep_here and r.id == keep_here.id %} <span class="muted small">{{ _("(this browser)") }}</span>{% endif %}<small>{{ _("Last opened: {at} · until {until}", at=r.last_used|when(now), until=r.expires_at|full_time) }}</small></span>
+      <form method="post" action="/settings/keep/{{ r.id }}/off"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost" type="submit">{{ _("Stop opening automatically") }}</button></form></li>{% endfor %}
+  </ul>
+  {% endif %}
+  <ul class="notes">
+    <li>{{ _("Do not turn this on on a PC that other people use too. Anybody who opens that browser can see the records of all your PCs.") }}</li>
+    <li>{{ _("It also stops when you log out on that browser.") }}</li>
+  </ul>
+</section>
+{% endif %}
 <section class="setp">
   <h2>{{ _("Log out") }}</h2>
   <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost" type="submit">{{ _("Log out") }}</button></form>
@@ -466,17 +486,17 @@
   </div>
   <ul class="notes">
     <li>{{ _("Only when there is suspicious activity, the minimum necessary data is sent to Anthropic's AI. Names and email addresses are replaced with other text before sending.") }}</li>
-    <li>{{ _("What the AI sees as “an ordinary operation” is marked as handled automatically. You can review it later and move it back to “To handle”.") }}</li>
+    <li>{{ _("The AI decides and marks notices as handled. Only dangerous activity that has not been stopped yet waits for an administrator. You can review everything later and move it back to “To handle”.") }}</li>
     <li>{{ _("The AI never operates a PC.") }}</li>
   </ul>
   <details>
     <summary>{{ _("See what is sent and how it is read") }}</summary>
     <dl class="kv small">
-      <dt>{{ _("What is sent") }}</dt><dd>{{ _("The name of the rule that matched, the app's name and place, the command, the name of the company that signed the app, and parts hidden in the command turned back into a readable form.") }}</dd>
+      <dt>{{ _("What is sent") }}</dt><dd>{{ _("The name of the rule that matched, the app's name and place, the command, the part of a script that matched, the name of the company that signed the app, and parts hidden in the command turned back into a readable form.") }}</dd>
       <dt>{{ _("What is replaced") }}</dt><dd>{{ _("User names (as far as folder names show them), PC names, file server names, email addresses, and the organization's name and mail domain. The organization's contact details and information about the people who use this page are not sent.") }}</dd>
-      <dt>{{ _("What cannot be replaced") }}</dt><dd>{{ _("A person's name written inside a command, as a file name for instance, is sent as it is. What was sent can always be checked under “Details” on the notice.") }}</dd>
+      <dt>{{ _("What cannot be replaced") }}</dt><dd>{{ _("A person's name written inside a command or a script, as a file name for instance, is sent as it is. What was sent can always be checked under “Details” on the notice.") }}</dd>
       <dt>{{ _("When it reads") }}</dt><dd>{{ _("Once, automatically, when new activity is found. Later activity of the same kind is read only when you press the button. The same content is read once and the result is reused.") }}</dd>
-      <dt>{{ _("The AI's assessment") }}</dt><dd>{{ _("What it sees as “an ordinary operation” is marked as handled, important ones included, and that PC goes back to “Protected”. What it sees as “worth checking” or “possibly dangerous” stays waiting for an administrator to decide. The AI can be wrong, so everything can be reviewed in the handled list at any time.") }}</dd>
+      <dt>{{ _("The AI's assessment") }}</dt><dd>{{ _("What it reads is marked as handled, important ones included, and that PC goes back to “Protected”. Dangerous activity that sheepdog had already stopped is marked as handled too. Dangerous activity that has not been stopped waits for an administrator to decide. The AI can be wrong, so everything can be reviewed in the handled list at any time.") }}</dd>
       <dt>{{ _("AI model") }}</dt><dd>{{ _("Chosen by the content. Important ones, ones with a part that cannot be turned back into a readable form, and ones that fetch a command from outside and run it are read by a model that reads more closely. Whichever model reads, one reading counts as one.") }}</dd>
     </dl>
   </details>
@@ -500,7 +520,7 @@
     <div><b>{{ _("What support looks at") }}</b>
       <ul class="plain">
         <li>{{ _("Records of suspicious activity (including those that have arrived so far)") }}</li>
-        <li>{{ _("In them: the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, and the AI's assessment") }}</li>
+        <li>{{ _("In them: the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, when it used the camera or the microphone, and the AI's assessment") }}</li>
       </ul></div>
     <div><b>{{ _("What support does not look at") }}</b>
       <ul class="plain">
@@ -529,7 +549,7 @@
     <div><b>{{ _("Collected") }}</b>
       <ul class="plain">
         <li>{% if tenant.solo %}{{ _("The PC's name, and the versions of Windows and sheepdog") }}{% else %}{{ _("The PC's name, the Windows user name, and the versions of Windows and sheepdog") }}{% endif %}</li>
-        <li>{{ _("Records of suspicious activity when it is found: the name of the app and how it was started, the address it connected to, the name of the setting or file that was changed") }}</li>
+        <li>{{ _("Records of suspicious activity when it is found: the name of the app and how it was started, the address it connected to, the name of the setting or file that was changed, when it used the camera or the microphone") }}</li>
         <li>{{ _("A regular message saying that the PC is running") }}</li>
         <li>{{ _("Only when the person using the PC presses “Send diagnostics” on sheepdog's page: sheepdog's own state and the last part of sheepdog's log") }}</li>
       </ul></div>

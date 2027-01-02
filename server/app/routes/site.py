@@ -29,7 +29,9 @@ def sitemap():
             at = {c: settings.public_url + i18n.address(page, c) for c in i18n.NAMES}
             others = "".join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{u}"/>'
                              for c, u in (*at.items(), ("x-default", at[i18n.DEFAULT])))
-            out += [f"<url><loc>{u}</loc>{others}</url>" for u in at.values()]
+            changed = (sitefiles.page(page) or {}).get("updated")
+            when = f"<lastmod>{changed}</lastmod>" if changed else ""
+            out += [f"<url><loc>{u}</loc>{when}{others}</url>" for u in at.values()]
         out.append(f"<url><loc>{settings.public_url}/legal</loc></url>")
     return Response("\n".join(out + ["</urlset>", ""]), media_type="application/xml")
 

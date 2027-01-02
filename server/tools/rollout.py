@@ -6,6 +6,9 @@
     python tools/rollout.py installer stop                nobody
     python tools/rollout.py rules 2026.12.26.1 first|all
     python tools/rollout.py rules stop
+    python tools/rollout.py gate off|on                   our part in PowerShell, on every PC (src/gatekeep.c):
+                                                          not used / it only counts the scripts that are not to run
+    python tools/rollout.py gate stop first|all           ...it stops them, on these PCs; the others count
 
 Writes rollout.json in SHEEPDOG_INSTALLER_DIR (or --dir). The app reads it at the next heartbeat;
 nothing is restarted. A version is accepted only when its file is in the folder:
@@ -32,7 +35,7 @@ settings = rollout.settings     # the app's own when its packages are here, else
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", default="", help="the installer folder (default: SHEEPDOG_INSTALLER_DIR)")
-    ap.add_argument("what", choices=("show", "installer", "rules"))
+    ap.add_argument("what", choices=("show", "installer", "rules", "gate"))
     ap.add_argument("version", nargs="?", default="")
     ap.add_argument("to", nargs="?", default="")
     a = ap.parse_args(argv)
@@ -57,6 +60,7 @@ def main(argv=None) -> int:
                           else f"{'':9} registered PCs get the same: there is no {rollout.REGISTERED.format(v=version)}")
             else:
                 print(f"{kind:9} nobody")
+        print(f"{'gate':9} {rollout.gate_word()}")
         return 0
 
     try:
@@ -66,7 +70,15 @@ def main(argv=None) -> int:
     except ValueError:
         print(f"{path} could not be read; writing it anew", file=sys.stderr)
         data = {}
-    if a.version == "stop" and not a.to:
+    if a.what == "gate":
+        if a.version not in ("on", "off", "stop") or (a.version == "stop") != (a.to in rollout.TARGETS) or (a.to and a.version != "stop"):
+            print('say "gate off", "gate on", "gate stop first" or "gate stop all"', file=sys.stderr)
+            return 2
+        data["gate"] = a.version
+        data.pop("gate_to", None)
+        if a.to:
+            data["gate_to"] = a.to
+    elif a.version == "stop" and not a.to:
         data.pop(a.what, None)
     else:
         if a.to not in rollout.TARGETS:

@@ -36,6 +36,8 @@ static const char* const KEYS[] = {
     "dealt_at", "dealt",
     /* whether support may look at what was found here (share.c): what holds, when it was last asked for on this PC's page, "1" = that was not done */
     "share", "share_at", "share_bad",
+    /* what this PC is mainly used for (purpose.c): what holds, whether to ask, what was wished for, when it was last chosen here, "1" = not done, "1" = an administrator chose */
+    "purpose", "purpose_ask", "purpose_wish", "purpose_at", "purpose_bad", "purpose_held",
     /* used without registering (upload.c); the issue of the rules the server last called the newest */
     "local", "rules_ok"
 };
@@ -44,7 +46,8 @@ enum { K_ISOLATED, K_ISOLATED_AT, K_SERVER_OK, K_CONTACT_NAME, K_CONTACT_PHONE,
        K_DRV_VER, K_DRV_DROP, K_CHECK_AT, K_CHECK,
        K_NOTICE, K_NOTICE_AT, K_DIAG_AT, K_DIAG,
        K_OPEN, K_OPEN_AT, K_SOLO, K_AI_INVITE, K_DEALT_AT, K_DEALT,
-       K_SHARE, K_SHARE_AT, K_SHARE_BAD, K_LOCAL, K_RULES_OK };
+       K_SHARE, K_SHARE_AT, K_SHARE_BAD,
+       K_PURPOSE, K_PURPOSE_ASK, K_PURPOSE_WISH, K_PURPOSE_AT, K_PURPOSE_BAD, K_PURPOSE_HELD, K_LOCAL, K_RULES_OK };
 #define NKEYS ((int)(sizeof KEYS / sizeof KEYS[0]))
 #define VALSZ 500   /* a contact name is up to 80 characters, a notice up to 120: 480 bytes of UTF-8 at most */
 
@@ -344,6 +347,12 @@ void status_client_state(SdClientState* st) {
               : strcmp(vals[K_SHARE], "ask") == 0 ? SD_SHARE_ASK : SD_SHARE_UNSAID;
     st->share_at = _strtoi64(vals[K_SHARE_AT], NULL, 10);
     st->share_bad = strcmp(vals[K_SHARE_BAD], "1") == 0;
+    st->purpose = (vals[K_PURPOSE][0] >= '1' && vals[K_PURPOSE][0] <= '3') ? vals[K_PURPOSE][0] - '0' : 0;
+    st->purpose_ask = strcmp(vals[K_PURPOSE_ASK], "1") == 0;
+    st->purpose_wish = (vals[K_PURPOSE_WISH][0] >= '1' && vals[K_PURPOSE_WISH][0] <= '3') ? vals[K_PURPOSE_WISH][0] - '0' : 0;
+    st->purpose_at = _strtoi64(vals[K_PURPOSE_AT], NULL, 10);
+    st->purpose_bad = strcmp(vals[K_PURPOSE_BAD], "1") == 0;
+    st->purpose_held = strcmp(vals[K_PURPOSE_HELD], "1") == 0;
     if (state_load_server(st->server, sizeof st->server) != 0) st->server[0] = 0;
 
     /* most urgent first: each state tells the user one thing to do */

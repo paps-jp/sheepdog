@@ -15,7 +15,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from ..i18n import tr
-from .. import ai, billing, mailer, netpolicy, reset, support
+from .. import ai, billing, keep, mailer, netpolicy, reset, support
 from ..config import settings
 from ..db import get_db
 from ..deps import current_user
@@ -88,10 +88,12 @@ def settings_page(request: Request, s: str = "", t: str = "", back: str = "", db
                  newest=_newest(db, tenant.id) if s == "share" and settings.support_chat else None,
                  reset_offered=reset.offered(tenant.id), reset_n=reset.counts(db, tenant.id) if s == "reset" and reset.offered(tenant.id) else None,
                  plan=plan, plan_back=back == "1", plan_tab=tab,
-                 plan_hist=billing.history(db, tenant, links=user.role == "owner") if s == "plan" and tab == "hist" else None, ai_offered=offered, ai_left=ai.left(db, tenant, utcnow()) if offered else None,
+                 plan_hist=billing.history(db, tenant, links=user.role == "owner" and not request.state.looking) if s == "plan" and tab == "hist" else None, ai_offered=offered, ai_left=ai.left(db, tenant, utcnow()) if offered else None,
                  ai_per_pc=settings.ai_per_pc, ai_min=settings.ai_min,
                  tenant=tenant, members=members, invites=invites,
                  mail_to=recipients(db, tenant), mail_custom=bool(parse_emails(tenant.notify_email)[0]),
+                 keep_days=keep.DAYS if keep.offered(db, user) else 0, keep_rows=[(r, keep.name(r)) for r in keep.rows(db, user)] if s == "me" else [],
+                 keep_here=keep.row_of(request, db) if s == "me" else None,
                  mail_ready=mailer.configured(), window_min=settings.notify_window_min,
                  invite_days=max(1, settings.invite_ttl_hours // 24), max_recipients=MAX_RECIPIENTS)
 
@@ -122,9 +124,34 @@ def set_use(
         return r
     tenant = db.get(Tenant, user.tenant_id)
     tenant.solo = 1 if use == "solo" else 0
+    if not tenant.solo:
+        keep.forget_all(db, tenant.id)      # a browser opens by itself only for one person's own account
     db.commit()
     flash(request, tr("Saved. The wording on each PC's page changes within a few minutes."), "info")
     return RedirectResponse("/settings?s=staff", 303)
+
+
+@router.post("/settings/keep")
+def keep_this(request: Request, csrf: str = Form(""), db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """From now on this browser opens the console by itself, to look at (app/keep.py)."""
+    back = "/settings?s=me"
+    if (r := _guard(request, user, csrf, back, manage=False)):
+        return r
+    if not keep.offered(db, user):
+        flash(request, tr("This is only for an account that one person uses alone."), "error")
+        return RedirectResponse(back, 303)
+    flash(request, tr("From now on, the admin page opens automatically on this browser."), "info")
+    return keep.turn_on(request, db, user, RedirectResponse(back, 303))
+
+
+@router.post("/settings/keep/{row_id}/off")
+def keep_no_more(row_id: int, request: Request, csrf: str = Form(""), db: Session = Depends(get_db), user: User = Depends(current_user)):
+    back = "/settings?s=me"
+    if (r := _guard(request, user, csrf, back, manage=False)):
+        return r
+    if keep.turn_off(db, user, row_id):
+        flash(request, tr("The admin page no longer opens automatically on that browser."), "info")
+    return RedirectResponse(back, 303)
 
 
 @router.post("/settings/notice")

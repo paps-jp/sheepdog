@@ -10,14 +10,14 @@ from fastapi.responses import FileResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import ai, apps, attention, autoruns, decode, devices, icons, journal, known, netblock, netpolicy, notify, pcview, quiet, rollout, support, vault
+from .. import ai, apps, attention, autoruns, decode, devices, gateallow, icons, journal, known, netblock, netpolicy, notify, pcview, purpose, quiet, rollout, support, vault
 from ..config import settings
 from ..db import get_db
 from ..deps import current_agent, local_key, update_taker
 from ..models import Agent, Alert, AppList, Command, EnrollmentToken, LocalPc, Lookup, PcView, StartList, Stored, Tenant, utcnow
 from ..plain import is_private
 from ..ratelimit import allow
-from ..schemas import AlertsIn, CommandDataIn, CommandOut, CommandResultIn, DiagIn, EnrollIn, EnrollOut, HeartbeatIn, ShareIn, StartIn, UpdatesIn
+from ..schemas import AlertsIn, CommandDataIn, CommandOut, CommandResultIn, DiagIn, EnrollIn, EnrollOut, HeartbeatIn, PurposeIn, ShareIn, StartIn, UpdatesIn
 from ..security import new_secret, normalize_enroll_code, sha256_hex
 from . import start as start_pc
 
@@ -173,12 +173,15 @@ def ingest(
             host=(a.host or agent.hostname)[:255],
             fields_json=fields_json,
             private=int(is_private(a.rule_id, a.private)),
+            act=a.act if a.act in (1, 2, 3, 4) else 0,
         ))
         under = quiet.find(quiets, agent.id, a.rule_id, a.level, a.fields) if quiets and not rows[-1].private else None
         if under:
             quiet.settle(rows[-1], under)       # stored, as settled: not put before a person again
     # what was judged fine before, in the same shape, is stored as settled too (app/known.py)
     known.settle_safely(db, agent.tenant_id, rows)
+    # ...and what goes without asking on a PC that is used for development or administration
+    purpose.settle_safely(db, agent, rows)
     db.add_all(rows)
     db.flush()   # ids are needed for the link in the mail
     to_mail = notify.collect(db, agent, rows)
@@ -240,6 +243,8 @@ def heartbeat(
     # the one person of an organization of one
     if word := support.share_word(tenant):
         out["share"] = word
+    # what this PC is mainly used for (app/purpose.py)
+    out.update(purpose.for_agent(agent, tenant))
     # what this PC is to do about devices nobody has vouched for (app/netpolicy.py), for one that knows
     if body.netpolicy and tenant:
         out.update(netpolicy.for_agent(db, agent, tenant))
@@ -253,6 +258,10 @@ def heartbeat(
     # a newer installer or newer rules, when one is being rolled out to this PC
     out.update(rollout.offer(agent, tenant))
     out.update(rollout.rules_current(agent, tenant))
+    # whether scripts that are not to run are stopped here or counted, and the ones that are let run (app/gateallow.py)
+    out.update(rollout.gate(agent, bool(body.gate)))
+    if body.gate:
+        out["gate_allow"] = gateallow.for_agent(db, agent)
     return out
 
 
@@ -293,6 +302,7 @@ def updates(body: UpdatesIn, request: Request, db: Session = Depends(get_db)):
     out = {"updates": "1", "netblock": "", "netpol": "", "netpass": ""}
     out.update(rollout.offer(pc, _TAKES_UPDATES))
     out.update(rollout.rules_current(pc, _TAKES_UPDATES))
+    out.update(rollout.gate())
     return out
 
 
@@ -357,6 +367,27 @@ def share(
     if support.share(db, tenant, body.use == "1"):
         log.info("share: agent %s chose %s on its own page", agent.id, body.use)
     return {"ok": True, "share": support.share_word(tenant)}
+
+
+@router.post("/purpose")
+def set_purpose(
+    body: PurposeIn,
+    db: Session = Depends(get_db),
+    agent: Agent = Depends(current_agent),
+):
+    """What this PC is mainly used for, chosen on its own page (app/purpose.py). It holds at once,
+    unless an administrator has chosen: then it is a wish the administrators see."""
+    if not allow(f"purpose:{agent.id}", 20, 3600):
+        raise HTTPException(429, "too many")
+    tenant = db.get(Tenant, agent.tenant_id)
+    if not tenant:
+        raise HTTPException(403, "not for this PC")
+    if body.use not in (purpose.SKIP,) + purpose.ALL:
+        raise HTTPException(422, "use: 0 to 3")
+    purpose.from_pc(db, agent, tenant, body.use)
+    db.commit()
+    log.info("purpose: agent %s said %s on its own page", agent.id, body.use)
+    return {"ok": True, **purpose.for_agent(agent, tenant)}
 
 
 @router.get("/update/{kind}")

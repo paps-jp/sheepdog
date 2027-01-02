@@ -203,6 +203,9 @@ if ($oldDriver) {
 
 # ---------------------------------------------------------------- Build
 $exeNames = 'sheepdog.exe', 'sheepdogw.exe'
+# What Windows loads into PowerShell (src\gate.c), for programs of 64 and of 32 bits: the same version, the same signature
+$gates = @{ 'sheepdog-gate-1.dll' = 0x8664; 'sheepdog-gate-1-x86.dll' = 0x14c }
+$binNames = $exeNames + @($gates.Keys | Sort-Object)
 $buildDir = Join-Path $Root 'build'
 if ($NoBuild) {
     Step 'ビルドは飛ばす (いまの build\ の exe を使う)'
@@ -211,7 +214,7 @@ if ($NoBuild) {
     $started = Get-Date
     & cmd.exe /c (Join-Path $Root 'build.bat')
     if ($LASTEXITCODE -ne 0) { Fail "build.bat が失敗しました (終了コード $LASTEXITCODE)。" }
-    foreach ($n in $exeNames) {
+    foreach ($n in $binNames) {
         $p = Join-Path $buildDir $n
         if (-not (Test-Path -LiteralPath $p)) { Fail "ビルドしたのに $p がありません。" }
         if ((Get-Item -LiteralPath $p).LastWriteTime -lt $started.AddSeconds(-2)) { Fail "$p が新しくなっていません。" }
@@ -220,10 +223,11 @@ if ($NoBuild) {
 
 Step 'exe を確かめる'
 $exe = @{}
-foreach ($n in $exeNames) {
+foreach ($n in $binNames) {
     $p = Join-Path $buildDir $n
     if (-not (Test-Path -LiteralPath $p)) { Fail "ありません: $p (先にビルドしてください)" }
-    if ((Get-PeMachine $p) -ne 0x8664) { Fail "$n が x64 用ではありません。" }
+    $want = if ($gates.ContainsKey($n)) { $gates[$n] } else { 0x8664 }
+    if ((Get-PeMachine $p) -ne $want) { Fail "$n の種類 (64 / 32 ビット) が違います。" }
     $vi = (Get-Item -LiteralPath $p).VersionInfo
     if ($vi.ProductVersion -ne $Version) {
         Fail "$n の版情報が $($vi.ProductVersion) で、SD_VERSION の $Version と合いません。ビルドし直してください。"
@@ -233,30 +237,30 @@ foreach ($n in $exeNames) {
     # the string it gives the server as its name, L"sheepdog/<version>" (http.c), is searched for inside it.
     $latin1 = [Text.Encoding]::GetEncoding(28591)
     $needle = $latin1.GetString([Text.Encoding]::Unicode.GetBytes("sheepdog/$Version" + [char]0))
-    if ($latin1.GetString([IO.File]::ReadAllBytes($p)).IndexOf($needle, [StringComparison]::Ordinal) -lt 0) {
+    if (-not $gates.ContainsKey($n) -and $latin1.GetString([IO.File]::ReadAllBytes($p)).IndexOf($needle, [StringComparison]::Ordinal) -lt 0) {
         Fail "$n の中の版が SD_VERSION の $Version と合いません (古いビルドです)。ビルドし直してください。"
     }
     if ($vi.OriginalFilename -ne $n) { Fail "$n の版情報の元のファイル名が $($vi.OriginalFilename) になっています。" }
     if ($vi.CompanyName -ne $ExpectedExeSigner) { Fail "$n の版情報の会社名が $($vi.CompanyName) になっています。" }
     $exe[$n] = Get-AuthenticodeSignature -LiteralPath $p
-    Say ("  {0,-14} 版 {1}  署名 {2}" -f $n, $vi.ProductVersion, $exe[$n].Status)
+    Say ("  {0,-24} 版 {1}  署名 {2}" -f $n, $vi.ProductVersion, $exe[$n].Status)
 }
 
 # If a source file is newer than the exe, an old exe is about to be packed
-$exeTime = ($exeNames | ForEach-Object { (Get-Item -LiteralPath (Join-Path $buildDir $_)).LastWriteTime } | Sort-Object | Select-Object -First 1)
+$exeTime = ($binNames | ForEach-Object { (Get-Item -LiteralPath (Join-Path $buildDir $_)).LastWriteTime } | Sort-Object | Select-Object -First 1)
 $newer = Get-ChildItem -LiteralPath (Join-Path $Root 'src') -File | Where-Object { $_.LastWriteTime -gt $exeTime }
 if ($newer) {
     Warn ("exe より新しいソースがあります (" + (($newer | Select-Object -First 5 | ForEach-Object Name) -join ', ') + ")。古い exe を詰めていないか確かめてください。")
 }
 
-$states = @($exeNames | ForEach-Object { $exe[$_].Status.ToString() } | Sort-Object -Unique)
+$states = @($binNames | ForEach-Object { $exe[$_].Status.ToString() } | Sort-Object -Unique)
 $signed = $false
 if ($states.Count -eq 1 -and $states[0] -eq 'NotSigned') {
     $signed = $false
 } else {
-    foreach ($n in $exeNames) {
+    foreach ($n in $binNames) {
         $s = $exe[$n]
-        if ($s.Status -eq 'NotSigned') { Fail "$n だけ署名がありません。2 本とも署名してください (sign-release.ps1 -SkipSys)。" }
+        if ($s.Status -eq 'NotSigned') { Fail "$n だけ署名がありません。4 本とも署名してください (sign-release.ps1 -SkipSys)。" }
         if ($s.Status -ne 'Valid') { Fail "$n の署名が Valid ではありません ($($s.Status): $($s.StatusMessage))。" }
         if ($s.SignerCertificate.Subject -notmatch [regex]::Escape($ExpectedExeSigner)) {
             Fail "$n が $ExpectedExeSigner 以外の証明書で署名されています: $($s.SignerCertificate.Subject)"
@@ -264,7 +268,7 @@ if ($states.Count -eq 1 -and $states[0] -eq 'NotSigned') {
         if (-not $s.TimeStamperCertificate) { Fail "$n の署名にタイムスタンプがありません (証明書の期限が切れると無効になります)。" }
     }
     $signed = $true
-    Say "  exe 2 本とも有効な署名です: $($exe[$exeNames[0]].SignerCertificate.Subject)"
+    Say "  exe と DLL の 4 本とも有効な署名です: $($exe[$exeNames[0]].SignerCertificate.Subject)"
 }
 
 if (-not $signed) {
@@ -296,7 +300,7 @@ foreach ($old in $pkg, $zip, "$zip.sha256", $setupUnsigned, "$setupUnsigned.json
 }
 New-Item -ItemType Directory -Path $pkg, (Join-Path $pkg 'rules'), (Join-Path $pkg 'driver') | Out-Null
 
-foreach ($n in $exeNames) { Copy-Item -LiteralPath (Join-Path $buildDir $n) -Destination $pkg }
+foreach ($n in $binNames) { Copy-Item -LiteralPath (Join-Path $buildDir $n) -Destination $pkg }
 # Anybody may have the installer: only the definitions that are in the repository go in. A registered PC
 # fetches the others (server\app\rollout.py)
 $plainRules = & (Join-Path $PSScriptRoot 'rules-all.ps1') -Plain
@@ -357,7 +361,7 @@ $sums = foreach ($f in $files) {
 [IO.File]::WriteAllText((Join-Path $pkg 'SHA256SUMS'), (($sums -join "`n") + "`n"), $utf8)
 
 # Check that what was collected is the same as the originals, and that the places are what install.c expects
-$expect = 'SHA256SUMS', 'setup.cmd', 'sheepdog.exe', 'sheepdogw.exe', '導入手順.txt',
+$expect = 'SHA256SUMS', 'setup.cmd', 'sheepdog.exe', 'sheepdogw.exe', 'sheepdog-gate-1.dll', 'sheepdog-gate-1-x86.dll', '導入手順.txt',
           'driver/sheepdog-sensor.cat', 'driver/sheepdog-sensor.inf', 'driver/sheepdog-sensor.sys',
           'rules/sheepdog.rules'
 if ($Server) { $expect += 'server.txt' }
@@ -367,7 +371,7 @@ if ($diff) { Fail ("配布物の中身が想定と違います: " + (($diff | Fo
 foreach ($ext in 'inf', 'cat', 'sys') {
     if ((Get-Sha256 $drv[$ext]) -ne (Get-Sha256 (Join-Path $pkg "driver\sheepdog-sensor.$ext"))) { Fail "driver\sheepdog-sensor.$ext が元と違います。" }
 }
-foreach ($n in $exeNames) {
+foreach ($n in $binNames) {
     $s = Get-AuthenticodeSignature -LiteralPath (Join-Path $pkg $n)
     if ($s.Status -ne $exe[$n].Status) { Fail "コピーした $n の署名の状態が変わりました ($($s.Status))。" }
 }

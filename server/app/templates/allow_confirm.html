@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set title = _("Notices") %}
+{% set nav = "alerts" %}
+{% block body %}
+<div class="card" style="max-width:720px">
+  <h2 style="font-size:18px">{{ _("Let this script run from now on?") }}</h2>
+  <dl class="kv small" style="margin:4px 0 12px">
+    <dt>{{ _("Why it was stopped") }}</dt><dd>{{ text.title }}</dd>
+    <dt>{{ _("PC") }}</dt><dd>{{ pc_label(agent) }}</dd>
+    {% if fields.ScriptPath %}<dt>{{ _("File") }}</dt><dd class="mono">{{ fields.ScriptPath }}</dd>{% endif %}
+    {% if fields.ParentImage %}<dt>{{ _("App that launched it") }}</dt><dd class="mono">{{ fields.ParentImage }}</dd>{% endif %}
+  </dl>
+  <div class="small muted">{{ _("The part of the script that was stopped") }}</div>
+  <pre class="chain unp">{{ fields.ScriptBlockText or "-" }}</pre>
+  <div class="warnbox small">{{ _h("<b>Only for a script your organization made, or one whose maker and purpose you know.</b> If somebody told you to run it, by phone, by email or on a web page, do not let it run.") }}</div>
+  <ul class="plain small" style="margin-top:12px">
+    <li>{{ _("Only a script with exactly this content runs. If even one character is changed, it is stopped again.") }}</li>
+    <li>{{ _("The script does not run by itself after this. About a minute later, run it again on the PC.") }}</li>
+    <li>{{ _h("<b>It can be revoked.</b> You can undo it at any time from “Marked as no problem” under Notices.") }}</li>
+  </ul>
+  <form method="post" action="/alerts/{{ alert.id }}/allow" style="margin-top:14px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="small" style="padding:0;margin-bottom:4px">{{ _("On which PCs to let it run") }}</legend>
+      <label style="display:block;margin:0"><input type="radio" name="scope" value="pc" checked> {{ _("{agent} only", agent=pc_label(agent)) }}</label>
+      <label style="display:block;margin:4px 0 0"><input type="radio" name="scope" value="all"> {{ _("All PCs ({npcs}, including PCs added later)", npcs=n_pcs) }}</label>
+    </fieldset>
+    <label for="note" style="margin:12px 0 0">{{ _("Note (optional. Example: the backup script of the accounting software)") }}</label>
+    <input id="note" name="note" type="text" maxlength="200">
+    <div class="row acts" style="margin-top:16px">
+      <button class="btn" type="submit">{{ _("Let it run") }}</button>
+      <a class="ghost" href="{{ back }}">{{ _("Cancel") }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

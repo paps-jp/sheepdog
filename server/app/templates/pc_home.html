@@ -4,6 +4,7 @@
 {% set hide_top = true %}
 {% block body %}
 {% include "_pc_head.html" %}
+{% if agent.purpose_wish and can_manage %}<div class="planmsg">{{ _h("The person using this PC asks for its main use to be <b>{use}</b>. <a href=\"/pcs/{id}/settings#purpose\">Decide</a>", use=PURPOSES[agent.purpose_wish], id=agent.id) }}</div>{% endif %}
 {% if agent.sensor == 'none' %}<div class="warnbox small">{{ _("Suspicious activity cannot be found on this PC. Ask sheepdog support.") }}</div>{% endif %}
 {% if update_note %}
 <div class="warnbox small">{{ _h("<b>The new version has not been installed</b> {updatenote}", updatenote=update_note) }}</div>
@@ -70,10 +71,10 @@
       </form>
       {% endif %}
     </div>
-    <div class="warnbox small">{{ _h("<b>If it does not come back</b> When the release does not arrive (the PC cannot reach the admin server), it has to be done on the PC. How is under “For specialists” in “Details”. Restarting the PC does not release it.") }}</div>
+    <div class="warnbox small">{{ _h("<b>If it does not come back</b> When the release does not arrive (the PC cannot reach the admin server), it has to be done on the PC. How is under “For specialists” in “Settings”. Restarting the PC does not release it.") }}</div>
   {% elif row.iso == 'releasing' %}
     <div class="ask"><div><b><span class="st wait">{{ _("The release has been sent. It has not reached the PC yet.") }}</span></b>
-      <span>{{ _("It is back in about a minute. If not, it has to be done on the PC. How is under “For specialists” in “Details”.") }}</span></div></div>
+      <span>{{ _("It is back in about a minute. If not, it has to be done on the PC. How is under “For specialists” in “Settings”.") }}</span></div></div>
   {% elif row.iso == 'pending' %}
     <div class="ask"><div><b><span class="st wait">{{ _("The request to disconnect has been sent. It has not reached the PC yet.") }}</span></b>
       <span>{{ _("You can cancel before it reaches the PC. After that, undo it with “Release the disconnection”.") }}</span></div>

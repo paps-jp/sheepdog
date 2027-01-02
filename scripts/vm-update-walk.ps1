@@ -135,11 +135,22 @@ $walk = {
         $v = (Get-Item -LiteralPath "$pf\$f").VersionInfo.FileVersion; $sig = (Get-AuthenticodeSignature -LiteralPath "$pf\$f").Status
         Check "   $f が $new で、署名が有効" ($v -eq $new -and $sig -eq 'Valid') "($v、$sig)"
     }
-    Wait-Contact 3                  # what was fetched is thrown away in the first contacts after it
+    $ran = [datetime]::UtcNow
+    foreach ($i in 1..3) {
+        Wait-Contact 1
+        $still = @(Get-ChildItem -LiteralPath "$pf\data\update" -Filter 'sheepdog-setup-*' -ErrorAction SilentlyContinue)
+        $who = @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like "$pf\data\update\*" -or $_.CommandLine -like '*sheepdog-setup*' } | ForEach-Object { "$($_.Name) ($($_.ProcessId))" })
+        "   連絡 $i 回目 ($([int]([datetime]::UtcNow - $ran).TotalSeconds) 秒): 受け取ったファイル $($still.Count) 個、動いているインストーラー $(if ($who) { $who -join ', ' } else { 'なし' })"
+    }
+    # what was fetched is thrown away in the first contacts after it
     $log = Get-Log
     Check '   入れ替えは 1 回だけで、終わったと分かっている' ([regex]::Matches($log, 'update: starting the installer').Count -eq 1 -and $log -match "update: this is version $([regex]::Escape($new)) now")
     Check "   決まりを $count 本とも読めている" ($log -match "loaded $count rules from")
     $rest = @(Get-ChildItem -LiteralPath "$pf\data\update" -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+    if ($rest.Count) {              # who holds it, and does it go later?
+        foreach ($q in $rest) { try { [IO.File]::Open("$pf\data\update\$q", 'Open', 'ReadWrite', 'None').Close(); "   $q は、だれも使っていない" } catch { "   $q は使用中: $($_.Exception.InnerException.Message)" } }
+        "   更新の記録: $(($log -split "`n" | Where-Object { $_ -match 'update:|service starting|service stop' }) -join ' / ')"
+    }
     Check '   受け取ったファイルが残っていない' ($rest.Count -eq 0) ($rest -join ', ')
     $p = Get-Pc
     Check '   更新の失敗が残っていない' (-not $p.note -and (Get-Running 'sheepdog')) (Show-Pc $p)
@@ -159,11 +170,13 @@ $walk = {
     for ($i = 0; $i -lt 15 -and (Test-Path -LiteralPath $pf); $i++) { Start-Sleep 2 }
     if (Test-Path -LiteralPath $pf) { throw '取り外したあとに、フォルダが残っています。' }
     Install-Old (Ask-Server "$d\server\update.py", 'code', $base)
+    $same = [bool](Select-String -LiteralPath "$pf\rules\sheepdog.rules" -SimpleMatch "# rules-version: $rules" -Quiet) -and (Get-Log) -notmatch 'update: rules'
     $p = Wait-Pc { param($p) $p.version -eq $old -and $p.rules -eq $rules } 240
     Check "印のない $old が、定義データ $rules を受け取った" ($p.version -eq $old -and $p.rules -eq $rules -and -not $p.note -and -not $p.first) "$(Show-Pc $p) $($script:waited) 秒"
     $m = [regex]::Match((Get-Log), "update: rules $([regex]::Escape($rules)) are in place \((\d+) rules\)")
     $n = [int]"0$($m.Groups[1].Value)"
-    Check '   前の版が読めない決まりだけを外して、ほかは使っている' ($n -gt $count - 50 -and (Get-Running 'sheepdog')) "($count 本のうち $n 本)"
+    if ($same) { "   ($old には同じ定義データ $rules がもう入っているので、入れ替えは起きない)" }
+    else { Check '   前の版が読めない決まりだけを外して、ほかは使っている' ($n -gt $count - 50 -and (Get-Running 'sheepdog')) "($count 本のうち $n 本)" }
 
     "== 4. 続けて $new を配る (all)"
     Set-Rollout 'installer', $new, 'all'
@@ -322,3 +335,4 @@ try {
 }
 if ($script:ng) { Say "不合格 $($script:ng) 件 (合格 $($script:passed) 件)" Red; exit 1 }
 Say "ALL $($script:passed) UPDATE CHECKS PASSED (in the VM)" Green
+exit 0          # (else the caller sees what the last program on the way answered)

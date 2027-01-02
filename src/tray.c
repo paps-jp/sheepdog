@@ -36,6 +36,7 @@ static wchar_t          g_page_edge[MAX_PATH];   /* the msedge.exe the page was 
 static POINT            g_page_at;               /* where the icon was clicked: the window goes on that screen */
 static int              g_page_tries;
 static long long        g_quiet_until;      /* notifications are off until then (unix seconds); 0 = they are on */
+static HWND             g_tray_hwnd;        /* the hidden tray window; open_page needs an owner when a block opens the page */
 
 /* Notifications off for a while (the person asked for it on the icon's menu): kept for the
  * person in HKCU (traymenu.c), so that an update that restarts the tray does not turn them
@@ -58,7 +59,7 @@ static void isolated_text(const SdClientState* st, wchar_t* text, int n);
  * is most of the time (pagewin.c). The size is given while the window is being made, before it
  * is shown (sd_pagewin_watch), so that no large window is seen first; PAGE_TIMER looks for the
  * window by its title as well, in case the making of it was missed. */
-static void open_page(HWND owner) {
+static void open_page(HWND owner, const wchar_t* route) {
     wchar_t edge[MAX_PATH], url[64], arg[128];
     DWORD cb = sizeof edge;
     HWND page;
@@ -76,7 +77,7 @@ static void open_page(HWND owner) {
         showing = 0;
         return;
     }
-    _snwprintf(url, 64, L"http://127.0.0.1:%d/", port); url[63] = 0;
+    _snwprintf(url, 64, L"http://127.0.0.1:%d/%ls", port, route ? route : L""); url[63] = 0;
     if (!GetCursorPos(&g_page_at)) g_page_at.x = g_page_at.y = 0;
     sd_pagewin_size_at(g_page_at, &pw, &ph);        /* the size for the screen the icon is on */
     _snwprintf(arg, 128, L"--app=%ls --window-size=%d,%d", url, pw, ph); arg[127] = 0;
@@ -121,7 +122,7 @@ static void open_local(HWND owner) {
         showing = 0;
         return;
     }
-    open_page(owner);
+    open_page(owner, NULL);
 }
 
 /* utf-8 -> utf-16; an over-long value becomes empty rather than garbage */
@@ -215,6 +216,30 @@ static int popup_file_changed(void) {
     return 1;
 }
 
+/* A block (the rule asked for a program to be ended, and it was; or a script was kept from running) is a bigger event than a plain
+ * detection: bring the "Detection history" page (#hist) to the front so the person sees it, even
+ * when the balloon for the same thing was held back (a balloon is not said again for the same kind
+ * for 24 h / 30 days). Only a non-private rule can ask for a kill (rule_close in rules.c refuses
+ * private + respond), so this never reveals what covert monitoring means to keep hidden. A burst of
+ * kills brings the page forward once, not once per kill. */
+#define SD_BLOCK_FRONT_GAP_MS 8000
+static long long  g_block_shown_t = -1;   /* time of the newest block already brought to the front */
+static ULONGLONG  g_block_front_tick;     /* GetTickCount64 of the last front, to coalesce a burst */
+static int        g_block_seeded;         /* the first look took note of the blocks already there */
+
+static void notify_block(const SdRecent* rc, int n, int speak) {
+    int i;
+    long long newest = -1;
+    for (i = 0; i < n; i++) if (SD_ACT_STOPPED(rc[i].act)) { newest = rc[i].t; break; }  /* rc is newest first */
+    if (!g_block_seeded) { g_block_seeded = 1; g_block_shown_t = newest; return; }  /* first look: snapshot, say nothing */
+    if (newest < 0 || newest <= g_block_shown_t) return;   /* nothing new was blocked */
+    if (!speak) return;                                    /* notifications off, or not a speaking tick: it waits */
+    g_block_shown_t = newest;
+    if (g_block_front_tick && GetTickCount64() - g_block_front_tick < SD_BLOCK_FRONT_GAP_MS) return;  /* a burst: one is enough */
+    g_block_front_tick = GetTickCount64();
+    if (g_tray_hwnd) { sd_log("tray: a block was recorded; bringing the detection history to the front"); open_page(g_tray_hwnd, L"#hist"); }
+}
+
 /* Every tick. `speak` = 0: only take note of what is there (at start, and while another
  * notification is being shown). */
 static void notify_detections(const SdClientState* st, int speak) {
@@ -228,6 +253,7 @@ static void notify_detections(const SdClientState* st, int speak) {
     say = (SdPopupSay*)malloc(sizeof(SdPopupSay));
     if (!rc || !say) { free(rc); free(say); return; }
     n = recent_load(rc, SD_RECENT_MAX);
+    notify_block(rc, n, speak);
     if (!speak) {
         /* not now: what is there stays for the next tick */
         if (g_popup.last_t < 0) {
@@ -237,6 +263,7 @@ static void notify_detections(const SdClientState* st, int speak) {
         free(rc); free(say);
         return;
     }
+    g_popup.use = st->purpose;
     got = sd_popup_pick(&g_popup, rc, n, sd_unix_now(), say);
     g_popup_again = got < 0;
     if (say->first) sd_log("tray: notifications: the list was taken as it stands (%d detections); nothing is said about them", n);
@@ -413,7 +440,8 @@ static void refresh(int may_notify) {
 }
 
 /* Right after the installation (setup.c says so): the page opens by itself, once, if there is
- * something to ask the person on it - whether support may look at what is found (share.c). Whose
+ * something to ask the person on it - whether support may look at what is found (share.c), what
+ * the PC is mainly used for (purpose.c). Whose
  * PC it is, is known with the first answer of the server, a few seconds later. An organization's
  * PC has nothing to ask, and nothing opens there. */
 int g_tray_welcome;
@@ -424,10 +452,10 @@ static void welcome(HWND hwnd) {
     if (!g_tray_welcome) return;
     if (++ticks > WELCOME_TICKS) { g_tray_welcome = 0; return; }
     status_client_state(&st);
-    if (!share_to_ask(&st)) return;
+    if (!share_to_ask(&st) && !purpose_to_ask(&st)) return;
     g_tray_welcome = 0;
     sd_log("tray: just installed, and there is something to ask: opening the page");
-    open_page(hwnd);
+    open_page(hwnd, NULL);
 }
 
 static char g_self_path[MAX_PATH];   /* where this tray was started from */
@@ -602,6 +630,7 @@ int run_tray(void) {
     hwnd = CreateWindowExW(0, L"sheepdogTrayWnd", L"sheepdog", WS_OVERLAPPED,
                            0, 0, 0, 0, NULL, NULL, wc.hInstance, NULL);
     if (!hwnd) return 1;
+    g_tray_hwnd = hwnd;
     g_wm_taskbar = RegisterWindowMessageW(L"TaskbarCreated");
 
     isz = GetSystemMetrics(SM_CXSMICON);
@@ -626,6 +655,7 @@ int run_tray(void) {
     g_self_id_ok = g_self_path[0] && sd_file_id(g_self_path, &g_self_id);
     localui_start();   /* login-free local status page on 127.0.0.1 */
     icons_feed_start();   /* the programs' pictures, when the monitoring process asks for them (icons.c) */
+    capuse_feed_start();  /* which programs use the camera or the microphone (capuse.c) */
 
     g_quiet_until = sd_quiet_read();
     refresh(0);        /* paint the real state; stay quiet about what is already there */

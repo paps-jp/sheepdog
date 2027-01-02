@@ -110,6 +110,7 @@ static void names_of(const SdEvent* e, char* image, int isz, char* parent, int p
         a = sd_event_get(e, "Image");
         p = sd_event_get(e, "ParentImage");
         t = sd_event_get(e, "TargetFilename");
+        if (!t) t = sd_event_get(e, "ScriptPath");      /* (the place only: nothing of a script stands in this list) */
     }
     sd_dos_path(a, image, isz);
     sd_dos_path(p, parent, psz);
@@ -120,7 +121,7 @@ void recent_add_to(const char* path, const SdRule* r, const SdEvent* e, int act,
     static volatile LONG cs_state;      /* 0 = no, 1 = being made, 2 = ready */
     static CRITICAL_SECTION cs;         /* the sensor loop and the self-check thread */
     char tmp[MAX_PATH + 8];
-    char image[320], parent[320], target[400], num[32];
+    char image[320], parent[320], target[400], num[32], by[4];
     char* old;
     const char* keep = "";
     FILE* f;
@@ -161,6 +162,8 @@ void recent_add_to(const char* path, const SdRule* r, const SdEvent* e, int act,
         put(f, "ja", r->ja, 0);
         put(f, "title", r->title, 0);
         if (r->author[0]) put(f, "author", r->author, 0);
+        purpose_mark(e, by);
+        if (by[0]) put(f, "by", by, 0);
         put(f, "image", image, 0);
         put(f, "parent", parent, 0);
         put(f, "target", target, 1);
@@ -314,6 +317,7 @@ int recent_load_from(const char* path, SdRecent* out, int max) {
             sd_json_str(p, "ja", r->ja, sizeof r->ja);
             sd_json_str(p, "title", r->title, sizeof r->title);
             sd_json_str(p, "author", r->author, sizeof r->author);
+            sd_json_str(p, "by", r->by, sizeof r->by);
             sd_json_str(p, "image", r->image, sizeof r->image);
             sd_json_str(p, "parent", r->parent, sizeof r->parent);
             sd_json_str(p, "target", r->target, sizeof r->target);
@@ -342,6 +346,10 @@ int recent_load_from(const char* path, SdRecent* out, int max) {
  * notification of its own (a program the person or the contact does not let start, a device
  * that is new on the network).
  *
+ * Of the "Check" kind, what the PC is mainly used for has a say (purpose.c): development - nothing
+ * is said about what a development app started; administration - what an administrator's tool
+ * did is one thing for each rule, whatever started the tool. The important ones are never touched.
+ *
  * All of this is plain arithmetic on what recent.jsonl holds, so it is tested without a tray. */
 
 void sd_popup_init(SdPopup* p) {
@@ -359,10 +367,11 @@ static int popup_rank(const SdRecent* r) {
 static int popup_is_test(const SdRecent* r) { return strcmp(r->id, SD_TEST_RULE_ID) == 0; }
 
 /* 1 = a detection the icon speaks about */
-static int popup_worth(const SdRecent* r) {
+static int popup_worth(const SdPopup* p, const SdRecent* r) {
     if (popup_is_test(r)) return 1;         /* the person pressed the button and is looking for it */
     if (strcmp(r->id, SD_STOP_RULE_ID) == 0 || strcmp(r->id, SD_STOP_ORG_RULE_ID) == 0) return 0;
     if (strcmp(r->category, "network_device") == 0) return 0;
+    if (p->use == SD_USE_DEV && popup_rank(r) == 1 && strchr(r->by, 'd')) return 0;
     return popup_rank(r) > 0;
 }
 
@@ -382,6 +391,13 @@ unsigned long long sd_popup_key(const SdRecent* r) {
         h ^= 0x1f; h *= 1099511628211ULL;               /* "ab"+"c" is not "a"+"bc" */
     }
     return h ? h : 1;
+}
+
+/* ...and for an administrator's tool on an administrator's PC: the rule alone */
+static unsigned long long popup_rule_key(const SdRecent* r) {
+    static SdRecent only;
+    sd_copy(only.id, sizeof only.id, r->id);
+    return sd_popup_key(&only);
 }
 
 static int popup_count_at(const SdRecent* rc, int n, long long t) {
@@ -422,9 +438,9 @@ int sd_popup_pick(SdPopup* p, const SdRecent* rc, int n, long long now, SdPopupS
         unsigned long long key;
         long long keep;
         int k, slot = 0, known = 0;
-        if (!popup_worth(r)) continue;
+        if (!popup_worth(p, r)) continue;
         if (!popup_is_test(r)) {
-            key = sd_popup_key(r);
+            key = p->use == SD_USE_ADMIN && popup_rank(r) == 1 && strchr(r->by, 'a') ? popup_rule_key(r) : sd_popup_key(r);
             keep = popup_rank(r) >= 2 ? SD_POPUP_KEEP_HIGH : SD_POPUP_KEEP;
             for (k = 0; k < SD_POPUP_SEEN; k++) {
                 if (p->seen[k].key == key) { slot = k; known = now >= p->seen[k].at && now - p->seen[k].at < keep; break; }
@@ -490,7 +506,8 @@ void sd_popup_text(const SdPopupSay* s, const char* contact, int delivering, cha
     int local = contact && strcmp(contact, SD_CONTACT_LOCAL) == 0; /* no console either: it is all on this PC */
     int solo = local || (contact && strcmp(contact, SD_CONTACT_SOLO) == 0);   /* nobody to tell: the person looks at the console */
     int named = !solo && contact && contact[0];
-    int killed = r->act == SD_ACT_KILLED, round, over;
+    int script = r->act == SD_ACT_SCRIPT || r->act == SD_ACT_SCRIPT_ONLY, round, over;
+    const char* did = r->act == SD_ACT_KILLED ? sd_t("This app was stopped.") : r->act == SD_ACT_SCRIPT ? sd_t("The app that was to run it was closed.") : "";
     const char* say;
 
     if (popup_is_test(r)) {
@@ -510,7 +527,7 @@ void sd_popup_text(const SdPopupSay* s, const char* contact, int delivering, cha
 
     /* who has the record, and what to do: a whole sentence for each case (a language puts the name where it likes) */
     if (s->important) {
-        sd_copy(title, tsz, sd_t("Suspicious activity was found"));
+        sd_copy(title, tsz, script ? sd_t("A dangerous script was stopped before it ran") : sd_t("Suspicious activity was found"));
         if (local)
             say = sd_t("Recorded on this PC. Check \"Detection history\" in sheepdog.");
         else if (!delivering)
@@ -532,7 +549,7 @@ void sd_popup_text(const SdPopupSay* s, const char* contact, int delivering, cha
 
     for (round = 0; round < 2; round++) {
         snprintf(text, xsz, "%s%s%s%s%s%s%s%s%s%s", what, prog[0] ? " (" : "", prog, prog[0] ? ")" : "", sd_t(". "),
-                 killed ? sd_t("This app was stopped.") : "", killed ? sd_t(" ") : "",
+                 did, did[0] ? sd_t(" ") : "",
                  more, more[0] ? sd_t(" ") : "", tail);
         over = popup_chars(text) - 255;
         if (over <= 0) break;

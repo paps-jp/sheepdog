@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from .. import setup_link
 from ..db import get_db
+from ..deps import ask_password, signed_in
 from ..i18n import tr
 from ..models import EnrollmentToken, Tenant, User, utcnow
 from ..ratelimit import allow
@@ -64,12 +65,6 @@ def ready(db: Session, pc: str) -> bool:
     return row is not None and row.max_uses == 1 and setup_link.state(row) == "open"
 
 
-def _user(request: Request, db: Session) -> User | None:
-    uid = request.session.get("uid")
-    user = db.get(User, uid) if uid else None
-    return user if user is not None and not user.disabled else None
-
-
 def _show(request: Request, name: str, status: int = 200, **ctx):
     resp = render(request, name, **ctx)
     resp.status_code = status
@@ -81,7 +76,7 @@ def _page(pc: str, request: Request, db: Session, use: str):
     ip = request.client.host if request.client else "?"
     if not is_id(pc) or not allow(f"start-open:{ip}", 60, 300):
         return _show(request, "start.html", 404, state="unknown")
-    user = _user(request, db)
+    user = signed_in(request, db)
     row = db.query(EnrollmentToken).filter(EnrollmentToken.token_hash == pc).first()
     if user is None:
         if row is not None:                 # said already; what became of it is for its owner to see
@@ -108,12 +103,14 @@ def start_org(pc: str, request: Request, db: Session = Depends(get_db)):
 
 @router.post("/start/{pc}")
 def start_yes(pc: str, request: Request, csrf: str = Form(""), db: Session = Depends(get_db)):
-    user = _user(request, db)
+    user = signed_in(request, db)
     if not is_id(pc):
         return RedirectResponse("/", 303)
     back = RedirectResponse(f"/start/{pc}", 303)
     if user is None:
         return back
+    if request.state.looking:               # a PC is put on the list with the password only
+        raise ask_password(request, f"/start/{pc}")
     if not csrf_ok(request.session.get("csrf"), csrf):
         flash(request, tr("The page has expired. Enter it again."), "error")
         return back

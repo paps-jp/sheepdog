@@ -1,6 +1,7 @@
 {# The top of every page of one PC: how it stands (the band), and its parts as tabs - the same
    parts, under the same names, as the page of the PC itself (ui/index.html).
-   ptab: home | log | hist | apps | net | guard | about. #}
+   ptab: home | log | hist | apps | net | guard | about | settings (settings: only here, the PC's own
+   page has none). #}
 {% set base = '/pcs/' ~ agent.id %}
 <div class="show-s"><a class="back" href="/"><svg class="ic chev" aria-hidden="true"><use href="#i-chev"></use></svg>{{ _("List of PCs") }}</a></div>
 <div class="hero slim {{ {'ok': 'ok', 'wait': 'mid', 'bad': 'warn', 'off': 'off'}.get(row.st, 'off') }}">
@@ -14,7 +15,8 @@
 <nav class="tabs ptabs" aria-label="{{ _('Views of this PC') }}">
   {% for k, word, href in (('home', _('Home'), base), ('log', _('Activity log'), base ~ '/log'), ('hist', _('Detection history'), base ~ '/hist'),
                            ('apps', _('Running apps'), base ~ '/apps'), ('net', _('Network devices'), base ~ '/net'),
-                           ('guard', _('PC security'), base ~ '/guard'), ('about', _('Details'), base ~ '/about')) %}
+                           ('guard', _('PC security'), base ~ '/guard'), ('about', _('Details'), base ~ '/about'),
+                           ('settings', _('Settings'), base ~ '/settings')) %}
   <a href="{{ href }}"{% if ptab == k %} class="on" aria-current="page"{% endif %}>{{ word }}</a>
   {% endfor %}
 </nav>

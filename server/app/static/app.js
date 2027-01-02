@@ -33,10 +33,12 @@ document.documentElement.classList.add("js");
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
 
-  // A link from before the parts of a PC had pages of their own (/pcs/7#stored): to where that is now.
+  // A link from before the parts of a PC had pages of their own (/pcs/7#stored), or from when what can
+  // be changed was a part of Details (/pcs/7/about#first): to where that is now.
   function moved() {
-    var m = /^\/pcs\/(\d+)\/?$/.exec(location.pathname), h = location.hash.slice(1);
-    var to = { stored: "/apps#stored", settings: "/about", first: "/about#first", remove: "/about#remove", diag: "/about#diag" }[h];
+    var m = /^\/pcs\/(\d+)(\/about)?\/?$/.exec(location.pathname), h = location.hash.slice(1);
+    var to = m && m[2] ? { name: "/settings#name", purpose: "/settings#purpose", first: "/settings#first", remove: "/settings#remove" }[h]
+      : { stored: "/apps#stored", settings: "/settings", first: "/settings#first", remove: "/settings#remove", diag: "/about#diag" }[h];
     if (m && to) location.replace("/pcs/" + m[1] + to);
   }
 
@@ -84,6 +86,15 @@ document.documentElement.classList.add("js");
       // the PC that is open is in sight (after a link from elsewhere it may not be)
       if (on && !on.hidden && (on.offsetTop < box.scrollTop || on.offsetTop + on.offsetHeight > box.scrollTop + box.clientHeight)) on.scrollIntoView({ block: "nearest" });
     }
+  }
+
+  // The tab that is open is in sight: on a narrow screen the row of tabs scrolls sideways, and the
+  // last ones (Details, Settings) would be past its right edge.
+  function tabs(el) {
+    var on = el.querySelector("a.on");
+    if (!on) return;
+    var a = on.getBoundingClientRect(), b = el.getBoundingClientRect();
+    if (a.left < b.left || a.right > b.right) el.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
   }
 
   var LIVE_FOR = 10 * 60 * 1000;     // left alone this long, a page stops asking
@@ -261,6 +272,7 @@ document.documentElement.classList.add("js");
   document.addEventListener("DOMContentLoaded", function () {
     moved();
     Array.prototype.forEach.call(document.querySelectorAll("[data-pclist]"), pclist);
+    Array.prototype.forEach.call(document.querySelectorAll("nav.tabs"), tabs);
     Array.prototype.forEach.call(document.querySelectorAll("[data-live]"), live);
     Array.prototype.forEach.call(document.querySelectorAll("[data-chat]"), chat);
     // a list on the left whose open line may be far down (Notices): bring it into view

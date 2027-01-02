@@ -35,6 +35,7 @@ class AlertIn(BaseModel):
     category: str = Field(default="", max_length=40)
     event_id: int = Field(default=0, ge=0, le=2147483647)
     private: bool = False       # for the console only (agents from 1.0.2.32 on)
+    act: int = 0                # what sheepdog did about the program: 1 = ended it, 2 = could not (agents from 1.0.3.6 on); 3 = kept a script from running and ended the program, 4 = the script only
     fields: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -51,7 +52,8 @@ class HeartbeatIn(BaseModel):
     hw: str = Field(default="", max_length=64)       # which machine this is (devices.py); "" = does not say
     os_id: str = Field(default="", max_length=64)
     netpolicy: Optional[int] = None                  # 1 = knows the rule about unknown devices (netpolicy.py)
-    settled: Optional[int] = None                    # say what became of this PC's notices: 1 = which are settled, 2 = every one, with when (attention.settled)
+    gate: Optional[int] = None                       # 1 = can stop a script before it runs (gateallow.py)
+    settled: Optional[int] = None                    # say what became of this PC's notices: 1 = which are settled, 2 = every one, with when, 3 = ...and "e", "d" (attention.settled)
 
 
 class UpdatesIn(BaseModel):
@@ -67,6 +69,10 @@ class DiagIn(BaseModel):
 
 class ShareIn(BaseModel):
     use: str = Field(max_length=1)     # "1" = support may look at what was found, "0" = not
+
+
+class PurposeIn(BaseModel):
+    use: str = Field(max_length=1)     # what the PC is mainly used for: "1".."3" (purpose.py), "0" = not now
 
 
 class CommandResultIn(BaseModel):

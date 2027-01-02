@@ -161,6 +161,56 @@ int main(int argc, char** argv) {
         CHECK(g_found_n == 0, "an answer about nothing that was asked changes nothing");
     }
 
+    /* --- the camera and the microphone --- */
+    {
+        const char* by[2] = { "C:\\Program Files\\Shop\\shop.exe", "C:\\l\\loader.exe" };
+        char nm[420];
+        sw_starts_clear();
+        sw_starts_add("C:\\s\\self.exe", "\"C:\\s\\self.exe\" /q", "Self", SD_SIG_NONE);
+        sw_starts_add("C:\\Program Files\\Shop\\shop.exe", "shop.exe -silent", "Shop", SD_SIG_OK);
+        sw_starts_add("C:\\l\\loader.exe", "C:\\l\\loader.exe", "Loader", SD_SIG_NONE);
+        sw_starts_add("C:\\Windows\\System32\\wscript.exe", "wscript.exe //b \"C:\\Users\\a\\AppData\\Roaming\\abc\\my run.vbs\"", "Script", SD_SIG_OK);
+        sw_starts_add("C:\\Windows\\System32\\cmd.exe", "cmd.exe /c start C:\\n\\named.exe & C:\\Users\\a\\Downloads\\x.bat", "Cmd", SD_SIG_OK);
+        CHECK(strcmp(sw_starts("c:\\S\\Self.exe", NULL, 0, nm, sizeof nm), "itself") == 0 && strcmp(nm, "Self") == 0, "it starts by itself");
+        CHECK(!sw_starts("C:\\g\\game.exe", by, 1, nm, sizeof nm)[0] && !nm[0], "a signed program that starts with the PC started it: that says nothing");
+        CHECK(strcmp(sw_starts("C:\\g\\game.exe", by, 2, nm, sizeof nm), "helper") == 0 && strcmp(nm, "Loader") == 0, "...one without a signature did");
+        CHECK(strcmp(sw_starts("C:\\Users\\a\\AppData\\Roaming\\abc\\rec.exe", NULL, 0, nm, sizeof nm), "command") == 0 && strcmp(nm, "Script") == 0, "a script beside it is started");
+        CHECK(!sw_starts("C:\\Users\\a\\AppData\\Roaming\\rec.exe", NULL, 0, nm, sizeof nm)[0], "...a script in a folder further in is not beside it");
+        CHECK(strcmp(sw_starts("C:\\n\\named.exe", NULL, 0, nm, sizeof nm), "command") == 0, "a command names it");
+        CHECK(!sw_starts("C:\\Users\\a\\Downloads\\rec.exe", NULL, 0, nm, sizeof nm)[0], "two files in the downloads have nothing to do with each other");
+
+        fresh();
+        sw_note_used("C:\\s\\self.exe", SD_SIG_NONE, SD_USED_MIC, 1800000000LL, NULL, 0, 1000, 2000, T);
+        CHECK(sw_pass() == 0 && g_told_n == 1 && strcmp(told(0, "Where"), "used") == 0 && strcmp(told(0, "Signed"), "none") == 0 && strcmp(told(0, "Used"), "microphone") == 0
+              && strcmp(told(0, "UsedAt"), "2027-01-15T08:00:00Z") == 0 && strcmp(told(0, "Starts"), "itself") == 0 && strcmp(told(0, "StartName"), "Self") == 0, "it is told with what it used, when, and how it starts");
+        sw_judged(&g_told[0], 1, T);
+        sw_note_used("C:\\s\\self.exe", SD_SIG_NONE, SD_USED_MIC, 1800000500LL, NULL, 0, 1000, 2000, T + 500);
+        sw_note_used("C:\\s\\self.exe", SD_SIG_NONE, 3, 1800000500LL, NULL, 0, 1000, 2000, T + 500);
+        CHECK(sw_pass() == 0 && g_told_n == 1, "found once: not told again, with the camera too");
+
+        fresh();
+        sw_note_used("C:\\g\\late.exe", SD_SIG_BAD, SD_USED_CAMERA, T, NULL, 0, 1000, 2000, T);
+        sw_pass(); sw_judged(&g_told[0], 0, T);
+        CHECK(g_told_n == 1 && !told(0, "Starts")[0] && strcmp(told(0, "Signed"), "bad") == 0 && strcmp(told(0, "Used"), "camera") == 0, "nothing starts it: told without that");
+        sw_starts_add("C:\\g\\late.exe", "C:\\g\\late.exe", "Late", SD_SIG_BAD);
+        sw_note_used("C:\\g\\late.exe", SD_SIG_BAD, SD_USED_CAMERA, T, NULL, 0, 1000, 2000, T + 60);
+        CHECK(sw_pass() == 0 && g_told_n == 2 && strcmp(told(1, "Starts"), "itself") == 0, "...it starts by itself from now on: told again");
+
+        fresh();
+        note("C:\\x\\a1.exe", "running", "", SD_SIG_NONE, SD_APPK_OTHER, "", T);
+        sw_note_used("C:\\x\\a1.exe", SD_SIG_NONE, SD_USED_MIC, T, NULL, 0, 1000, 2000, T);
+        CHECK(sw_pass() == 1 && g_told_n == 1 && strcmp(told(0, "Where"), "running") == 0, "seen running and using it at once: first what it is");
+        sw_judged(&g_told[0], 1, T);
+        CHECK(sw_pass() == 0 && g_told_n == 1, "...known as what it is: one finding, not two");
+        fresh();
+        note("C:\\x\\a1.exe", "running", "", SD_SIG_NONE, SD_APPK_OTHER, "", T);
+        sw_note_used("C:\\x\\a1.exe", SD_SIG_NONE, SD_USED_MIC, T, NULL, 0, 1000, 2000, T);
+        sw_pass(); sw_judged(&g_told[0], 0, T);
+        CHECK(sw_pass() == 0 && g_told_n == 2 && strcmp(told(1, "Where"), "used") == 0, "...not known: what it used is told");
+        sw_starts_clear();
+        fresh();
+    }
+
     /* --- what the shipped rules make of it, and who hears of it --- */
     {
         static SdRuleSet rs;
@@ -193,6 +243,24 @@ int main(int argc, char** argv) {
                 sw_field(e, "Names", S[k].names); sw_field(e, "StartName", S[k].start);
                 for (i = 0; i < rs.rule_count; i++) if (rs.rules[i].category[0] && rule_matches(&rs.rules[i], e)) { hits++; got = rs.rules[i].id; }
                 CHECK(hits == (S[k].rule[0] ? 1 : 0) && strcmp(got, S[k].rule) == 0, "%s (%s): %s [%d, %s]", S[k].image, S[k].signer, S[k].rule[0] ? S[k].rule : "nothing", hits, got);
+            }
+            {   /* ...and of one that used the camera or the microphone */
+                static const struct { const char* is_signed; const char* starts; const char* used; const char* rule; } U[] = {
+                    { "", "", "", "" },
+#if __has_include("../../extra/progseen_used.inc")
+#include "../../extra/progseen_used.inc"
+#endif
+                };
+                for (k = 0; k < (int)(sizeof U / sizeof U[0]); k++) {
+                    const char* got = "";
+                    int hits = 0;
+                    memset(e, 0, sizeof *e);
+                    sd_copy(e->category, sizeof e->category, "program_seen");
+                    sw_field(e, "Image", "C:\\x\\some.exe"); sw_field(e, "Where", "used");
+                    sw_field(e, "Signed", U[k].is_signed); sw_field(e, "Starts", U[k].starts); sw_field(e, "Used", U[k].used);
+                    for (i = 0; i < rs.rule_count; i++) if (rs.rules[i].category[0] && rule_matches(&rs.rules[i], e)) { hits++; got = rs.rules[i].id; }
+                    CHECK(hits == (U[k].rule[0] ? 1 : 0) && strcmp(got, U[k].rule) == 0, "signed: %s, starts: %s, used: %s: %s [%d, %s]", U[k].is_signed, U[k].starts, U[k].used, U[k].rule[0] ? U[k].rule : "nothing", hits, got);
+                }
             }
             free(e);
         }

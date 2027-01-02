@@ -29,9 +29,13 @@ K: The app that put the file there (browser, mail, archiver)
 K: Whether the real component of that name is in its proper place
 
 === mshta-and-help-files
-T: Attacks that use mshta, help files and scripts
+T: What is mshta.exe? Is it a virus, and script-based attacks
 S: mshta and scripts
 L: Tools that come with Windows for running scripts are made to read commands from the internet. The tools are genuine, so antivirus software may miss it.
+Q: What is mshta.exe?
+A: It is a part of Windows that runs small apps of an old kind, .hta files. The genuine file is in C:\Windows\System32 or C:\Windows\SysWOW64.
+A: It seldom runs in everyday use. If it is running and you have no old business system that needs it, find out what started it.
+A: Even the genuine file can be used in an attack. That is explained next.
 H: mshta is a Windows component that runs simple web screens. Attackers make it open their page, for example with a fake “verify you are human” screen that asks you to paste a command.
 H: Help files (.chm) and the Windows diagnostic tool (msdt) have been used in the same way.
 N: Old business systems and printer tools sometimes use scripts. Check whether your organization handed it out.
@@ -127,9 +131,14 @@ K: When the app and the DLL were put there
 K: Whether the app was copied to an unusual place
 
 === wmi-abuse
-T: WMI abuse: how to read wmic and WmiPrvSE
+T: What is WmiPrvSE.exe? Is it a virus, and how WMI is abused
 S: Abuse of WMI
 L: WMI is the part of Windows for asking about and changing the state of a PC. Attackers use it both to run commands and to stay hidden.
+Q: What is WmiPrvSE.exe?
+A: It is a part of Windows. It runs WMI, which looks up the state of the PC, on behalf of other apps. That it is running is nothing unusual.
+A: The genuine file is in C:\Windows\System32\wbem or C:\Windows\SysWOW64\wbem. To check, right-click its name under “Details” in “Task Manager” and choose “Open file location”. If it is somewhere else, scan it with your antivirus software.
+A: When it uses a lot of CPU, another app may be asking it again and again. Look at management software or tools from the maker of the PC that were installed recently.
+A: Even the genuine file can be used in an attack. That is explained next.
 H: When an app is started with the tool wmic, it is harder to see where it was started from. Commands can also be sent to other PCs.
 H: A command can be tied to a signal such as “when the PC starts” or “at this time”, so that it stays without a file in a visible place.
 N: PC management software and maintenance tools use WMI a lot. Check whether you have such software.
@@ -253,9 +262,13 @@ K: The service that registered it, and the app that put it there
 K: Whether the vulnerable driver blocklist of Windows is on
 
 === lsass-memory
-T: LSASS dumping: how passwords are taken from memory
+T: What is lsass.exe? Is it a virus, and how passwords are stolen
 S: Passwords from memory (LSASS)
 L: Windows keeps password information of signed-in people in a part called LSASS. Attackers write out its memory and take it away.
+Q: What is lsass.exe?
+A: It is an important part of Windows that takes care of signing in. It is always running. Do not end it: Windows would restart.
+A: The genuine file is in C:\Windows\System32. To check, right-click its name under “Details” in “Task Manager” and choose “Open file location”. One that is somewhere else may be fake, and so may a name such as Isass.exe, with a capital I in place of the small L.
+A: Even when the file is genuine, attackers want the password information that it holds. That is explained next.
 H: They use genuine administration tools or parts of Windows to write the memory to a file, and read it at leisure on their own PC.
 H: If an administrator's password is taken, other PCs and servers are open to them too.
 N: Writing out the memory of an app happens in development and support. LSASS is not normally the target.

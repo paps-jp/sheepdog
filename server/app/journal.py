@@ -40,6 +40,9 @@ KIND_WORDS = Words({
     "network_device": N("Network devices"),
     "credential_read": N("Reading passwords a browser remembers"),
     "program_seen": N("Apps on the PC"),
+    "hidden_text": N("Files with characters that cannot be seen"),
+    "ps_script": N("PowerShell scripts"),
+    "mass_file_change": N("Many documents renamed or replaced"),
     "edr_selfprotect": N("Actions on sheepdog"),
 })
 

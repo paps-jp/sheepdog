@@ -17,16 +17,17 @@ from sqlalchemy import desc, func
 from sqlalchemy.orm import Session
 
 from ..i18n import N, sentences, tr
-from .. import attention, netblock, netpolicy, pcview
+from .. import attention, netblock, netpolicy, pcview, purpose
 from ..db import get_db
 from ..deps import current_user
+from ..keep import looking_may
 from ..models import Alert, Command, NetAllow, NetBlock, PcView, Tenant, User, utcnow
 from ..plain import IMPORTANT, one_line, pc_label
 from ..ratelimit import allow
 from ..security import csrf_ok
 from ..templating import flash, get_csrf, templates
-from .console import (ISOLATION_NOTE, _CMD_WORDS, _KIND_WORDS, _STATE_WORDS, _can_manage, _guard, _make_item, _no_pc,
-                      _own_agent, _page, _pc_page, _result_note, update_note_text)
+from .console import (_CMD_WORDS, _KIND_WORDS, _STATE_WORDS, _can_manage, _guard, _make_item, _no_pc,
+                      _own_agent, _page, _pc_page, _result_note)
 
 router = APIRouter()
 
@@ -108,6 +109,7 @@ def shown(db: Session, user: User, agent, view: str, now: dt.datetime) -> dict:
 
 
 @router.post("/pcs/{agent_id}/view/live")
+@looking_may
 def view_live(agent_id: int, request: Request, csrf: str = Form(""), view: str = Form("home"), have: int = Form(0),
               db: Session = Depends(get_db), user: User = Depends(current_user)):
     """What a page of this PC that is open asks every few seconds: the PC's newest answer, and -
@@ -181,7 +183,7 @@ def detections(db: Session, user: User, agent, limit: int = SHOWN) -> list[dict]
         out.append({"item": _make_item(a, agent, 1, a.received_at), "image": image, "way": ways[a.id],
                     "prog": image.replace("/", "\\").rsplit("\\", 1)[-1],
                     "parent": f.get("ParentImage", ""),
-                    "target": f.get("TargetFilename") or f.get("TargetObject") or f.get("TargetImage") or ""})
+                    "target": f.get("TargetFilename") or f.get("ScriptPath") or f.get("TargetObject") or f.get("TargetImage") or ""})
     return out
 
 
@@ -298,6 +300,15 @@ def pc_guard(agent_id: int, request: Request,
 @router.get("/pcs/{agent_id}/about")
 def pc_about(agent_id: int, request: Request,
              db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """What is only read about one PC. What can be changed for it is in Settings (pc_settings)."""
+    return _tab(request, db, user, agent_id, "pc_about.html", "about", "about")
+
+
+@router.get("/pcs/{agent_id}/settings")
+def pc_settings(agent_id: int, request: Request,
+                db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """What an administrator can change or do for one PC: its name, its main use, taking new versions first, the
+    requests for specialists, taking it off the list. Somebody who may only look sees how it is set."""
     def commands(agent, now):
         out = []
         # (not the questions a page that is open asks by itself: there is one every few seconds)
@@ -308,8 +319,18 @@ def pc_about(agent_id: int, request: Request,
                     or (tr("Stop an app (number {args})", args=c.args) if c.kind == "kill" else c.kind))
             out.append((c, what, _STATE_WORDS.get(c.state, c.state), _result_note(c)))
         return out
-    return _tab(request, db, user, agent_id, "pc_about.html", "about", "about", commands=commands,
-                isolation_note=tr(ISOLATION_NOTE), update_note=lambda agent, now: update_note_text(agent.update_note or ""))
+
+    def purpose_log(agent):
+        rows = purpose.history(db, agent)
+        ids = {r.by_user for r in rows if r.by_user}
+        names = {u.id: (u.name or u.email) for u in db.query(User).filter(User.id.in_(ids), User.tenant_id == user.tenant_id)} if ids else {}
+        return [(r, names.get(r.by_user, "")) for r in rows]
+    agent = _own_agent(db, user, agent_id)
+    if not agent:
+        return _no_pc(request)
+    now = utcnow()
+    return _pc_page(request, db, user, "pc_settings.html", agent, "settings", now=now, commands=commands(agent, now),
+                    purpose_log=purpose_log(agent), purpose_n=purpose.quieted(db, agent))
 
 
 # ---------------------------------------------------------------- Block (app/netblock.py)

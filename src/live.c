@@ -32,6 +32,7 @@
 int sd_live_group(const char* category) {
     static const struct { const char* cat; int group; } MAP[] = {
         { "process_creation",     SD_LG_PROCESS },
+        { "ps_script",            SD_LG_PROCESS },
         { "process_access",       SD_LG_TAMPER  },
         { "create_remote_thread", SD_LG_TAMPER  },
         { "process_tampering",    SD_LG_TAMPER  },
@@ -39,6 +40,8 @@ int sd_live_group(const char* category) {
         { "file_event",           SD_LG_FILE    },
         { "file_change",          SD_LG_FILE    },
         { "file_delete",          SD_LG_FILE    },
+        { "hidden_text",          SD_LG_FILE    },
+        { "mass_file_change",     SD_LG_FILE    },
         { "driver_load",          SD_LG_LOAD    },
         { "image_load",           SD_LG_LOAD    },
         { "network_connection",   SD_LG_NET     },

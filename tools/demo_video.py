@@ -438,6 +438,18 @@ def ease(t):
     return t * t * (3 - 2 * t)
 
 
+def cover(im):
+    """What is seen before the film is started: a PC that is protected, with the sign for "play" on it."""
+    from PIL import Image, ImageDraw
+    im, sign = im.copy(), Image.new("RGBA", (720, 720))
+    ds = ImageDraw.Draw(sign)
+    ds.ellipse((12, 12, 708, 708), fill=(*DEEP, 235), outline=(255, 255, 255, 255), width=18)
+    ds.polygon([(285, 215), (285, 505), (530, 360)], fill="white")
+    sign = sign.resize((180, 180), Image.LANCZOS)
+    im.paste(sign, (SIZE[0] // 2 - 90, SIZE[1] // 2 - 90), sign)
+    return im
+
+
 def film(lang, tmp, out):
     from PIL import Image, ImageDraw, ImageFont
     w, d = WORDS[lang], tmp / lang
@@ -564,15 +576,8 @@ def film(lang, tmp, out):
                 im = Image.blend(last, im, ease(t / fade))
             draw(im.copy(), done + t)
         last, done = im, done + secs
-        if name == "pc_found":
-            poster = last.copy()        # what is seen before it is started: with the sign for "play" on it
-            sign = Image.new("RGBA", (720, 720))
-            ds = ImageDraw.Draw(sign)
-            ds.ellipse((12, 12, 708, 708), fill=(*DEEP, 235), outline=(255, 255, 255, 255), width=18)
-            ds.polygon([(285, 215), (285, 505), (530, 360)], fill="white")
-            sign = sign.resize((180, 180), Image.LANCZOS)
-            poster.paste(sign, (SIZE[0] // 2 - 90, SIZE[1] // 2 - 90), sign)
-            poster.save(out / f"demo-{lang}.webp", quality=82, method=6)
+        if name == "pc_ok":
+            cover(last).save(out / f"demo-{lang}.webp", quality=82, method=6)
 
     closing = card([("sheepdog", 440, 92, INK), (w["end"][0], 552, 48, INK), (w["end"][1], 626, 32, SOFT), ("sheepdog.paps.jp", 720, 36, DEEP)], 210)
     for f in range(round(end * FPS)):

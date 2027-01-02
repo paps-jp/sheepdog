@@ -4,8 +4,8 @@
  * The look: one white surface, straight corners, thin lines between things instead of boxes
  * around them, pictures drawn in lines, and one band of colour that says how the PC is.
  * Round only what is a point: a dot, a count. */
-:root{color-scheme:light dark;--bg:#f3f6f6;--panel:#fff;--fg:#14201f;--mut:#5a6b6a;--line:#dbe4e3;--ink:#007170;--ok:#e1f3f2;--warn:#fff0d2;--bad:#fde7e9;--bar:#009B9A;--no:#b26a00;--red:#c22f3d;--ms:#e6ecf6;--msi:#3d5f96;--run:#1a9f6e}
-@media(prefers-color-scheme:dark){:root{--bg:#1b2526;--panel:#121a1b;--fg:#e4ecec;--mut:#8fa3a2;--line:#283637;--ink:#4fd1cf;--ok:#0f3534;--warn:#40340f;--bad:#4a1620;--bar:#4fd1cf;--no:#f0b84a;--red:#ff7b88;--ms:#1b2536;--msi:#9bb8ea;--run:#3ddc97}}
+:root{color-scheme:light dark;--bg:#f3f6f6;--panel:#fff;--fg:#14201f;--mut:#5a6b6a;--line:#dbe4e3;--ink:#007170;--ok:#e1f3f2;--warn:#fff0d2;--bad:#fde7e9;--hib:#fdf0f2;--bar:#009B9A;--no:#b26a00;--red:#c22f3d;--ms:#e6ecf6;--msi:#3d5f96;--run:#1a9f6e;--grn:#1c7a4f;--grnb:#e6f3e9}
+@media(prefers-color-scheme:dark){:root{--bg:#1b2526;--panel:#121a1b;--fg:#e4ecec;--mut:#8fa3a2;--line:#283637;--ink:#4fd1cf;--ok:#0f3534;--warn:#40340f;--bad:#4a1620;--hib:#2d181c;--bar:#4fd1cf;--no:#f0b84a;--red:#ff7b88;--ms:#1b2536;--msi:#9bb8ea;--run:#3ddc97;--grn:#62cf98;--grnb:#15301f}}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;font:15px/1.6 system-ui,'Segoe UI',sans-serif;background:var(--panel);color:var(--fg)}
@@ -108,6 +108,22 @@ dd{margin:0;overflow-wrap:anywhere}
 .shr button{font:inherit;font-size:14px;font-weight:700;padding:7px 18px;border:1px solid var(--ink);background:var(--ink);color:var(--panel);cursor:pointer}
 .shr button:hover:not(:disabled){background:var(--bar);border-color:var(--bar)}
 .shr button:disabled{opacity:.5;cursor:default}
+/* ...and what the PC is mainly used for: three cards, each a button */
+.shr .use{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+.shr .use button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font-weight:400;text-align:left}
+.shr .use button:hover:not(:disabled){background:var(--bg);border-color:var(--bar)}
+.shr .use button.on{border-color:var(--bar);box-shadow:inset 0 0 0 1px var(--bar);cursor:default}
+.shr .use button.wish{border-style:dashed;border-color:var(--bar)}
+.shr .use button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.shr .use .ic{width:30px;height:30px;color:var(--ink)}
+.shr .use .nm{font-size:15px;font-weight:700}
+.shr .use .nm i{margin-left:8px;padding:1px 7px;border:1px solid var(--bar);color:var(--ink);font-size:11px;font-style:normal;font-weight:400;white-space:nowrap}
+.shr .use small{font-size:13px;line-height:1.5;color:var(--mut)}
+.shr .use .ef{margin-top:auto;padding-top:6px;color:var(--fg)}
+.shr .tip{display:flex;align-items:center;gap:8px}
+.shr .tip .ic{flex:none;width:20px;height:20px;color:var(--ink)}
+.shr button.skip{background:var(--panel);color:var(--ink)}
+.shr button.skip:hover:not(:disabled){background:var(--bg);color:var(--ink)}
 .shr .ans span{font-size:13px}
 .shr .ans span.ng{color:var(--red);font-weight:700}
 
@@ -231,6 +247,7 @@ a.tile:hover>.ic.nx{color:var(--ink)}
 /* settled at the admin page: the calm colour of "protected" */
 .lv.fine{background:var(--ok);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .lv.tst{background:var(--ink);color:var(--panel)}
+.lv.blk,.lv.blkx{background:var(--red);color:#fff;display:inline-block;min-width:4.5em;text-align:center}
 
 /* the detections: a line each; opened, what is known about it */
 #r-hist{margin-top:10px}
@@ -239,14 +256,17 @@ a.tile:hover>.ic.nx{color:var(--ink)}
 .det summary{display:flex;gap:10px;align-items:baseline;padding:11px 6px;cursor:pointer;list-style:none}
 .det summary::-webkit-details-marker{display:none}
 .det summary:hover,.det[open]{background:var(--bg)}
+/* an important one, and one sheepdog stopped: faintly red, also after it was dealt with (as its badge) */
+.det:has(>summary .lv:is(.hi,.blk,.blkx))>summary:hover,.det[open]:has(>summary .lv:is(.hi,.blk,.blkx)){background:var(--hib)}
 .det .tt{font-weight:700;flex:1;min-width:0}
 .det .dt{color:var(--mut);font-size:12px;white-space:nowrap}
 .det dl{margin:0;padding:2px 12px 14px}
 
-/* What became of a detection: found -> sent -> judged -> the result (view.js, stepsOf). A point for each,
- * filled where somebody decided; the line to what has not come yet is dashed. Narrow: downwards. */
+/* What became of a detection: found -> sent -> judged -> the result (view.js, stepsOf). A point for each:
+ * green where it is fine, red where sheepdog stopped it, amber where it waits; "dealt with" keeps the
+ * colour of the badge (red, amber, grey). Five points when sheepdog stopped it. The line to what has not come yet is dashed. Narrow: downwards. */
 .wayb{container-type:inline-size}
-.way{--w:var(--ink);--ws:var(--ok);--ww:var(--no);--wws:var(--warn);
+.way{--w:var(--grn);--ws:var(--grnb);--ww:var(--no);--wws:var(--warn);
   list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.6fr) minmax(0,1fr);margin:0;padding:18px 12px 16px}
 .way li{position:relative;min-width:0;padding-right:14px;line-height:1.45}
 .way li::after{content:"";position:absolute;left:44px;right:4px;top:20px;border-top:2px solid var(--w);transform-origin:0 0}
@@ -255,17 +275,27 @@ a.tile:hover>.ic.nx{color:var(--ink)}
 .way li:has(+ .rec)::after{border-color:var(--line)}
 .way .nd{position:relative;display:grid;place-items:center;width:42px;height:42px;margin-bottom:9px;border:1px solid var(--w);background:var(--ws);color:var(--w)}
 .way .nd .ic{width:23px;height:23px}
-.way li:nth-child(n+3).on .nd{background:var(--w);color:var(--panel)}
 .way .now .nd{border:1px solid var(--ww);background:var(--wws);color:var(--ww)}
 .way .now .nd::after{content:"";position:absolute;inset:-1px;border:1px solid var(--ww);animation:way-wait 2s ease-out infinite}
 .way .off .nd{border:1px dashed var(--mut);background:none;color:var(--mut)}
 .way .rec .nd{border-color:var(--line);background:none;color:var(--mut)}
+.way .blk .nd{border-color:var(--red);background:var(--bad);color:var(--red)}
+.way .blk b{color:var(--red)}
 .way b{display:block;font-size:14px;font-weight:700;color:var(--fg);overflow-wrap:anywhere}
-.way li:nth-child(n+3).on b{color:var(--w)}
+.way .on b{color:var(--grn)}
+.way li:has(+ .blk)::after{border-color:var(--red)}
+.way .chk .nd{border-color:var(--ww);background:var(--wws);color:var(--ww)}
+.way .chk b{color:var(--ww)}
+.way li:has(+ .chk)::after{border-color:var(--ww)}
+.way .inf .nd{border-color:var(--mut);background:var(--line);color:var(--fg)}
+.way li:has(+ .inf)::after{border-color:var(--mut)}
 .way .off b,.way .rec b{font-weight:400;color:var(--mut)}
 .way small{display:block;font-size:12px;color:var(--mut)}
 .way .by{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin:4px 0 3px;padding:2px 8px 2px 6px;border-left:3px solid var(--w);background:var(--ws);color:var(--w);font-size:12px;font-weight:700}
 .way .by .ic{width:15px;height:15px}
+@container (min-width:560.02px){
+  .way:has(li:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr) minmax(0,1fr)}
+}
 @container (max-width:560px){
   .way{grid-template-columns:minmax(0,1fr);padding:14px 12px 4px}
   .way li{min-height:64px;padding:0 0 14px 56px}
@@ -280,7 +310,8 @@ a.tile:hover>.ic.nx{color:var(--ink)}
 .go .way li:nth-child(1)::after{animation-delay:.12s}
 .go .way li:nth-child(2){animation-delay:.2s}.go .way li:nth-child(2)::after{animation-delay:.32s}
 .go .way li:nth-child(3){animation-delay:.4s}.go .way li:nth-child(3)::after{animation-delay:.52s}
-.go .way li:nth-child(4){animation-delay:.6s}
+.go .way li:nth-child(4){animation-delay:.6s}.go .way li:nth-child(4)::after{animation-delay:.72s}
+.go .way li:nth-child(5){animation-delay:.8s}
 @keyframes way-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes way-on{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.way li,.way li::after,.way .now .nd::after{animation:none !important}}

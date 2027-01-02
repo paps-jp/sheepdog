@@ -110,6 +110,9 @@ FIELD_WORDS = Words({
     "ParentImage": N("App that launched it"), "ParentCommandLine": N("Command of the app that launched it"),
     "ParentSigner": N("Signature of the app that launched it"),
     "TargetImage": N("App it acted on"), "TargetFilename": N("File"), "TargetObject": N("Setting location"), "ImageLoaded": N("File loaded"), "ScriptBlockText": N("Script"),
+    "ScriptPath": N("File of the script"), "ScriptCut": N("Only the beginning could be read"), "ScriptStopped": N("Stopped by the antivirus"),
+    "HiddenRun": N("Longest row of characters that cannot be seen"), "HiddenChars": N("Characters that cannot be seen, in all"),
+    "Files": N("Number of files"),
     "DestinationIp": N("Address it connected to"), "DestinationHostname": N("Name it connected to"),
     "ProcessId": N("Number of the app"), "ParentProcessId": N("Number of the app that launched it"),
 })

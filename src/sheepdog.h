@@ -12,7 +12,7 @@
 #include <windows.h>
 #include <stdio.h>
 
-#define SD_VERSION "1.0.3"
+#define SD_VERSION "1.0.3.12"
 #define SD_SERVICE_NAME "sheepdog"   /* the agent's Windows service */
 #define SD_WIDE_(s) L##s
 #define SD_WIDE(s)  SD_WIDE_(s)
@@ -82,7 +82,7 @@ typedef struct {
     SdCond conds[SD_MAX_CONDS];
     int    cond_count;      /* all conds are ANDed */
     /* response (user-mode decides; kernel executes). Empty = no response. */
-    char   respond[16];              /* e.g. "kill" */
+    char   respond[16];              /* "kill"; "block" (ps_script: gatekeep.c) */
     char   respond_pid_field[SD_MAX_NAME];  /* which event field carries the pid (default "ProcessId") */
     char   ja[256];         /* what happened, in plain Japanese: shown on the PC's own page */
     char   author[192];     /* who wrote the rule, for a rule that came from somewhere else ("" = ours).
@@ -113,6 +113,7 @@ int rule_matches(const SdRule* r, const SdEvent* e);   /* 1 = match */
  * sd_match_begin names the event; then sd_match_rule for each rule of THAT set. One thread. */
 void sd_match_begin(const SdRuleSet* rs, const SdEvent* e);
 void sd_match_wide(const char* text);                  /* after sd_match_begin: the rules see this as the event's CommandLine (more of it than the event holds); NULL = the event's own */
+void sd_match_text(const char* field, const char* lower);   /* after sd_match_begin: the rules see this, in lower case already, as that field of the event; NULL = the event's own */
 int  sd_match_rule(const SdRule* r);
 
 /* ============================ sink ============================ */
@@ -166,7 +167,7 @@ int  agent_enroll(const char* server, const char* token);  /* `enroll` mode */
 /* What the person agreed to in the setup window, sent along with the next agent_enroll().
  * terms: the version of the licence (src\terms); share: "help improve detection" 1 / 0, -1 = was not asked (not one
  * person's own PC). On one's own PC the Windows user name is not sent either. */
-#define SD_TERMS_VER "2026-12-31"   /* the date in src\terms\*.txt */
+#define SD_TERMS_VER "2027-01-02"   /* the date in src\terms\*.txt */
 #define SD_TERMS_RES 211            /* sheepdog.rc: + SD_LANG_* */
 void enroll_consent(const char* terms, int share);
 
@@ -186,6 +187,7 @@ extern int g_offline;
 extern int g_uploader_quick_stop;
 int  uploader_start(void);              /* 0 if remote configured & started */
 void uploader_enqueue_json(const char* json_line);
+int  upload_alert_json(char* buf, int bufsz, const SdRule* r, const SdEvent* e, int act);   /* sd_format_alert_json and, where something was done, "act" (SD_ACT_*) */
 void uploader_stop(void);               /* final flush + join thread */
 void uploader_flush_bounded(int max_ms); /* the removal: one last try to send what is queued, waits max_ms at most */
 
@@ -200,7 +202,35 @@ typedef struct {
 void engine_on_event(const SdEvent* e, void* ctx);  /* ctx = SdEngine* */
 #define SD_INJECT_MAX 8                             /* so many such events wait at most */
 int  engine_inject(const SdEvent* e);               /* an event found elsewhere in this process: judged with the sensor's next one. 1 = taken */
+void engine_tell(const SdRule* r, SdEvent* e, int act);     /* found and answered elsewhere, from any thread: written down and sent at once */
 int  engine_waiting(void);                          /* how many wait */
+/* ...with a text longer than an event has room for: the rules see it as the event's ScriptBlockText, and
+ * what is written down of it are the places that matched (sd_script_show). `text` is copied. */
+int  engine_inject_text(const SdEvent* e, const char* text);
+
+/* scriptlook.c: what the rules are shown of a script (scripts.c gets them), and what of it is written down */
+#define SD_SCRIPT_CATEGORY "ps_script"
+#define SD_SCRIPT_FIELD    "ScriptBlockText"
+enum { SD_SCRIPT_NONE, SD_SCRIPT_TEXT, SD_SCRIPT_RUNS };
+void  sd_script_rules(const SdRuleSet* rs);         /* these are the rules now */
+int   sd_script_look(const wchar_t* s, size_t n, int cut, char** runs);     /* SD_SCRIPT_*; *runs: what runs of it, as UTF-8 in one line (free it) */
+int   sd_script_stops(const wchar_t* s, size_t n, int cut, char* id);       /* 1 = a rule with "respond = block" is about it; id: 64 bytes */
+int   sd_script_caught(const wchar_t* s, size_t n, int cut, SdRule* r, SdEvent* e);    /* the rule r->id stopped it: its words, and the places in the script it is about */
+int   sd_gate_stopped(unsigned long pid, unsigned bytes, const void* text, size_t n);     /* 1 = this script was stopped by us a moment ago, and told of (gatekeep.c) */
+void  sd_gate_end(void);                            /* gatekeep.c, the removal: PowerShell does not load our part any more */
+char* sd_script_lower(const char* text);            /* to be freed */
+void  sd_script_show(SdEvent* e, const SdRule* r, const char* runs, const char* lower);     /* e's ScriptBlockText becomes what may be written down */
+
+/* hidden.c: characters that draw nothing, as a place to hide a program in */
+#define SD_HID_RUN  32      /* so many in a row stand in no ordinary text */
+#define SD_HID_MANY 128     /* ...and so many in all, spread out, are worth a word with something that runs text */
+enum { SD_HID_VARIANT = 1, SD_HID_TAG = 2, SD_HID_FILL = 4, SD_HID_JOIN = 8, SD_HID_TURN = 16 };
+typedef struct { unsigned all, row, kinds; } SdHidden;    /* how many, the longest row, SD_HID_* */
+void sd_hidden_in(const char* text, size_t len, SdHidden* h);
+const char* sd_hidden_word(const SdHidden* h);              /* "long" / "many" / "" */
+int  sd_hidden_strip(const char* in, char* out, size_t outsz);   /* without them; 0 = there were none */
+int  sd_dash_plain(char* text);                                  /* "-" for each longer dash, in place; 0 = there were none */
+void sd_hidden_fields(SdEvent* e, const SdHidden* h);       /* says it in an event */
 
 /* ============================ sysmon source ============================ */
 typedef void (*SdEventCb)(const SdEvent* e, void* ctx);
@@ -354,12 +384,23 @@ typedef struct {
     int  share;              /* SD_SHARE_*: whether support may look at what was found here (share.c) */
     long long share_at;      /* unix time that was last asked for on this PC's page, 0 = never */
     int  share_bad;          /* ...and the server did not take it */
+    int  purpose;            /* what this PC is mainly used for (purpose.c): 1 work, 2 development, 3 administration, 0 = nobody says */
+    int  purpose_ask;        /* the person is to be asked, once */
+    int  purpose_wish;       /* what the person asked the administrators for, 0 = nothing */
+    long long purpose_at;    /* unix time it was last chosen on this PC's page, 0 = never */
+    int  purpose_bad;        /* ...and the server did not take it */
+    int  purpose_held;       /* an administrator chose what holds: the person here can only ask for another */
 } SdClientState;
 #define SD_SHARE_UNSAID 0    /* the server does not say (an older one, or it has no such thing) */
 #define SD_SHARE_NO     1
 #define SD_SHARE_YES    2
 #define SD_SHARE_ASK    3    /* one person's own PC, and that person has not been asked yet */
 int  share_to_ask(const SdClientState* st);      /* 1 = the page is to ask this person (share.c) */
+#define SD_USE_WORK  1
+#define SD_USE_DEV   2
+#define SD_USE_ADMIN 3
+int  purpose_to_ask(const SdClientState* st);    /* 1 = the page is to ask this person (purpose.c) */
+const char* purpose_dev_app(void);               /* the name of a development app on this PC, "" = none seen */
 
 void status_client_state(SdClientState* out);
 /* given to sd_popup_text as the contact's name when there is no contact: one person's own PC */
@@ -417,6 +458,9 @@ int  live_read(SdLive* out);                                    /* the page: 1 =
 #define SD_ACT_NONE   0     /* recorded (and sent to the console) */
 #define SD_ACT_KILLED 1     /* the rule asked for the program to be ended, and it was */
 #define SD_ACT_KILL_FAILED 2
+#define SD_ACT_SCRIPT 3     /* a script was kept from running, and the program that was to run it was ended (gatekeep.c) */
+#define SD_ACT_SCRIPT_ONLY 4    /* ...the script was, the program goes on */
+#define SD_ACT_STOPPED(a) ((a) == SD_ACT_KILLED || (a) == SD_ACT_SCRIPT || (a) == SD_ACT_SCRIPT_ONLY)
 #define SD_TEST_RULE_ID "sheepdog_test_detection"   /* the rule the "test detection" button of the page sets off */
 #define SD_TEST_MARK    "SHEEPDOG-TEST-DETECTION"   /* ...by starting a program with this on its command line */
 typedef struct {
@@ -429,6 +473,7 @@ typedef struct {
     char parent[320];       /* what started it, when known */
     char target[400];       /* the file, the registry key or the other program */
     char ts[40];            /* the event's own time, as the console has it ("" = written by an older version) */
+    char by[4];             /* "d" = started by a development app, "a" = a tool of an administrator (purpose_mark), "" = neither */
     char res;               /* what became of it at the console (sd_settled_mark): 0 = nothing known, else a small letter */
     long long got, judged;  /* ...when it arrived there, and when it was judged (0 = not said, not yet) */
 } SdRecent;
@@ -463,6 +508,7 @@ void recent_path(char* out, int outsz);                         /* <folder of st
 #define SD_POPUP_GAP       20       /* seconds between two notifications: what comes meanwhile is said together */
 typedef struct { unsigned long long key; long long at; } SdPopupSeen;
 typedef struct {
+    int use;                            /* what the PC is mainly used for (SD_USE_*): the tray sets it before it asks */
     SdPopupSeen seen[SD_POPUP_SEEN];    /* what was said already, and when it last happened */
     long long last_t;                   /* the newest detection looked at; -1 = none yet */
     int       last_n;                   /* ...and how many of that very second */
@@ -479,6 +525,7 @@ typedef struct {
     char before_id[64]; /*    the rule of the newest of those */
     int first;          /* 1 = the first look: what was there already is not spoken about */
 } SdPopupSay;
+void purpose_mark(const SdEvent* e, char out[4]);               /* SdRecent.by, of a detection (purpose.c) */
 void sd_popup_init(SdPopup* p);
 unsigned long long sd_popup_key(const SdRecent* r);
 int  sd_popup_pick(SdPopup* p, const SdRecent* rc, int n, long long now, SdPopupSay* out);     /* rc: newest first; 1 = say `out`, -1 = ask again soon */
@@ -650,6 +697,7 @@ typedef struct {
 void cred_start(void);                                          /* credwatch.c: which program reads the browsers' saved passwords */
 void cred_read(const char* image, unsigned long pid, const char* object, long long now_ms);   /* one reading, as Windows recorded it */
 void cred_tick(long long now_ms);                               /* now and then: what stayed small is told */
+void sd_scripts_end(void);                                              /* the removal: the trace session ends (scripts.c) */
 void cred_undo(void);                                           /* the removal: the audit entries come off again */
 void netdev_start(void);                                        /* the monitoring process: look now and then */
 
@@ -760,6 +808,8 @@ typedef struct {
     char name[400];              /* of the entry; a service's display name after it */
     char org[SD_APP_ORGSZ];      /* who signed the program */
     int  sig, org_kind;          /* SD_SIG_*, SD_APPK_* */
+    int  enabled;                /* 0 = it was switched off */
+    char command[2100];          /* what is started, as it is written there */
 } SdStartItem;
 int  autoruns_each(void (*fn)(const SdStartItem* it, void* arg), void* arg);   /* ...for a part of this process (progseen.c); how many */
 int  netdev_read(SdNetDevs* out);                               /* the page: 1 = a monitoring process is there */
@@ -773,6 +823,7 @@ void sd_trust_close(SdTrust* t);
 /* who.c - the programs a detection names, and who made them: added before it is written down and sent */
 extern volatile LONG g_who_live;                                       /* 1 = the events are of this PC, now (run_kernel) */
 void sd_who_enrich(SdEvent* e);
+int  sd_who_image(unsigned long pid, char* out, int outsz);     /* the place of the program a running process was started from; 0 = it cannot be told */
 /* ...and the whole command of the process a detection is about, where the sensor handed over only its beginning
  * (the driver: SD_STR_MAX letters). Only for a detection, read while the process still runs, at most SD_WHOLE_MAX
  * bytes: Windows itself takes no command longer than 32,767 letters. On the thread the detections are made on. */
@@ -799,6 +850,12 @@ void icons_reset(void);
 void icons_feed_start(void);                                           /* the tray */
 int  icons_feed_once(void);
 unsigned long long sd_icon_key(const char* path);
+
+/* capuse.c - which programs use the camera or the microphone, as Windows says while they do */
+#define SD_USED_CAMERA 1
+#define SD_USED_MIC    2
+int  capuse_of(const char* path, long long now, long long* at);        /* what this program used in the last 30 days (SD_USED_*), and when last */
+void capuse_feed_start(void);                                          /* the tray */
 int  sd_base64(const unsigned char* in, int len, char* out, int cap);
 int  sd_icon_b64_ok(const char* s);
 
@@ -906,10 +963,14 @@ typedef struct SdModule {
     const SdCommandKind* commands;                                  /* ends with a kind of NULL */
     const SdAskVerb* asks;                                          /* ends with a verb of NULL */
     int  (*ask_list)(const char* sid, char* out, int cap);          /* its piece of the answer to "list": "key":value[,...]; the length */
-} SdModule;
+    void (*stop)(void);                                             /* the service is stopping: what would stay in Windows without it is put right (a second or so) */
+    void (*on_rules)(const SdRuleSet* rs);                          /* these are the rules from now on (the sensor's thread): what is wanted of them is copied */
+} SdModule;      /* (many parts fill it in by order: new hooks go at the end) */
 
 const SdModule* const* sd_modules(int* n);                          /* the list, in the order the hooks are called */
 void sd_modules_start(void);
+void sd_modules_stop(void);
+void sd_modules_rules(const SdRuleSet* rs);
 void sd_modules_event(const SdEvent* e, const SdJudged* j);
 void sd_modules_alert(const SdRule* r, const SdEvent* e, int act);
 void sd_modules_heartbeat(const char* answer, const char* server, const char* key);

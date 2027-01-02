@@ -16,6 +16,9 @@ static int g_diag_calls;
 static int g_dealt_calls;
 static int g_share_calls;
 static char g_share_body[64];
+static int g_use_calls;
+static char g_use_body[64];
+static const char* g_use_answer = "{\"ok\":true,\"purpose\":\"2\",\"purpose_wish\":\"\",\"purpose_ask\":\"0\"}";
 static const char* g_share_answer = "{\"ok\":true,\"share\":\"1\"}";
 static const char* g_dealt_answer = "{\"ok\":true,\"n\":\"3\"}";
 static const char* g_updates_answer;    /* what a PC used without registering is answered */
@@ -60,6 +63,13 @@ int http_request_json(const char* method, const char* url, const char* bearer,
         snprintf(g_share_body, sizeof g_share_body, "%s", body);
         if (g_srv == SRV_REFUSE_ALL) { *out_status = 403; snprintf(resp, resp_sz, "{\"detail\":\"not for this PC\"}"); return 0; }
         *out_status = 200; snprintf(resp, resp_sz, "%s", g_share_answer);
+        return 0;
+    }
+    if (body && strstr(url, "/api/v1/purpose")) {
+        g_use_calls++;
+        snprintf(g_use_body, sizeof g_use_body, "%s", body);
+        if (g_srv == SRV_REFUSE_ALL) { *out_status = 403; snprintf(resp, resp_sz, "{\"detail\":\"not for this PC\"}"); return 0; }
+        *out_status = 200; snprintf(resp, resp_sz, "%s", g_use_answer);
         return 0;
     }
     if (body && strstr(url, "/api/v1/dealt")) {
@@ -147,6 +157,23 @@ int main(int argc, char** argv) {
     sd_copy(g_key, sizeof g_key, "k");
     locks_init();
     g_uploader_on = 1;
+
+    {   /* what was done about the program goes with the alert; nothing was done = nothing is said */
+        static SdRule ar; static SdEvent ae; static char aj[SD_ALERT_JSON_MAX], as[SD_ALERT_JSON_MAX];
+        int n;
+        memset(&ar, 0, sizeof ar); memset(&ae, 0, sizeof ae);
+        sd_copy(ar.id, sizeof ar.id, "r"); ae.field_count = 1;
+        sd_copy(ae.fields[0].name, sizeof ae.fields[0].name, "Image"); sd_copy(ae.fields[0].value, sizeof ae.fields[0].value, "C:\\x.exe");
+        sd_format_alert_json(as, sizeof as, &ar, &ae);
+        n = upload_alert_json(aj, sizeof aj, &ar, &ae, SD_ACT_NONE);
+        CHECK(strcmp(aj, as) == 0 && n == (int)strlen(aj), "nothing was done about it: the alert is as before");
+        n = upload_alert_json(aj, sizeof aj, &ar, &ae, SD_ACT_KILLED);
+        CHECK(n == (int)strlen(aj) && n > 11 && strcmp(aj + n - 11, "\"},\"act\":1}") == 0, "it was ended: the alert says so (%s)", aj);
+        upload_alert_json(aj, sizeof aj, &ar, &ae, SD_ACT_KILL_FAILED);
+        CHECK(strstr(aj, "},\"act\":2}") != NULL, "...and when it could not be");
+        upload_alert_json(aj, 700, &ar, &ae, SD_ACT_KILLED);
+        CHECK(strlen(aj) < 700, "never past the end of the room there is");
+    }
 
     reset(SRV_OK); fill(1, 3, NULL);
     r = flush_once();
@@ -401,7 +428,7 @@ int main(int argc, char** argv) {
         g_heartbeat_answer = answer;
         heartbeat();
         sd_settled_mark(one, 1);
-        CHECK(strstr(g_heartbeat_body, "\"settled\":2") != NULL && path[0] && one[0].res == 'i',
+        CHECK(strstr(g_heartbeat_body, "\"settled\":3") != NULL && path[0] && one[0].res == 'i',
               "the heartbeat asks what became of this PC's detections, and the page finds the answer (%s)", g_heartbeat_body);
         /* as many as the list holds: the answer is read to its end */
         for (i = 0; i < SD_RECENT_MAX - 1; i++) len += snprintf(many + len, sizeof many - len, "a%016x.69523a1e.69523a20 ", 0x1000 + i);
@@ -636,6 +663,53 @@ int main(int argc, char** argv) {
         status_setv("solo", "", "share", "", "share_at", "", "share_bad", "", NULL);
     }
 
+    {   /* ---- what this PC is mainly used for, chosen on its own page (purpose.c) ---- */
+        SdClientState st;
+        const char* what = NULL;
+        const SdAskVerb* v = sd_modules_ask("purpose 2", &what);
+        char why[200];
+        SdAsk a;
+        int k;
+        a.what = "2"; a.token = NULL; a.sid = "S-1-5-21-1";
+        CHECK(v && v->how == SD_ASK_DO && strcmp(what, "2") == 0, "the page's request reaches the part that tells the server");
+        if (v) {
+            g_srv = SRV_OK; g_use_calls = 0;
+            status_setv("local", "", "purpose", "", NULL);
+            CHECK(v->run(&a, why, sizeof why) != 0 && g_use_calls == 0, "a server that has no such thing: not now (%s)", why);
+            g_heartbeat_answer = "{\"ok\":true,\"contact_name\":\"\",\"contact_phone\":\"\",\"solo\":\"1\",\"purpose\":\"1\",\"purpose_wish\":\"\",\"purpose_ask\":\"1\"}";
+            heartbeat(); status_client_state(&st);
+            CHECK(st.purpose == SD_USE_WORK && st.purpose_ask && !st.purpose_wish && st.purpose_at == 0, "the server says what holds, and that the person has not been asked");
+            g_heartbeat_answer = "{\"ok\":true,\"contact_name\":\"\",\"contact_phone\":\"\",\"purpose\":\"7\",\"purpose_ask\":\"1\"}";
+            heartbeat(); status_client_state(&st);
+            CHECK(st.purpose == 0 && !st.purpose_ask, "a word that is none of the three is taken for nothing said");
+            g_heartbeat_answer = "{\"ok\":true,\"contact_name\":\"\",\"contact_phone\":\"\",\"purpose\":\"1\",\"purpose_wish\":\"3\",\"purpose_ask\":\"0\",\"purpose_held\":\"1\"}";
+            heartbeat(); status_client_state(&st);
+            CHECK(st.purpose == SD_USE_WORK && st.purpose_wish == SD_USE_ADMIN && !st.purpose_ask && st.purpose_held, "an administrator chose: what holds, and what was asked for");
+            a.what = "4"; CHECK(v->run(&a, why, sizeof why) != 0 && g_use_calls == 0, "a fourth choice: refused");
+            g_srv = SRV_REFUSE_ALL; a.what = "2";
+            CHECK(v->run(&a, why, sizeof why) == 0, "on its way (%s)", why);
+            for (k = 0; k < 100; k++) { status_client_state(&st); if (st.purpose_at) break; Sleep(20); }
+            CHECK(g_use_calls == 1 && strcmp(g_use_body, "{\"use\":\"2\"}") == 0 && st.purpose_bad && st.purpose == SD_USE_WORK, "a server that refuses: what held still holds, and the page is told");
+            Sleep(100);
+            status_setv("purpose_at", "", NULL);
+            g_srv = SRV_OK;
+            CHECK(v->run(&a, why, sizeof why) == 0, "asked again");
+            for (k = 0; k < 100; k++) { status_client_state(&st); if (st.purpose_at) break; Sleep(20); }
+            CHECK(g_use_calls == 2 && !st.purpose_bad && st.purpose == SD_USE_DEV && !st.purpose_wish && !st.purpose_held, "the server took it: it holds");
+            heartbeat(); status_client_state(&st);
+            CHECK(st.purpose == SD_USE_DEV, "a heartbeat that was asked before that does not undo it on the page");
+            g_heartbeat_answer = NULL;
+            /* used without registering: nobody is asked, it is kept here */
+            status_setv("local", "1", "purpose", "", "purpose_at", "", NULL);
+            a.what = "0"; CHECK(v->run(&a, why, sizeof why) == 0, "\"not now\"");
+            status_client_state(&st);
+            CHECK(g_use_calls == 2 && st.purpose == SD_USE_WORK && st.purpose_at > 0, "...is an answer: everyday work, and nothing was sent");
+            a.what = "3"; CHECK(v->run(&a, why, sizeof why) == 0, "chosen"); status_client_state(&st);
+            CHECK(g_use_calls == 2 && st.purpose == SD_USE_ADMIN, "...and kept on this PC");
+        }
+        status_setv("local", "", "solo", "", "purpose", "", "purpose_ask", "", "purpose_wish", "", "purpose_held", "", "purpose_at", "", "purpose_bad", "", NULL);
+    }
+
     {   /* which machine this is: said in the heartbeat, as two hashes and nothing else */
         char hw[SD_DEVICE_ID_LEN + 1], os_id[SD_DEVICE_ID_LEN + 1], hw2[SD_DEVICE_ID_LEN + 1], want[120];
         unsigned char uuid[16];
@@ -669,7 +743,7 @@ int main(int argc, char** argv) {
               hw[0] ? "one" : "none", os_id[0] ? "one" : "none");
         g_srv = SRV_OK; g_heartbeat_body[0] = 0;
         heartbeat();
-        snprintf(want, sizeof want, ",\"hw\":\"%s\",\"os_id\":\"%s\",\"netpolicy\":1,\"settled\":2}", hw, os_id);
+        snprintf(want, sizeof want, ",\"hw\":\"%s\",\"os_id\":\"%s\",\"netpolicy\":1,\"settled\":3,\"gate\":1}", hw, os_id);
         CHECK(strstr(g_heartbeat_body, want) && g_heartbeat_body[strlen(g_heartbeat_body) - 1] == '}',
               "the heartbeat says which machine it comes from");
     }

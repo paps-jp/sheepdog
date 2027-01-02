@@ -156,7 +156,7 @@ test('what became of a detection at the admin page', () => {
   const set = (codes) => { const c = JSON.parse(JSON.stringify(s)); codes.forEach((x, i) => { if (x) { c.recent[i].res = x; c.recent[i].got = c.recent[i].t + 4; c.recent[i].judged = c.recent[i].t + 52; } }); return c; };
   let v = V.view(set(['o', '', 'i', 'b', 'h']));
   assert.deepEqual(v.hist.map((d) => [d.badge.cls, d.badge.text]),
-    [['fine', '問題なし (自動)'], ['tst', 'テスト'], ['fine', '問題なし (AI)'], ['fine', '問題なし (担当者)'], ['fine', '対応済み (担当者)']]);
+    [['fine', '問題なし (自動)'], ['tst', 'テスト'], ['fine', '問題なし (AI)'], ['fine', '問題なし (担当者)'], ['blkx', '対応済み (担当者)']]);
   assert.deepEqual(v.log.sus.map((r) => r.badge.text), v.hist.map((d) => d.badge.text), 'the list of the log says the same');
   assert.deepEqual([v.home.tiles[3].value, v.log.tabs.sus.hi], ['重要 0 件', false], 'an important one that is settled is not counted as one that waits');
   /* a test detection stays a test; a letter this page does not know changes nothing */
@@ -193,7 +193,7 @@ test('the steps of a detection: found, sent, judged, the result, and by whose wo
   Object.keys(by).forEach((c) => { assert.deepEqual(line(c), ['検出', '送信', '自動で照合', '問題なし']); assert.equal(at(c)[2].by.text, by[c]); });
   assert.equal(at('i')[2].by, null);
   /* nobody has settled it yet */
-  assert.deepEqual([line('w'), st('w')], [['検出', '送信', '確認待ち', '結果はまだです'], 'on on now off']);
+  assert.deepEqual([line('w'), st('w'), at('w')[2].sub], [['検出', '送信', '確認待ち', '結果はまだです'], 'on on now off', ['担当者が決めます']]);
   assert.deepEqual([line('r'), st('r')], [['検出', '送信', 'AI が確認中', '結果はまだです'], 'on on now off']);
   assert.deepEqual([line('c'), st('c'), at('c')[3].sub], [['検出', '送信', 'AI が確認', '結果はまだです'], 'on on on now', ['担当者が決めます']]);
   assert.deepEqual([line('n'), st('n')], [['検出', '送信', '判定は不要', '記録のみ'], 'on on rec rec']);
@@ -204,6 +204,65 @@ test('the steps of a detection: found, sent, judged, the result, and by whose wo
   assert.deepEqual(at('', { way: 1, t: s.server_ok + 5, id: 'user_stop' }), [], 'what the person stopped here stays on this PC');
   /* an answer without the times (a console of before) */
   assert.deepEqual(at('b', { got: 0, judged: 0 }).map((k) => k.sub.length), [2, 1, 0, 0]);
+});
+
+test('a block by sheepdog is its own step, right after "found"', () => {
+  const s = sample('attention');
+  const at = (i, c) => { const x = JSON.parse(JSON.stringify(s)); Object.assign(x.recent[i], { res: c, got: x.recent[i].t + 4, judged: x.recent[i].t + 52 }); return V.view(x).hist[i].steps; };
+  /* recent[3] was stopped (act 1), recent[4] could not be (act 2) */
+  assert.deepEqual(at(3, 'b').map((k) => k.head), ['検出', 'ブロック', '送信', '担当者が確認', '問題なし']);
+  assert.equal(at(3, 'b')[1].st, 'blk');
+  assert.deepEqual(at(4, 'b').map((k) => k.head), ['検出', '失敗', '送信', '担当者が確認', '問題なし']);
+  assert.equal(at(4, 'b')[1].st, 'blk');
+  /* it was known to be bad from the start: found and sent are red as well, whatever is said of it later */
+  for (const i of [3, 4]) {
+    assert.deepEqual(at(i, 'b').map((k) => k.st), ['blk', 'blk', 'blk', 'on', 'on']);
+    assert.deepEqual(at(i, 'w').map((k) => k.st), ['blk', 'blk', 'blk', 'now', 'off']);
+  }
+  assert.deepEqual(at(0, 'w').map((k) => k.st), ['on', 'on', 'now', 'off'], 'only recorded: the calm colour');
+  /* one sheepdog only recorded (act 0) keeps the four steps */
+  assert.deepEqual(at(0, 'b').map((k) => k.head), ['検出', '送信', '担当者が確認', '問題なし']);
+});
+
+test('a script that was stopped before it ran is a block of its own', () => {
+  const s = sample('attention');
+  const at = (act, more) => { const x = JSON.parse(JSON.stringify(s)); Object.assign(x.recent[0], { act, level: 'high', got: x.recent[0].t + 4, judged: x.recent[0].t + 52 }, more); return V.view(x).hist[0]; };
+  for (const [act, sub] of [[3, '動く前に'], [4, 'スクリプトだけ']]) {
+    const d = at(act, { res: 'w' });
+    assert.deepEqual([d.badge.cls, d.steps[1].head, d.steps[1].sub[0], d.steps[1].st], ['blk', 'ブロック', sub, 'blk']);
+    assert.deepEqual(d.steps.map((k) => k.st), ['blk', 'blk', 'blk', 'now', 'off']);
+    assert.equal(at(act, { res: 'i' }).badge.text, '対応済み (AI)', 'not "no problem" on the word of the AI');
+  }
+  assert.notDeepEqual(at(3, { res: 'w' }), at(4, { res: 'w' }), 'whether the app was closed is said');
+});
+
+test('"dealt with" has the colour of the badge, in the steps as well', () => {
+  const s = sample('attention');
+  const at = (more) => { const x = JSON.parse(JSON.stringify(s)); Object.assign(x.recent[0], { act: 0, got: x.recent[0].t + 4, judged: x.recent[0].t + 52 }, more); const d = V.view(x).hist[0]; return [d.badge.cls, d.steps[d.steps.length - 1].st]; };
+  for (const res of ['h', 'u']) {
+    assert.deepEqual(at({ res, act: 1, level: 'medium' }), ['blk', 'blk']);
+    assert.deepEqual(at({ res, act: 2, level: 'medium' }), ['blkx', 'blk']);
+    assert.deepEqual(at({ res, level: 'high' }), ['hi', 'blk']);
+    assert.deepEqual(at({ res, level: 'medium' }), ['mid', 'chk']);
+    assert.deepEqual(at({ res, level: 'low' }), ['lo', 'inf']);
+  }
+  /* stopped by sheepdog: not "no problem" on the word of the AI or of the comparing, only on a person's */
+  const words = (more) => { const x = JSON.parse(JSON.stringify(s)); Object.assign(x.recent[0], { got: x.recent[0].t + 4, judged: x.recent[0].t + 52, level: 'high' }, more); const d = V.view(x).hist[0]; return [d.badge.text, d.badge.cls, d.steps[d.steps.length - 1].head, d.steps[d.steps.length - 1].st]; };
+  assert.deepEqual(words({ res: 'i', act: 1 }), ['対応済み (AI)', 'blk', '対応済み', 'on']);
+  for (const res of 'aqpkmos') assert.deepEqual(words({ res, act: 1 }), ['対応済み (自動)', 'blk', '対応済み', 'on']);
+  const end = (more) => { const x = JSON.parse(JSON.stringify(s)); Object.assign(x.recent[0], { act: 1, got: x.recent[0].t + 4, judged: x.recent[0].t + 52 }, more); return V.view(x).hist[0].steps[4].sub; };
+  assert.equal(end({ res: 'i' })[0], '危険は見つかりませんでした', 'not by the colour alone');
+  assert.equal(end({ res: 'h' }).length, 1);
+  assert.deepEqual(words({ res: 'b', act: 1 }), ['問題なし (担当者)', 'fine', '問題なし', 'on']);
+  assert.deepEqual(words({ res: 'i', act: 0 }), ['問題なし (AI)', 'fine', '問題なし', 'on']);
+  assert.deepEqual(words({ res: 'i', act: 2 }), ['問題なし (AI)', 'fine', '問題なし', 'on'], 'it could not be stopped: nothing was done about it');
+  /* ended by the AI, and not as an ordinary operation: never "no problem" */
+  for (const act of [0, 1]) assert.deepEqual(words({ res: 'e', act }), ['対応済み (AI)', act ? 'blk' : 'hi', '対応済み', 'on']);
+  assert.deepEqual(words({ res: 'd', act: 1 }), ['対応済み (AI)', 'blk', '対応済み', 'blk']);
+  assert.equal(end({ res: 'e' })[0], 'はっきりした危険は見つかりませんでした');
+  assert.equal(end({ res: 'd' })[0], '危険と判断、停止済み');
+  /* "no problem" is the calm colour, whatever it was */
+  assert.deepEqual(at({ res: 'b', level: 'high' }), ['fine', 'on']);
 });
 
 test('something was found', () => {
@@ -372,8 +431,8 @@ test('how the watching is doing', () => {
 
 test('the admin link is a link only to a web address', () => {
   const link = (server) => { const r = V.view(ok({ server })).about.rows.find((x) => x[0] === '管理者向け'); return r ? r[1][0].a : null; };
-  assert.equal(link('https://sheepdog.example.test'), 'https://sheepdog.example.test');
-  assert.equal(link('http://127.0.0.1:8099'), 'http://127.0.0.1:8099');
+  assert.equal(link('https://sheepdog.example.test'), 'https://sheepdog.example.test/lang/ja?next=%2F');
+  assert.equal(link('http://127.0.0.1:8099'), 'http://127.0.0.1:8099/lang/ja?next=%2F');
   assert.equal(link('javascript:alert(1)'), null);
   assert.equal(link('data:text/html,x'), null);
   assert.equal(link(' https://x'), null);
@@ -1007,15 +1066,31 @@ test('alone: every sentence of ours that names a contact has its other wording',
   }
 });
 
+test('every way to the console opens it in the language the page is read in', () => {
+  const outs = (x, got) => { if (x && typeof x === 'object') for (const k of Object.keys(x)) { if (typeof x[k] === 'string' && x[k].startsWith('https://sheepdog.example.test')) got.push(x[k]); else outs(x[k], got); } return got; };
+  try {
+    for (const code of ['ja', 'en', 'ko']) {
+      V.lang(code);
+      const all = outs(V.view(Object.assign(sample('solo'), { server: 'https://sheepdog.example.test/' }), {}), []);
+      assert.ok(all.length >= 4, String(all.length));
+      for (const a of all) {
+        const u = new URL(a);
+        assert.equal(u.pathname, '/lang/' + code, a);
+        assert.ok(['/', '/settings?s=plan'].includes(u.searchParams.get('next')), a);
+      }
+    }
+  } finally { V.lang('ja'); }
+});
+
 test('alone: the home page sends the person to the console, and says what the plan would add', () => {
   const v = V.view(sample('solo'), {});
   const st = text(v.home.state.text);
   assert.equal(v.home.state.big, '不審な動きを見つけました');
   assert.ok(st.includes('管理画面に記録を送りました') && st.includes('管理画面で対応済みにすると消えます') && !st.includes('連絡があるまで'), st);
-  assert.deepEqual(v.home.state.text.filter((p) => p.a && /^https:/.test(p.a)).map((p) => [p.a, p.t]), [['https://sheepdog.example.test', '管理画面']]);
+  assert.deepEqual(v.home.state.text.filter((p) => p.a && /^https:/.test(p.a)).map((p) => [p.a, p.t]), [['https://sheepdog.example.test/lang/ja?next=%2F', '管理画面']]);
   assert.equal(v.home.contact, null);
   assert.equal(v.home.notice, null);
-  assert.equal(v.home.invite.link.a, 'https://sheepdog.example.test/settings?s=plan');
+  assert.equal(v.home.invite.link.a, 'https://sheepdog.example.test/lang/ja?next=%2Fsettings%3Fs%3Dplan');
   assert.equal(v.home.invite.title, 'AI による分析は、現在利用できません (無料プラン)');
   assert.ok(v.home.invite.text.includes('標準プランなら、AI が分析し、問題のない操作は自動で対応済みにします。'));
   /* what the plan adds, not a threat: the watching is the same without it */
@@ -1025,7 +1100,7 @@ test('alone: the home page sends the person to the console, and says what the pl
   const ai = v.home.tiles[4];
   assert.equal(v.home.tiles.length, 5);
   assert.deepEqual([ai.ic, ai.ok, ai.off, ai.tag, ai.name, ai.value, ai.more, ai.href, ai.go, ai.to],
-    ['ai', false, true, '無料プラン', 'AI による分析', '使っていません', '不審な動きは手動で確認してください', 'https://sheepdog.example.test/settings?s=plan', '標準プランを見る', undefined]);
+    ['ai', false, true, '無料プラン', 'AI による分析', '使っていません', '不審な動きは手動で確認してください', 'https://sheepdog.example.test/lang/ja?next=%2Fsettings%3Fs%3Dplan', '標準プランを見る', undefined]);
   /* nothing is waiting: the same tile */
   const calm = V.view(Object.assign(sample('ok'), { solo: 1, ai_invite: 1 }), {}).home.tiles;
   assert.deepEqual([calm.length, calm[4].off, calm[4].value], [5, true, '使っていません']);
@@ -1167,4 +1242,59 @@ test('without registering: what was found is dealt with here, and nothing is sai
   /* registered since: the page speaks of the console again */
   assert.ok(words(V.view(sample('solo'), {})).includes('管理画面'));
   assert.equal(V.view(sample('solo'), {}).home.reg, null);
+});
+
+/* ---- what this PC is mainly used for (src/purpose.c) ---- */
+test('the main use: one person alone is asked on the home, after the question about helping, and may put it off', () => {
+  const s = sample('solo'), now = s.now;
+  assert.equal(V.view(s, {}).home.use, null, 'one question at a time: helping comes first');
+  const q = Object.assign({}, s, { share: '0' });
+  let b = V.view(q, {}).home.use;
+  assert.equal(b.title, 'このパソコンは、主に何に使いますか?');
+  assert.deepEqual(b.cards.map((c) => [c.use, c.ic, c.name, c.on]), [['1', 'doc', '通常の業務', false], ['2', 'code', '開発・制作', false], ['3', 'tool', 'システム管理', false]]);
+  assert.equal(b.skip, 'あとで決める');
+  assert.match(b.tip, /Git が入っています/);
+  assert.match(b.lead, /「重要」のお知らせは、どれを選んでも同じように届きます。/);
+  assert.equal(V.view(Object.assign({}, q, { dev_app: '' }), {}).home.use.tip, '', 'no development app: nothing is suggested');
+  b = V.view(q, { useAt: now - 2 }).home.use;
+  assert.ok(b.disabled && /設定しています/.test(b.msg));
+  assert.ok(V.view(q, { useAt: now - 60 }).home.use.cls === 'ng' && V.view(q, { useErr: true }).home.use.cls === 'ng', 'no answer: said, and still asked');
+  assert.equal(V.view(Object.assign({}, q, { purpose_at: now - 1, purpose_bad: 1 }), { useAt: now - 2 }).home.use.cls, 'ng', 'not taken');
+  const done = Object.assign({}, q, { purpose: '2', purpose_ask: 0, purpose_at: now - 1 });
+  b = V.view(done, { useAt: now - 2 }).home.use;
+  assert.ok(b.short && b.msg === '「開発・制作」にしました。', b.msg);
+  assert.equal(V.view(done, {}).home.use, null, 'answered: the home does not go on about it');
+  b = V.view(done, {}).about.use;
+  assert.deepEqual(b.cards.map((c) => c.on), [false, true, false]);
+  assert.ok(!b.skip && !b.tip);
+  for (const k of ['stopped', 'isolated', 'not_enrolled']) assert.equal(V.view(Object.assign({}, q, { kind: k }), {}).home.use, null, k);
+});
+test('the main use: used without registering, and in an organization, it is asked too', () => {
+  const l = sample('local');
+  assert.ok(V.view(l, {}).home.use && V.view(l, {}).about.use, 'no server is needed for it');
+  assert.equal(V.view(Object.assign({}, l, { purpose: '1', purpose_ask: 0 }), {}).home.use, null);
+  const o = sample('ok'), now = o.now;
+  assert.equal(V.view(o, {}).home.use, null, 'answered');
+  let b = V.view(Object.assign({}, o, { purpose_ask: 1 }), {}).home.use;
+  assert.ok(b.skip && /担当者も変更できます。/.test(b.note) && /くわしい情報/.test(b.note));
+  b = V.view(Object.assign({}, o, { purpose: '2', purpose_at: now - 1 }), { useAt: now - 2 });
+  assert.equal(b.home.use.msg, '「開発・制作」にしました。');
+  assert.ok(b.about.use.cards[1].on && b.about.use.msg === '保存しました。' && b.about.use.note === '担当者も変更できます。');
+  assert.equal(V.view(sample('solo'), {}).about.use.note, '', 'one person alone has no administrator to speak of');
+  for (const x of ['', undefined, '9']) assert.equal(V.view(Object.assign(sample('ok'), { purpose: x }), {}).about.use, null, 'a server without it: nothing');
+});
+test('the main use: once an administrator chose, the person can only ask for another', () => {
+  const o = Object.assign(sample('ok'), { purpose_held: 1 }), now = o.now;
+  assert.equal(V.view(Object.assign({}, o, { purpose_ask: 1 }), {}).home.use, null, 'not asked');
+  let b = V.view(o, {}).about.use;
+  assert.ok(/担当者に希望が伝わります/.test(b.note) && b.cards[0].on && b.cards[0].tag === 'いまの設定');
+  const w = Object.assign({}, o, { purpose_wish: '2', purpose_at: now - 1 });
+  b = V.view(w, { useAt: now - 2 }).about.use;
+  assert.ok(b.cards[0].on && !b.cards[1].on && b.cards[1].tag === '希望を伝えました' && !b.tip && /希望が伝わりました/.test(b.msg));
+  assert.match(V.view(w, { useAt: now - 2 }).home.use.msg, /希望が伝わりました/, 'chosen by an administrator while the question was open: not said to hold');
+});
+test('a notice that went by the main use says so', () => {
+  const s = sample('settled'), r = Object.assign({}, s.recent[0], { res: 's', got: s.now - 50, judged: s.now - 50 });
+  const h = V.view(Object.assign({}, s, { recent: [r] }), {}).hist[0];
+  assert.match(JSON.stringify(h), /元の判断: このパソコンの主な使い方/);
 });

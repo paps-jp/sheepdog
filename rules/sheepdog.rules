@@ -1,5 +1,5 @@
 # sheepdog baseline rules (v1)
-# rules-version: 2026.12.30.4
+# rules-version: 2027.01.02.4
 #   (year.month.day.issue of the day. Raise it whenever a rule changes: PCs take a rules pack
 #    only when its version is higher than the one they have. scripts\make-rules-pack.ps1 reads it.)
 #
@@ -37,6 +37,39 @@
 #     adds when it starts (src\ksource.c SD_OFFICE_REG_KEYS). A rule about any other key never
 #     sees an event from it: add the place there first.
 #   - network_connection comes from Sysmon only.
+#   - A command that holds the words is not yet the deed: a file written by a shell, a search, the
+#     text of a commit hold them too. A rule that goes by the command alone leaves out the programs
+#     that only hand words on (TEXT below). None of those can do the thing itself: what it starts is
+#     a program of its own, with an event of its own, and that one is matched. PowerShell and cmd are
+#     not left out (PowerShell does these things without starting anything, both can ask another PC
+#     to), nor is anything unknown.
+#       TEXT = \bash.exe \sh.exe \wsl.exe \grep.exe \rg.exe \findstr.exe \sed.exe \awk.exe \gawk.exe
+#              \cat.exe \echo.exe \git.exe
+#     Somebody can give their own program one of these names, as with every rule that goes by a
+#     name; what then opens LSASS is still seen by proc_lsass_access.
+#   - hidden_text: a file that was just written holds characters that cannot be seen (src/hidden.c,
+#     agent 1.0.3.3 on). Fields: Image (who wrote it), TargetFilename, Hidden (long: 32 or more in a
+#     row / many: 128 or more in all), HiddenRun, HiddenChars, HiddenKind, RunsText (yes / no). A
+#     process_creation has the Hidden fields too when its command holds as many. A rule on a command
+#     need not mind such characters: it is asked about the command without them as well,
+#     and with "-" for each of the longer dashes that PowerShell takes for one (agent 1.0.3.9 on).
+#   - ps_script: a PowerShell script just before it runs (src/scripts.c; an agent before that never
+#     raises it). Fields: ScriptBlockText, ScriptPath (its file, where it has one), ScriptCut (yes =
+#     only its beginning is known), ScriptStopped (yes = the antivirus stopped it), Image, ProcessId.
+#     ScriptBlockText is what of the script runs and what it hands to something, in one line, with
+#     one space where there were several and a space at both ends; comments and text that is only
+#     written are not in it. At least one "match" has to be ScriptBlockText|contains: the scripts
+#     are sifted by these words first. Any program can claim to have run a script: no
+#     "respond = kill" here. "respond = block" (src/gatekeep.c): such a script is not to run at all. Every
+#     condition has to be about ScriptBlockText then. Only for what ordinary work never does; so far the
+#     agent counts these and lets them run.
+#   - mass_file_change: one program gave many documents a new name within five minutes (src/manyfiles.c;
+#     an agent before that never raises it). Fields: Image, ProcessId, Signer, Files (how many),
+#     TargetFilename (the first folder and the ending, C:\...\*.k7q; never a document's name),
+#     Ending (unfamiliar / familiar: a packer's or a backup's), Originals (gone: ten documents or more
+#     are no longer there and what came in their place looks encrypted / unseen: twenty or more, no proof /
+#     remote: the same on a disk of another computer), Way (renamed / made / both), Doer (unsigned / tool /
+#     signed / hand).
 #   - driver_load: the kernel sensor (1.1.0.0 on) gives the file as \SystemRoot\..., \??\C:\...
 #     or \Device\HarddiskVolumeN\..., Sysmon as C:\... . The only fields both have are
 #     ImageLoaded; the kernel sensor adds SignatureLevel (a number, not yet used by a rule).
@@ -143,6 +176,18 @@ or       = disableioavprotection
 or       = disablebehaviormonitoring
 or       = disablescriptscanning
 or       = disableblockatfirstseen
+matchnot = Image|endswith \bash.exe
+or       = \sh.exe
+or       = \wsl.exe
+or       = \grep.exe
+or       = \rg.exe
+or       = \findstr.exe
+or       = \sed.exe
+or       = \awk.exe
+or       = \gawk.exe
+or       = \cat.exe
+or       = \echo.exe
+or       = \git.exe
 
 [rule]
 title    = Defender exclusion added from the command line
@@ -153,6 +198,18 @@ ja       = Windows のウイルス対策に「調べない場所」が足され�
 do       = ソフトの導入で足されることもあります。足された場所に心当たりがあるか確かめてください。
 match    = CommandLine|contains add-mppreference
 match    = CommandLine|contains exclusion
+matchnot = Image|endswith \bash.exe
+or       = \sh.exe
+or       = \wsl.exe
+or       = \grep.exe
+or       = \rg.exe
+or       = \findstr.exe
+or       = \sed.exe
+or       = \awk.exe
+or       = \gawk.exe
+or       = \cat.exe
+or       = \echo.exe
+or       = \git.exe
 
 # ============================================================ documents, mail, browser
 
@@ -161,6 +218,7 @@ title    = Office application started a command shell or script
 id       = office_child_shell
 level    = high
 category = process_creation
+respond  = kill
 ja       = Word や Excel などが、命令を実行するアプリを起動しました
 do       = 開いた文書やメールの添付に仕掛けがあるおそれがあります。その文書を閉じ、担当者に知らせてください。
 match    = ParentImage|endswith \winword.exe
@@ -186,6 +244,7 @@ title    = Office application started a Windows tool that fetches, builds or sch
 id       = office_child_tool
 level    = high
 category = process_creation
+respond  = kill
 ja       = Word や Excel などが、ふだんは使わない Windows の道具を起動しました
 do       = 開いた文書やメールの添付に仕掛けがあるおそれがあります。その文書を閉じ、担当者に知らせてください。
 match    = ParentImage|endswith \winword.exe
@@ -534,6 +593,18 @@ match    = CommandLine|contains win32_shadowcopy
 match    = CommandLine|contains delete
 or       = remove-wmiobject
 or       = remove-ciminstance
+matchnot = Image|endswith \bash.exe
+or       = \sh.exe
+or       = \wsl.exe
+or       = \grep.exe
+or       = \rg.exe
+or       = \findstr.exe
+or       = \sed.exe
+or       = \awk.exe
+or       = \gawk.exe
+or       = \cat.exe
+or       = \echo.exe
+or       = \git.exe
 
 [rule]
 title    = Windows backup catalog deleted
@@ -619,6 +690,67 @@ or       = !!!read_me
 or       = decrypt-files
 or       = how_to_restore
 
+# The endings and notes above are those of known ones. These go by what is done to the files instead
+# (mass_file_change, src/manyfiles.c), whatever the ending. Only what has proof is "high"; a tool
+# for encrypting that an organisation uses is signed, and is "medium".
+
+[rule]
+title    = Many documents replaced by scrambled files with an unfamiliar ending
+id       = ransom_files_locked
+level    = high
+category = mass_file_change
+ja       = たくさんの文書が、見慣れない名前の読めないファイルに置き換えられています
+do       = ファイルを暗号化するウイルスのおそれがあります。すぐにパソコンをネットワークから切り離してください。電源は切らないでください。
+match    = Originals gone
+match    = Ending unfamiliar
+match    = Doer unsigned
+or       = tool
+
+[rule]
+title    = Many documents replaced by scrambled files with an unfamiliar ending, by a signed program
+id       = ransom_files_locked_signed
+level    = medium
+category = mass_file_change
+ja       = 署名のあるアプリが、たくさんの文書を、見慣れない名前の読めないファイルに置き換えました
+do       = ファイルを暗号化するアプリを使っているなら、ふつうの動きです。心当たりがなければ、パソコンをネットワークから切り離し、担当者に知らせてください。
+match    = Originals gone
+match    = Ending unfamiliar
+match    = Doer signed
+or       = hand
+
+[rule]
+title    = Many documents on another computer given an unfamiliar ending
+id       = ransom_files_remote
+level    = medium
+category = mass_file_change
+ja       = 共有フォルダーにあるたくさんの文書に、見慣れない名前が付けられました
+do       = 共有フォルダーの文書が開けるかを確かめてください。開けなければ、パソコンをネットワークから切り離し、担当者に知らせてください。
+match    = Originals remote
+match    = Doer unsigned
+or       = tool
+
+[rule]
+title    = Many files with the same unfamiliar ending in a short time
+id       = ransom_files_unproven
+level    = low
+category = mass_file_change
+ja       = 見慣れない名前のファイルが、短い時間にたくさん作られました
+do       = 記録だけです。文書が開けなくなっていたら、パソコンをネットワークから切り離し、担当者に知らせてください。
+match    = Originals unseen
+match    = Ending unfamiliar
+match    = Doer unsigned
+or       = tool
+
+[rule]
+title    = Many documents packed or encrypted, and the documents deleted
+id       = many_files_packed
+level    = low
+category = mass_file_change
+ja       = たくさんの文書が圧縮または暗号化され、元の文書が無くなりました
+do       = 記録だけです。自分で圧縮や暗号化をした覚えがなければ、担当者に知らせてください。
+match    = Originals gone
+match    = Ending familiar
+
 # ============================================================ credentials
 
 [rule]
@@ -631,6 +763,18 @@ do       = すぐにパソコンをネットワークから切り離してくだ
 match    = CommandLine|contains comsvcs
 match    = CommandLine|contains minidump
 or       = #24
+matchnot = Image|endswith \bash.exe
+or       = \sh.exe
+or       = \wsl.exe
+or       = \grep.exe
+or       = \rg.exe
+or       = \findstr.exe
+or       = \sed.exe
+or       = \awk.exe
+or       = \gawk.exe
+or       = \cat.exe
+or       = \echo.exe
+or       = \git.exe
 
 [rule]
 title    = LSASS memory dump through procdump
@@ -641,6 +785,42 @@ ja       = パスワードの情報を取り出す操作が行われました
 do       = すぐにパソコンをネットワークから切り離してください。このパソコンで使ったパスワードは、あとで変える必要があります。
 match    = CommandLine|contains procdump
 match    = CommandLine|contains lsass
+matchnot = Image|endswith \bash.exe
+or       = \sh.exe
+or       = \wsl.exe
+or       = \grep.exe
+or       = \rg.exe
+or       = \findstr.exe
+or       = \sed.exe
+or       = \awk.exe
+or       = \gawk.exe
+or       = \cat.exe
+or       = \echo.exe
+or       = \git.exe
+
+[rule]
+title    = LSASS memory dump through procdump under another name
+id       = lsass_dump_renamed
+level    = critical
+category = process_creation
+ja       = パスワードの情報を取り出す操作が行われました
+do       = すぐにパソコンをネットワークから切り離してください。このパソコンで使ったパスワードは、あとで変える必要があります。
+match    = CommandLine|contains " -ma "
+or       = " /ma "
+match    = CommandLine|contains lsass
+matchnot = CommandLine|contains procdump
+matchnot = Image|endswith \bash.exe
+or       = \sh.exe
+or       = \wsl.exe
+or       = \grep.exe
+or       = \rg.exe
+or       = \findstr.exe
+or       = \sed.exe
+or       = \awk.exe
+or       = \gawk.exe
+or       = \cat.exe
+or       = \echo.exe
+or       = \git.exe
 
 [rule]
 title    = Registry hives with password hashes saved
@@ -1048,6 +1228,18 @@ or       = "wevtutil clear-log"
 or       = "wevtutil.exe clear-log"
 or       = clear-eventlog
 or       = remove-eventlog
+matchnot = Image|endswith \bash.exe
+or       = \sh.exe
+or       = \wsl.exe
+or       = \grep.exe
+or       = \rg.exe
+or       = \findstr.exe
+or       = \sed.exe
+or       = \awk.exe
+or       = \gawk.exe
+or       = \cat.exe
+or       = \echo.exe
+or       = \git.exe
 
 [rule]
 title    = Recon: whoami
@@ -1270,6 +1462,271 @@ category = process_creation
 ja       = テスト検知です (見守りの動作確認)
 do       = このパソコンの画面で「テスト検知」のボタンが押されました。何もしなくて大丈夫です。心当たりがないときだけ、使っている人に確かめてください。
 match    = CommandLine|contains SHEEPDOG-TEST-DETECTION
+
+# ---- text that cannot be seen (src/hidden.c) ----
+# In their first week these only record (low), to see what ordinary work sets them off (nothing did
+# among 90,000 program files of a developer's PC). Then: _runs critical, _file and _command medium,
+# _spread stays low. The server never files one of them as "no problem" by itself (known.py HEAVY).
+
+[rule]
+title    = File with a program hidden in invisible characters, and code that runs text
+id       = invisible_code_runs
+level    = low
+category = hidden_text
+ja       = 見えない文字で命令を隠し、それを実行できるファイルが作られました
+do       = 画面に何も出ない文字の中に、ウイルスの命令を隠す手口があります。そのファイルを入れたアプリや拡張機能を使うのをやめて、削除してください。すでに動いていた可能性があるときは、このパソコンで使っているパスワードや認証情報を、別の端末から変えてください。
+match    = Hidden long
+match    = RunsText yes
+
+[rule]
+title    = File with a long row of invisible characters
+id       = invisible_code_file
+level    = low
+category = hidden_text
+ja       = 見えない文字がたくさん続くファイルが作られました
+do       = 画面に何も出ない文字の中に、ウイルスの命令を隠す手口があります。そのファイルがどのアプリや拡張機能のものか、信頼できる配布元から入れたものかを確かめてください。
+match    = Hidden long
+matchnot = RunsText yes
+
+[rule]
+title    = File with many scattered invisible characters, and code that runs text
+id       = invisible_code_spread
+level    = low
+category = hidden_text
+ja       = 見えない文字があちこちに多く入ったファイルが作られました
+do       = 画面に何も出ない文字の中に、ウイルスの命令を隠す手口があります。そのファイルがどのアプリや拡張機能のものか、信頼できる配布元から入れたものかを確かめてください。
+match    = Hidden many
+match    = RunsText yes
+
+[rule]
+title    = Command with a long row of invisible characters
+id       = invisible_code_command
+level    = low
+category = process_creation
+ja       = 見えない文字で中身を隠した命令が実行されました
+do       = 画面に何も出ない文字の中に、ウイルスの命令を隠す手口があります。使っている人に、その時間に何をしていたか確かめてください。心当たりがなければ、パソコンをネットワークから切り離してください。
+match    = Hidden long
+
+# ---- what a PowerShell script does (src/scripts.c) ----
+# In their first weeks these only record (low), to see what ordinary work sets them off. Then:
+# ps_script_download_run medium, the others high. The server never files one of them as "no problem"
+# by itself (known.py HEAVY). None of them may end a program, and
+# three are to keep the script from running: see the note on ps_script above.
+
+[rule]
+title    = PowerShell script switches Defender protection off
+id       = ps_script_defender_disable
+level    = low
+category = ps_script
+ja       = スクリプトが Windows のウイルス対策を止めようとしました
+do       = 心当たりがなければ、パソコンをネットワークから切り離して調べてください。
+match    = ScriptBlockText|contains set-mppreference
+match    = ScriptBlockText|contains " -disablereal"
+or       = " -disableioav"
+or       = " -disablebehavior"
+or       = " -disablescriptscanning"
+or       = " -disableblockatfirst"
+or       = " -disableintrusionprev"
+or       = disablerealtimemonitoring=
+or       = "disablerealtimemonitoring ="
+
+[rule]
+title    = PowerShell script deletes shadow copies
+id       = ps_script_shadow_delete
+level    = low
+category = ps_script
+respond  = block
+ja       = スクリプトが復元用のバックアップ (シャドウコピー) を消そうとしました
+do       = ファイルを暗号化する攻撃の直前に行われる操作です。心当たりがなければ、すぐにパソコンをネットワークから切り離してください。
+match    = ScriptBlockText|contains win32_shadowcopy
+match    = ScriptBlockText|contains .delete(
+or       = remove-wmiobject
+or       = remove-ciminstance
+or       = " rwmi "
+or       = " rcim "
+or       = " % delete"
+or       = "foreach-object delete"
+or       = "foreach delete"
+
+[rule]
+title    = PowerShell script clears a Windows event log
+id       = ps_script_log_clear
+level    = low
+category = ps_script
+ja       = スクリプトが Windows の記録 (イベントログ) を消そうとしました
+do       = 痕跡を消すために行われることがあります。心当たりがなければ、パソコンをネットワークから切り離して調べてください。
+match    = ScriptBlockText|contains clear-eventlog
+or       = remove-eventlog
+or       = .clearlog(
+or       = "wevtutil cl "
+or       = "wevtutil.exe cl "
+or       = "wevtutil clear-log "
+or       = "wevtutil.exe clear-log "
+
+[rule]
+title    = PowerShell script reads sign-in secrets out of Windows
+id       = ps_script_credential_dump
+level    = low
+category = ps_script
+respond  = block
+ja       = スクリプトが、パスワードなどのログイン情報を書き出そうとしました
+do       = すぐにパソコンをネットワークから切り離してください。このパソコンで使ったパスワードは、別の端末から変える必要があります。
+match    = ScriptBlockText|contains minidumpwritedump
+or       = out-minidump
+or       = comsvcs.dll,minidump
+or       = "comsvcs.dll, minidump"
+or       = "comsvcs.dll minidump"
+or       = invoke-mimikatz
+or       = sekurlsa::
+or       = lsadump::
+
+[rule]
+title    = PowerShell script keeps the antivirus from seeing scripts
+id       = ps_script_amsi_off
+level    = low
+category = ps_script
+respond  = block
+ja       = スクリプトが、ウイルス対策にスクリプトの中身を見せないようにしようとしました
+do       = ふつうの仕事では使わない操作です。心当たりがなければ、パソコンをネットワークから切り離して調べてください。
+match    = ScriptBlockText|contains amsiutils
+or       = amsiinitfailed
+or       = amsiscanbuffer
+or       = amsiopensession
+or       = amsicontext
+
+[rule]
+title    = PowerShell script runs what it got from the internet
+id       = ps_script_download_run
+level    = low
+category = ps_script
+ja       = スクリプトが、インターネットから受け取った命令をそのまま実行しようとしました
+do       = アプリの導入で使われることもあります。使っている人に、その時間に何かを入れたか確かめてください。心当たりがなければ、パソコンをネットワークから切り離してください。
+match    = ScriptBlockText|contains .downloadstring(
+or       = .downloaddata(
+or       = invoke-webrequest
+or       = invoke-restmethod
+or       = " iwr "
+or       = " irm "
+or       = "(iwr "
+or       = "(irm "
+or       = net.webclient
+or       = .getstringasync(
+match    = ScriptBlockText|contains invoke-expression
+or       = " iex "
+or       = " iex("
+or       = |iex
+or       = ;iex
+or       = (iex
+or       = [scriptblock]::create(
+or       = .invokescript(
+or       = reflection.assembly]::load(
+# (a part of Windows itself that fetches and runs; only an administrator writes there)
+matchnot = ScriptPath|contains ":\program files\windowspowershell\modules\powershellget\"
+or       = ":\program files (x86)\windowspowershell\modules\powershellget\"
+
+# ============================================================ a command someone was talked into pasting
+#
+# A page or a message asks the reader to paste a command and run it. These are the steps after that
+# which the rules above do not name. Recorded only: each of them has an honest use as well.
+[rule]
+title    = cmd runs the text that another tool got from the network
+id       = cmd_runs_fetched_text
+level    = low
+category = process_creation
+ja       = ほかの道具がネットワークから受け取った文字を、そのまま命令として実行しようとしました
+do       = ページやメールの案内どおりに、命令を貼り付けて実行した場合に起きます。使っている人に、その時間に何をしていたか確かめてください。心当たりがなければ、パソコンをネットワークから切り離してください。
+match    = Image|endswith \cmd.exe
+match    = CommandLine|contains "nslookup "
+or       = nslookup.exe
+or       = "curl "
+or       = curl.exe
+or       = "finger "
+or       = finger.exe
+match    = CommandLine|contains "| cmd"
+or       = |cmd
+or       = "| powershell"
+or       = |powershell
+or       = "| pwsh"
+or       = |pwsh
+or       = "do cmd"
+or       = "do call "
+or       = "do %"
+
+[rule]
+title    = Node.js or Python kept in a folder of the user, started by a shell
+id       = runtime_in_user_folder
+level    = low
+category = process_creation
+ja       = 利用者のフォルダーに置かれた Node.js か Python が、命令を実行するアプリから起動しました
+do       = 開発をしている人のパソコンでは、ふつうに起きます。使っている人に、その時間に何をしていたか確かめてください。心当たりがなければ、パソコンをネットワークから切り離してください。
+match    = Image|endswith \node.exe
+or       = \python.exe
+or       = \pythonw.exe
+match    = Image|contains \appdata\
+or       = \downloads\
+or       = \windows\temp\
+or       = \users\public\
+match    = ParentImage|endswith \powershell.exe
+or       = \pwsh.exe
+or       = \cmd.exe
+or       = \mshta.exe
+or       = \wscript.exe
+or       = \cscript.exe
+# where they are when someone installed them to work with
+matchnot = Image|contains \appdata\local\programs\
+or       = \microsoft\windowsapps\
+or       = \appdata\roaming\nvm\
+or       = \appdata\local\nvm\
+or       = \appdata\local\volta\
+or       = \fnm
+or       = \uv\
+or       = \pnpm\
+or       = \pypoetry\
+or       = \scripts\python
+or       = \python\pythoncore-
+
+[rule]
+title    = Console without a window started on its own
+id       = console_headless
+level    = low
+category = process_creation
+ja       = 窓を出さない形で、命令を実行する画面 (コンソール) が開かれました
+do       = 管理用のソフトが使うこともあります。同じ時刻のほかのお知らせと合わせて確かめてください。
+match    = Image|endswith \conhost.exe
+match    = CommandLine|contains --headless
+# (a terminal or a remote session that shows the console itself)
+matchnot = CommandLine|contains --server
+or       = --signal
+
+[rule]
+title    = Windows tool used to start a script or a shell in its place
+id       = tool_starts_shell
+level    = low
+category = process_creation
+ja       = Windows の道具が、命令を実行するアプリの代わりの入り口に使われました
+do       = 管理用のソフトが使うこともあります。同じ時刻のほかのお知らせと合わせて確かめてください。
+match    = Image|endswith \pcalua.exe
+or       = \forfiles.exe
+match    = CommandLine|contains powershell
+or       = pwsh
+or       = mshta
+or       = rundll32
+or       = regsvr32
+or       = wscript
+or       = cscript
+or       = http://
+or       = https://
+
+[rule]
+title    = PowerShell script keeps Windows from recording scripts
+id       = ps_script_log_off
+level    = low
+category = ps_script
+ja       = スクリプトが、スクリプトの記録を Windows に残させないようにしようとしました
+do       = ふつうの仕事では使わない操作です。心当たりがなければ、パソコンをネットワークから切り離して調べてください。
+match    = ScriptBlockText|contains psetwlogprovider
+or       = etweventwrite
+or       = cachedgrouppolicysettings
 
 # >>> sigma (made by tools/sigma2sheepdog.py: do not edit between these two lines)
 #

@@ -36,7 +36,7 @@ SAY = {
   quiet="記録する動き ({n} 件)", quietlead="お知らせは出さずに、記録と管理画面に残します。ふだんの操作と見分けにくいものが混ざっているためです。リンクの先に、もとの定義の条件があります。",
   by="作者", full="sheepdog での条件は、<a href=\"{u}/blob/main/rules/sheepdog.rules\" rel=\"noopener\">rules/sheepdog.rules</a> にすべて載っています。",
   sigma="この一覧の定義は、公開されている <a href=\"https://github.com/SigmaHQ/sigma\" rel=\"noopener\">Sigma</a> をもとに、sheepdog に合わせて変えたものです。ライセンスは <a href=\"https://github.com/SigmaHQ/Detection-Rule-License\" rel=\"noopener\">Detection Rule License 1.1</a> です。MITRE ATT&CK は The MITRE Corporation の登録商標です。",
-  more="不審な動きが見つかったときの画面と、対応のしかた", all="攻撃の手口の一覧",
+  more="不審な動きが見つかったときの画面と、対応のしかた", clickfix="偽の「私はロボットではありません」から始まる手口 (クリックフィックス)", all="攻撃の手口の一覧",
   levels={"critical": "critical: パソコンの画面とメール", "high": "high: パソコンの画面とメール", "medium": "medium: パソコンの通知"},
   events={"process_creation": "アプリの起動と命令", "file_event": "ファイルの作成", "image_load": "部品 (DLL) の読み込み", "process_access": "ほかのアプリの中身の読み取り", "create_remote_thread": "ほかのアプリの中での処理の開始", "driver_load": "ドライバの読み込み", "registry_event": "レジストリの変更", "credential_read": "保存したパスワードのファイルの読み取り", "network_connection": "通信"},
   comma="、",
@@ -68,7 +68,7 @@ SAY = {
   quiet="Activity that is recorded ({n})", quietlead="No alert is raised; it stays in the record and on the admin page, because some of it is hard to tell from ordinary work. The links lead to the conditions of the original rules.",
   by="Author", full="The conditions used in sheepdog are all in <a href=\"{u}/blob/main/rules/sheepdog.rules\" rel=\"noopener\">rules/sheepdog.rules</a>.",
   sigma="The rules in this list are based on the public rules of <a href=\"https://github.com/SigmaHQ/sigma\" rel=\"noopener\">Sigma</a> and were changed for sheepdog. Their license is the <a href=\"https://github.com/SigmaHQ/Detection-Rule-License\" rel=\"noopener\">Detection Rule License 1.1</a>. MITRE ATT&CK is a registered trademark of The MITRE Corporation.",
-  more="What you see and what to do when suspicious activity is found", all="All techniques",
+  more="What you see and what to do when suspicious activity is found", clickfix="ClickFix: when it starts from a fake “I'm not a robot”", all="All techniques",
   levels={"critical": "critical: on the PC's screen and by email", "high": "high: on the PC's screen and by email", "medium": "medium: a notification on the PC"},
   events={"process_creation": "apps starting, and their commands", "file_event": "files being created", "image_load": "components (DLL) being loaded", "process_access": "reading inside other apps", "create_remote_thread": "code started inside other apps", "driver_load": "drivers being loaded", "registry_event": "registry changes", "credential_read": "reading files with saved passwords", "network_connection": "connections"},
   comma=", ",
@@ -100,7 +100,7 @@ SAY = {
   quiet="기록하는 동작({n}건)", quietlead="알림을 내지 않고 기록과 관리 화면에 남깁니다. 평소 작업과 구별하기 어려운 것이 섞여 있기 때문입니다. 링크를 열면 원래 규칙의 조건을 볼 수 있습니다.",
   by="작성자", full="sheepdog에서 쓰는 조건은 <a href=\"{u}/blob/main/rules/sheepdog.rules\" rel=\"noopener\">rules/sheepdog.rules</a>에 모두 실려 있습니다.",
   sigma="이 목록의 규칙은 공개된 <a href=\"https://github.com/SigmaHQ/sigma\" rel=\"noopener\">Sigma</a>를 바탕으로 sheepdog에 맞게 바꾼 것입니다. 라이선스는 <a href=\"https://github.com/SigmaHQ/Detection-Rule-License\" rel=\"noopener\">Detection Rule License 1.1</a>입니다. MITRE ATT&CK는 The MITRE Corporation의 등록 상표입니다.",
-  more="수상한 동작이 발견되었을 때의 화면과 대응 방법", all="공격 수법 목록",
+  more="수상한 동작이 발견되었을 때의 화면과 대응 방법", clickfix="가짜 ‘로봇이 아닙니다’에서 시작하는 수법(클릭픽스)", all="공격 수법 목록",
   levels={"critical": "critical: PC 화면과 메일", "high": "high: PC 화면과 메일", "medium": "medium: PC 알림"},
   events={"process_creation": "앱 실행과 명령", "file_event": "파일 생성", "image_load": "구성 요소(DLL) 읽기", "process_access": "다른 앱의 내부 읽기", "create_remote_thread": "다른 앱 안에서의 처리 시작", "driver_load": "드라이버 읽기", "registry_event": "레지스트리 변경", "credential_read": "저장된 비밀번호 파일 읽기", "network_connection": "통신"},
   comma=", ",
@@ -205,7 +205,10 @@ def build():
         for p in order:
             w, h = words[c][p], ['{% from "_links.html" import to with context %}{# written by tools/threat_pages.py: change tools/threats/ and run it again #}']
             h.append(f'<p><a href="#tech">{e(s["totech"])}</a></p>')
+            h += [f"<h2>{e(x)}</h2>" for x in w["Q"]] + [f"<p>{e(x)}</p>" for x in w["A"]]     # a page that a file of Windows is looked up on
             h += [f"<h2>{e(s['how'])}</h2>"] + [f"<p>{e(x)}</p>" for x in w["H"]]
+            if p in ("mshta-and-help-files", "hidden-commands"):      # the two that a pasted command mostly is
+                h.append(f"<p><a href=\"{{{{ to('/clickfix') }}}}\">{e(s['clickfix'])}</a></p>")
             h += [f"<h2>{e(s['usual'])}</h2>", f"<p>{e(w['N'][0])}</p>", f"<h2>{e(s['noidea'])}</h2>"]
             h.append('<ol class="fsteps">' + "".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in (s["steps"][k] for k in plan["steps"][p].split())) + "</ol>")
             own = plan["alerts"].get(p, "").split()
@@ -261,7 +264,7 @@ def build():
     # ---- the list of pages and the titles
     old = json.loads((SITE / "pages.json").read_text(encoding="utf-8"))
     mine = lambda x: x["path"] == "/threats" or x["path"].startswith("/threats/")
-    entry = lambda path, i, g, t: {"path": path, "template": "threat.html", "id": i, **({"group": g} if g else {}), "short": t[1], "title": t[0], "about": t[2]}
+    entry = lambda path, i, g, t: {"path": path, "template": "threat.html", "id": i, "updated": plan["updated"], **({"group": g} if g else {}), "short": t[1], "title": t[0], "about": t[2]}
     tri = lambda c, p: tuple(words[c][p][k][0] for k in "TSL")
     new = [entry("/threats", "threats", "", INDEX["en"])] + [entry(f"/threats/{p}", f"threats/{p}", group[p], tri("en", p)) for p in order]
     keep = [x for x in old if not mine(x)]

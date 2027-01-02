@@ -261,6 +261,7 @@ static int jn_wants(const SdEvent* e, int matched, long long now) {
     const char* c = e->category;
     if (matched > 0) return 1;
     if (strcmp(c, "process_creation") == 0) return 1;
+    if (strcmp(c, SD_SCRIPT_CATEGORY) == 0) return 0;   /* a script no rule matched leaves no trace */
     if (strcmp(c, "program_seen") == 0) return 0;       /* progseen.c hands every program over once: only what was found is worth a line */
     if (strcmp(c, "file_event") == 0) return ext_runs(fv(e, "TargetFilename"));
     if (strcmp(c, "process_access") == 0 || strcmp(c, "create_remote_thread") == 0)

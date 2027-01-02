@@ -11,10 +11,10 @@ import datetime as dt
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from . import known
+from . import known, purpose
 from .i18n import tr
 from .models import Alert, Analysis, User
-from .plain import CHECK, IMPORTANT, PRIVATE
+from .plain import CHECK, IMPORTANT, PRIVATE, pc_time
 
 # what may be spoken of at the PC itself (plain.hidden, as a condition)
 SPOKEN = (Alert.rule_id.notin_(PRIVATE), Alert.private == 0)
@@ -55,19 +55,25 @@ def of_agent(db: Session, agent) -> bool:
 #   a  one of these two: written before the notes told them apart
 #   m  a kind the AI called fine several times in a row
 #   o  a kind the operator of sheepdog approved
+#   s  what the PC is mainly used for (app/purpose.py)
 #   on this very one:
 #   i  no problem, by the AI's reading alone
+#   e  dealt with, by the AI's reading alone: nothing clearly bad, but not plainly ordinary either
+#   d  dealt with, by the AI's reading alone: dangerous, and the PC had stopped it already
 #   b  no problem, said a person at the console
 #   h  a problem that a person at the console dealt with
 #   u  dealt with from the PC's own page (one person's own PC)
 #   nobody has settled it:
 #   r  the AI is reading it
-#   c  the AI read it and left it to a person
+#   c  the AI read it and left it to a person (dangerous and not stopped, or a person put it back)
 #   w  it waits for a person
 #   n  only recorded: there is nothing to judge
-AUTO = "qpkamo"
+AUTO = "qpkamos"
 WAITS = "rcw"
-_BY_NOTE = {known.NOTE_OWN_PERSON: "p", known.NOTE_OWN_AI: "k", known.NOTE_AI: "m", known.NOTE_ALL: "o", known.NOTE_ALL_BEFORE: "o"}
+_BY_AI = {"ai": "i", "ai_unsure": "e", "ai_danger": "d"}        # app/ai.py, ENDED
+_BEFORE_3 = {"e": "i", "d": "h"}         # the nearest thing to say to a PC that does not know the two
+_BY_NOTE = {known.NOTE_OWN_PERSON: "p", known.NOTE_OWN_AI: "k", known.NOTE_AI: "m", known.NOTE_ALL: "o", known.NOTE_ALL_BEFORE: "o",
+            purpose.NOTE_DEV: "s", purpose.NOTE_ADMIN: "s"}
 
 
 def way(status: str, resolution: str, note: str, level: str, reading=None) -> str:
@@ -84,8 +90,8 @@ def way(status: str, resolution: str, note: str, level: str, reading=None) -> st
         return "q"
     if resolution == known.RESOLUTION:
         return _BY_NOTE.get(note, "a")
-    if resolution == "ai":
-        return "i"
+    if resolution in _BY_AI:
+        return _BY_AI[resolution]
     return "h" if resolution == "handled" else "b"
 
 
@@ -105,6 +111,7 @@ def _readings(db: Session, tenant_id: int, alert_ids: list) -> dict:
 # two times (when it arrived here, when it was judged; seconds, in hex).
 #   a PC that asks with 1 (1.0.2.28):       "<letter><number>" of what is settled, a/i/b/h/u
 #   a PC that asks with 2 (from 1.0.2.29):  "<letter><number>.<arrived>.<judged, 0 = not yet>" of all
+#   a PC that asks with 3 (from 1.0.3.6):   the same, and it knows e and d
 SETTLED_LOOK = 100
 
 
@@ -129,6 +136,8 @@ def settled(db: Session, agent, asked: int = 1) -> str:
     out = []
     for r in rows:
         c, key = way(r.status, r.resolution or "", r.resolve_note or "", r.level, read.get(r.id)), settled_key(r.ts, r.rule_id or "")
+        if asked < 3:
+            c = _BEFORE_3.get(c, c)
         if asked >= 2:
             done = r.resolved_at if r.status == "resolved" else read[r.id][1] if c == "c" else None
             out.append("%s%s.%x.%x" % (c, key, _secs(r.received_at), _secs(done)))
@@ -141,11 +150,7 @@ def settled(db: Session, agent, asked: int = 1) -> str:
 
 def _found_at(ts: str) -> dt.datetime | None:
     """The event's own time as the PC wrote it (UTC)."""
-    try:
-        t = dt.datetime.fromisoformat((ts or "").strip().replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return t.astimezone(dt.timezone.utc).replace(tzinfo=None) if t.tzinfo else t
+    return pc_time(ts)
 
 
 def _took(a: dt.datetime | None, b: dt.datetime | None) -> str:
@@ -164,8 +169,8 @@ def _judged(c: str, who: str) -> tuple:
         return "auto", tr("Matched automatically"), {
             "q": ("me", tr("Going by an administrator's “no problem from now on”")), "p": ("me", tr("Going by an administrator's earlier judgement")),
             "k": ("ai", tr("Going by the AI's earlier judgement")), "m": ("ai", tr("Going by the AI, which judged it so several times in a row")),
-            "o": ("shield", tr("Going by the sheepdog DB")), "a": ("hist", tr("Going by an earlier judgement"))}[c]
-    if c in "ic":
+            "o": ("shield", tr("Going by the sheepdog DB")), "s": ("pc", tr("Going by the main use of this PC")), "a": ("hist", tr("Going by an earlier judgement"))}[c]
+    if c in "iedc":
         return "ai", tr("Checked by the AI"), None
     if c == "r":
         return "ai", tr("The AI is checking"), None
@@ -176,18 +181,26 @@ def _judged(c: str, who: str) -> tuple:
     return ("log", tr("Nothing to judge"), None) if c == "n" else ("me", tr("Waiting for a check"), None)
 
 
-def _result(c: str) -> tuple:
-    """(picture, words, words below)"""
+def _result(c: str, blocked: bool) -> tuple:
+    """(picture, words, words below). What the PC had stopped ends as "dealt with", also where the AI or the
+    comparing found nothing bad in it: "no problem" would read as if nothing had been stopped (ui/view.js, dealtWith)."""
     if c in WAITS:
         return "help", tr("No result yet"), "" if c == "r" else tr("An administrator decides")
     if c == "n":
         return "log", tr("Kept on record"), ""
+    if c == "d":
+        return "ok", tr("Dealt with"), tr("Dangerous, and already stopped")
+    if c == "e":
+        return "ok", tr("Dealt with"), tr("No clear danger was found")
+    if blocked and (c == "i" or c in AUTO):
+        return "ok", tr("Dealt with"), tr("No danger was found")
     return "ok", (tr("Dealt with") if c in "hu" else tr("No problem")), ""
 
 
 def steps(db: Session, tenant_id: int, alerts: list) -> dict:
-    """{alert id: {"letter", "steps": four of {"st", "ic", "head", "sub", "at", "by"}}}.
-    st: "on" = done, "now" = being waited for, "off" = not come to yet, "rec" = nothing to do there."""
+    """{alert id: {"letter", "steps": four of {"st", "ic", "head", "sub", "at", "by"}}}. Five where the PC
+    stopped the program, or tried to: that is a step of its own, after "found".
+    st: "on" = done, "now" = being waited for, "off" = not come to yet, "rec" = nothing to do there, "blk" = red."""
     read = _readings(db, tenant_id, [a.id for a in alerts if a.status != "resolved"])
     ids = {a.resolved_by for a in alerts if a.resolved_by}
     people = {u.id: (u.name or u.email) for u in db.query(User).filter(User.id.in_(ids), User.tenant_id == tenant_id)} if ids else {}
@@ -198,13 +211,18 @@ def steps(db: Session, tenant_id: int, alerts: list) -> dict:
         judged = read[a.id][1] if c == "c" else ended
         took = _took(a.received_at, judged)
         ic, head, by = _judged(c, people.get(a.resolved_by, ""))
-        ric, rhead, rsub = _result(c)
+        act = (a.act or 0) if a.rule_id != "org_stop" else 0        # (an administrator's "Prevent from starting" is not sheepdog's own stop)
+        ric, rhead, rsub = _result(c, act in (1, 3, 4))
+        did = "blk" if act else "on"
+        stop = [{"st": "blk", "ic": "warn" if act == 2 else "shield",
+                 "head": tr("Blocked the app") if act == 1 else tr("Could not stop") if act == 2 else tr("Blocked the script"),
+                 "sub": tr("before it ran") if act == 3 else tr("the script only") if act == 4 else tr("on the PC"), "at": None, "by": None}] if act else []
         out[a.id] = {"letter": c, "steps": [
-            {"st": "on", "ic": "eye", "head": tr("Found"), "sub": tr("on the PC"), "at": _found_at(a.ts), "by": None},
-            {"st": "on", "ic": "server", "head": tr("Sent"), "sub": tr("to this server"), "at": a.received_at, "by": None},
-            {"st": "now" if c in "rw" else "rec" if c == "n" else "on", "ic": ic, "head": head,
+            {"st": did, "ic": "eye", "head": tr("Found"), "sub": tr("on the PC"), "at": _found_at(a.ts), "by": None}, *stop,
+            {"st": did, "ic": "server", "head": tr("Sent"), "sub": tr("to this server"), "at": a.received_at, "by": None},
+            {"st": "now" if c in "rw" else "rec" if c == "n" else "blk" if c == "d" else "on", "ic": ic, "head": head,
              "sub": took, "at": None if took else judged, "by": by},
-            {"st": "now" if c == "c" else "off" if c in WAITS else "rec" if c == "n" else "on", "ic": ric, "head": rhead,
+            {"st": "now" if c == "c" else "off" if c in WAITS else "rec" if c == "n" else "blk" if c == "d" or (c in "hu" and act) else "on", "ic": ric, "head": rhead,
              "sub": rsub, "at": ended, "by": None}]}
     return out
 

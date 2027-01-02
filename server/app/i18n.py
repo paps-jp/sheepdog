@@ -193,6 +193,9 @@ STORED_NOTES = {
     "前に AI が「問題なし」と見た動きと同じ形です": N("Same shape as activity the AI assessed as no problem before"),
     "sheepdog DB にある、問題のない動きの形です": N("A shape of harmless activity in the sheepdog DB"),
     "これまで AI が続けて「問題なし」と見た動きと同じ種類です": N("Same kind of activity the AI has repeatedly assessed as no problem"),
+    "開発・制作に使うパソコンで、開発アプリから始まった動きです": N("Started by a development app, on a PC used for development"),
+    "システム管理に使うパソコンで、同じ種類の動きを 1 日以内に確かめています":
+        N("The same kind of activity was checked within the last day, on a PC used for IT administration"),
     "「今後も問題なしにする」の設定で記録 (設定は取り消し済み)":
         N("Recorded by a “treat as no problem from now on” setting (the setting has been revoked)"),
     "パソコンを一覧から外しました": N("The PC was removed from the list"),

@@ -2,7 +2,7 @@
 #
 #   .\scripts\make-setup-exe.ps1 -PackageDir dist\sheepdog-1.0.0 -Out dist\sheepdog-setup-1.0.0-unsigned.exe
 #
-# Only what the installation needs goes in: sheepdog.exe, sheepdogw.exe, rules\sheepdog.rules,
+# Only what the installation needs goes in: sheepdog.exe, sheepdogw.exe, sheepdog-gate-1.dll and its -x86, rules\sheepdog.rules,
 # the 3 files in driver\, and server.txt (if there is one). setup.cmd, 導入手順.txt (the installation steps) and SHA256SUMS do not go in
 # (a single exe does not need them). If enroll.txt (the registration code of one person) has got in, it stops.
 #
@@ -28,7 +28,7 @@ $PackageDir = (Resolve-Path -LiteralPath $PackageDir).Path
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 
 # The order is fixed too (the same input gives the same contents)
-$need = 'sheepdog.exe', 'sheepdogw.exe', 'rules/sheepdog.rules'
+$need = 'sheepdog.exe', 'sheepdogw.exe', 'sheepdog-gate-1.dll', 'sheepdog-gate-1-x86.dll', 'rules/sheepdog.rules'
 $maybe = 'driver/sheepdog-sensor.inf', 'driver/sheepdog-sensor.cat', 'driver/sheepdog-sensor.sys', 'server.txt'
 $files = @()
 foreach ($rel in $need) {

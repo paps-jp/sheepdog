@@ -46,7 +46,8 @@ def words(code: str) -> dict[str, str]:
 
 
 def pages() -> list[dict]:
-    """{"path", "template", "title", "about"} each; "manual": true for the chapters of the manual, in their order."""
+    """{"path", "template", "title", "about"} each; "manual": true for the chapters of the manual, in their order;
+    "updated": the day its text was last changed, shown on it and told to search engines."""
     return _json("pages.json", [])
 
 

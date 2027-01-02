@@ -86,6 +86,15 @@ static BOOL t_no_call(void) { g_dev_calls++; SetLastError(ERROR_NOT_SUPPORTED); 
 #define CloseHandle(h)                            t_close(h)
 #define DeviceIoControl(a, b, c, d, e, f, g, h)   t_ioctl(a, b, c, d, e, f, g)
 #define StartServiceA(a, b, c)                    t_no_call()
+/* what Windows would say of a number the table does not have */
+static struct { unsigned long pid; const char* image; unsigned long long born; int asked; } g_win;
+static int t_windows(unsigned long pid, char* image, int imagesz, unsigned long long* born) {
+    g_win.asked++;
+    if (pid != g_win.pid) { image[0] = 0; return 0; }
+    snprintf(image, imagesz, "%s", g_win.image); *born = g_win.born;
+    return 1;
+}
+#define SD_PID_WINDOWS t_windows
 #include "../../src/ksource.c"
 #include "t.h"
 
@@ -157,6 +166,48 @@ int main(void) {
         pidmap_put(502, "C:\\b.exe", 200, 1500, 0);
         CHECK(sd_proc_parent(501, &up, img, sizeof img) == 0 && sd_proc_parent(502, &up, img, sizeof img) == 0,
               "when it is not known when a process began, or it began before its starter did: not believed");
+    }
+
+    /* the table of numbers: several that share a place, and what is asked when one is gone */
+    {
+        const unsigned long W = 40000, STEP = PIDSETS * 4;     /* (one place: W, W+STEP, W+2*STEP ...) */
+        unsigned long up = 0, i;
+        unsigned long long born = 0;
+        char img[300], name[40];
+        int closes = g_drv.closes;
+        memset(&k, 0, sizeof k); memset(&g_win, 0, sizeof g_win);
+        k.time100ns = 1000000;
+        pidmap_put(W, "C:\\Office\\WINWORD.EXE", 100, 2000, 0);
+        for (i = 1; i < 2048; i++) { snprintf(name, sizeof name, "C:\\p%lu.exe", i); pidmap_put(W + 4 * i, name, 100, 3000 + i, 0); }
+        CHECK(pidmap_get(W, 0) && pidmap_get(W + 4 * 2047, 0) && !strcmp(pidmap_get(W + 4 * 1000, 0), "C:\\p1000.exe"), "2048 programs, one number after the other: each has its own place");
+        for (i = 1; i < 40; i++) {      /* programs that come and go all day, on the place of Word */
+            k.kind = SD_EV_PROCESS_CREATE; k.pid = W + i * STEP; k.ppid = 100; wcscpy(k.image, L"C:\\Windows\\System32\\git.exe"); wcscpy(k.cmdline, L"git");
+            kevent_to_sdevent(&k, "PC", &e);
+            k.kind = SD_EV_PROCESS_EXIT;
+            kevent_to_sdevent(&k, "PC", &e);
+        }
+        k.kind = SD_EV_PROCESS_CREATE; k.pid = 40004 + 4 * 3000; k.ppid = W; wcscpy(k.image, L"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"); wcscpy(k.cmdline, L"powershell");
+        CHECK(kevent_to_sdevent(&k, "PC", &e) == 1 && is(&e, "ParentImage", "C:\\Office\\WINWORD.EXE") && g_win.asked == 0,
+              "Word, open since the morning, starts PowerShell after 39 programs on its place have come and gone: it is named");
+        CHECK(pidmap_get(W + 39 * STEP, 0) && pidmap_get(W + 38 * STEP, 0) && !pidmap_get(W + 2 * STEP, 0), "one that has ended is known until its place is needed; the first to go was the first to end");
+        for (i = 50; i < 54; i++) { snprintf(name, sizeof name, "C:\\r%lu.exe", i); pidmap_put(W + i * STEP, name, 100, 5000 + i, 0); }
+        CHECK(!pidmap_row(W) && pidmap_row(W + 50 * STEP) && pidmap_row(W + 53 * STEP), "five that run on one place: the oldest goes");
+        g_win.pid = W; g_win.image = "C:\\Office\\WINWORD.EXE"; g_win.born = 2000;
+        CHECK(!pidmap_get(W, 0) && g_win.asked == 0, "an event without its time: Windows is not asked");
+        k.pid += 4;
+        CHECK(kevent_to_sdevent(&k, "PC", &e) == 1 && is(&e, "ParentImage", "C:\\Office\\WINWORD.EXE") && g_win.asked == 1, "...and asked for the one that is gone: named again");
+        k.pid += 4;
+        CHECK(kevent_to_sdevent(&k, "PC", &e) == 1 && is(&e, "ParentImage", "C:\\Office\\WINWORD.EXE") && g_win.asked == 1, "the next time the table has it");
+        CHECK(sd_proc_parent(k.pid, &up, img, sizeof img) == 1 && up == W && sd_proc_parent(W, &up, img, sizeof img) == 0, "what started that one is not guessed");
+        g_win.pid = 77000; g_win.image = "C:\\late.exe"; g_win.born = 1000001;
+        k.pid += 4; k.ppid = 77000; k.extra = 0;
+        CHECK(kevent_to_sdevent(&k, "PC", &e) == 1 && !field(&e, "ParentImage") && !pidmap_row(77000), "one that began after the event was given the number since: not named");
+        k.pid += 4; k.ppid = 77004;
+        CHECK(kevent_to_sdevent(&k, "PC", &e) == 1 && !field(&e, "ParentImage"), "one that Windows does not know either: not named");
+        i = (unsigned long)g_win.asked; k.ppid = 4; kevent_to_sdevent(&k, "PC", &e);
+        CHECK((unsigned long)g_win.asked == i, "the system itself is not asked about");
+        CHECK(pid_windows(GetCurrentProcessId(), img, sizeof img, &born) == 1 && strstr(img, "ksource_test") && born > 0 && !pid_windows(3, img, sizeof img, &born), "Windows, really asked: this program, and a number nobody has");
+        g_drv.closes = closes;
     }
 
     /* a DLL mapped into a process */

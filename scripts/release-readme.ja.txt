@@ -119,6 +119,8 @@ sheepdog は、パソコンの中の不審な動きを見つけて、組織の�
   setup.cmd          セットアップを始める (これをダブルクリック)
   sheepdog.exe       見守りの本体
   sheepdogw.exe      盾のアイコンと登録の画面
+  sheepdog-gate-1.dll, sheepdog-gate-1-x86.dll
+                     PowerShell の中で動く部品 (64 ビット用と 32 ビット用)
 {SERVER_FILE}  rules\             不審な動きを見分けるための決まり
   driver\            見守りの部品 (Microsoft の署名つき)
   SHA256SUMS         ファイルが壊れていないかを確かめるための一覧

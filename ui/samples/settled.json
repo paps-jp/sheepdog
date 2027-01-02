@@ -28,6 +28,13 @@
   "share": "0",
   "share_at": 0,
   "share_bad": 0,
+  "purpose": "1",
+  "purpose_ask": 0,
+  "purpose_wish": "",
+  "purpose_held": 0,
+  "purpose_at": 0,
+  "purpose_bad": 0,
+  "dev_app": "",
   "diag_failed": 0,
   "limits": {
     "feed": 100,

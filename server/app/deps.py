@@ -5,6 +5,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
+from . import keep
 from .db import get_db
 from .models import Agent, LocalPc, User
 from .security import sha256_hex
@@ -16,27 +17,51 @@ class RedirectException(Exception):
         self.location = location
 
 
-def current_user(request: Request, db: Session = Depends(get_db)) -> User:
-    uid = request.session.get("uid")
-    user = db.get(User, uid) if uid else None
-    if not user or user.disabled:
-        request.session.clear()
-        # a link from a notification mail should land on its page after login
-        if request.method == "GET":
-            request.session["next"] = request.url.path
-        raise RedirectException("/login")
-    return user
+def address(request: Request) -> str:
+    """The address asked for, as a place on this site to come back to (one too long for a cookie: the page alone)."""
+    path, query = request.url.path, request.url.query
+    return f"{path}?{query}" if query and len(query) <= 300 else path
 
 
-def visitor(request: Request, db: Session = Depends(get_db)) -> User | None:
-    """Who is signed in, or None: for the one page that has something to say to both (the home page)."""
+def signed_in(request: Request, db: Session) -> User | None:
+    """Who this is: by the password (the session), else a browser that opens by itself (app/keep.py),
+    which may only look: request.state.looking. Whoever reads the session themselves asks here."""
+    request.state.looking = False
     uid = request.session.get("uid")
     user = db.get(User, uid) if uid else None
     if user and not user.disabled:
         return user
     if uid:
         request.session.clear()
-    return None
+    user = keep.person(request, db)
+    request.state.looking = user is not None
+    return user
+
+
+def ask_password(request: Request, back: str = "") -> RedirectException:
+    """To the page that asks a browser that is looking for the password. It comes back to the page
+    the person was on (templating.render keeps it), or to `back`."""
+    if back:
+        request.session["at"] = back
+    return RedirectException("/password")
+
+
+def current_user(request: Request, db: Session = Depends(get_db)) -> User:
+    user = signed_in(request, db)
+    if user is None:
+        request.session.clear()
+        # a link from a notification mail should land on its page after login
+        if request.method == "GET":
+            request.session["next"] = address(request)
+        raise RedirectException("/login")
+    if request.state.looking and keep.refused(request):
+        raise ask_password(request)
+    return user
+
+
+def visitor(request: Request, db: Session = Depends(get_db)) -> User | None:
+    """Who is signed in, or None: for the one page that has something to say to both (the home page)."""
+    return signed_in(request, db)
 
 
 def current_agent(request: Request, db: Session = Depends(get_db)) -> Agent:

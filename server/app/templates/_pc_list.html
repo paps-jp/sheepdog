@@ -2,7 +2,7 @@
    first (routes/console.py, _pc_rows), a line each. `side` = the rows, `sel` = the PC that is open
    (none on the first page). With many PCs the box above narrows the list as one types
    (static/app.js); choosing another PC keeps the part of the page that is open. #}
-{% set part = '/' ~ ptab if ptab is defined and ptab in ('log', 'hist', 'apps', 'net', 'guard', 'about') else '' %}
+{% set part = '/' ~ ptab if ptab is defined and ptab in ('log', 'hist', 'apps', 'net', 'guard', 'about', 'settings') else '' %}
 {% set n_look = side|rejectattr('ok')|list|length %}
 <aside class="list{% if sel %} has-sel{% endif %}" data-pclist>
   <div class="lhd"><b>{{ _("PCs") }}</b><span class="muted small" data-pccount>{{ _("{side} total", side=side|length) }}</span>{% if can_manage or side %}<a class="ghost sp" href="/pcs/add">{{ _("Add") }}</a>{% endif %}</div>

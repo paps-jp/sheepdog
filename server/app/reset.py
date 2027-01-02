@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 
 from . import known, quiet
 from .config import settings
-from .models import Alert, Analysis, Lookup, Notification, Quiet, Stored, utcnow
+from .models import Alert, Analysis, GateAllow, Lookup, Notification, Quiet, Stored, utcnow
 
 log = logging.getLogger("sheepdog.reset")
 
@@ -56,6 +56,7 @@ def run(db: Session, tid: int, parts, user_id: int) -> dict:
         # what names a notice by its number and stays: the number may be given to another one later
         db.query(Stored).filter(Stored.tenant_id == tid).update({Stored.alert_id: None}, synchronize_session=False)
         db.query(Quiet).filter(Quiet.tenant_id == tid).update({Quiet.alert_id: None}, synchronize_session=False)
+        db.query(GateAllow).filter(GateAllow.tenant_id == tid).update({GateAllow.alert_id: None}, synchronize_session=False)
         db.query(Analysis).filter(Analysis.tenant_id == tid).update({Analysis.alert_id: 0}, synchronize_session=False)
     if "quiet" in parts:
         rows = quiet.of_tenant(db, tid)

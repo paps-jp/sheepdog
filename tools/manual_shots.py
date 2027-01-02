@@ -56,6 +56,7 @@ async def photograph(lang, up, pc, out, price, pack):
             (out / "shot.png").unlink()
 
         await c("Emulation.setDeviceMetricsOverride", width=VIEW[0], height=VIEW[1], deviceScaleFactor=SCALE, mobile=False)
+        await c("Network.enable")       # without it the next line is not carried out: a page before the login was in the language of this PC
         await c("Network.setExtraHTTPHeaders", headers={"Accept-Language": lang})
         base = f"http://127.0.0.1:{film.PORTS[lang]}/"
         for state, parts in (("ok", ("home", "log", "apps", "net", "guard", "about")), ("found", ("found", "hist")), ("cut", ("cut",))):

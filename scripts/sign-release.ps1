@@ -3,9 +3,9 @@
 # The certificate has to be reachable on this PC (its token or its cloud service is connected).
 # To sign builds of your own, put the thumbprint of your certificate into $Thumbprint.
 #
-#   .\scripts\sign-release.ps1              sign build\sheepdog.exe, build\sheepdogw.exe and
-#                                           driver\build\sheepdog-sensor.sys (when present)
-#   .\scripts\sign-release.ps1 -SkipSys     the two exes only (the usual release run: the
+#   .\scripts\sign-release.ps1              sign build\sheepdog.exe, build\sheepdogw.exe, the
+#                                           two build\sheepdog-gate-1*.dll and driver\build\sheepdog-sensor.sys (when present)
+#   .\scripts\sign-release.ps1 -SkipSys     the exes and DLLs only (the usual release run: the
 #                                           driver that ships is the Microsoft-signed package)
 #   .\scripts\sign-release.ps1 -VerifyOnly  sign nothing; report the signature on each file
 #   .\scripts\sign-release.ps1 -Setup       sign the one-file installer made by make-release.ps1:
@@ -59,6 +59,8 @@ $TsaUrl     = 'http://time.certum.pl'
 $Targets = @(
     @{ Path = Join-Path $Root 'build\sheepdog.exe';               Kind = 'exe'; Required = $true  },
     @{ Path = Join-Path $Root 'build\sheepdogw.exe';              Kind = 'exe'; Required = $true  },
+    @{ Path = Join-Path $Root 'build\sheepdog-gate-1.dll';       Kind = 'exe'; Required = $true  },
+    @{ Path = Join-Path $Root 'build\sheepdog-gate-1-x86.dll';   Kind = 'exe'; Required = $true  },
     @{ Path = Join-Path $Root 'driver\build\sheepdog-sensor.sys'; Kind = 'sys'; Required = $false }
 )
 
@@ -192,7 +194,7 @@ if ($Setup) {
                 if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLowerInvariant() -ne $meta.files.$name) {
                     Write-Host "           PROBLEM: $name inside differs from the release" -ForegroundColor Red; $bad++
                 }
-                if ($name -like '*.exe' -and -not (Test-Signature $f)) { $bad++ }
+                if ($name -match '\.(exe|dll)$' -and -not (Test-Signature $f)) { $bad++ }
             }
             Write-Host ("           inside : {0} files, same as dist\sheepdog-{1}\" -f $got.Count, $ver)
         }

@@ -31,6 +31,10 @@
   "en": "A command that clears the Windows records (event log) was run",
   "ko": "Windows 기록(이벤트 로그)을 지우는 명령이 실행되었습니다"
  },
+ "Windows の道具が、命令を実行するアプリの代わりの入り口に使われました": {
+  "en": "A Windows tool was used as another way to start an app that runs commands",
+  "ko": "Windows 도구가 명령을 실행하는 앱을 시작하는 다른 통로로 사용되었습니다"
+ },
  "Windows の部品 (bitsadmin) が、ファイルを取ってきました": {
   "en": "A part of Windows (bitsadmin) fetched a file",
   "ko": "Windows 구성 요소(bitsadmin)가 파일을 가져왔습니다"
@@ -115,6 +119,14 @@
   "en": "A setting that makes every app load a component was changed",
   "ko": "모든 앱이 구성 요소를 불러오게 하는 설정이 변경되었습니다"
  },
+ "たくさんの文書が、見慣れない名前の読めないファイルに置き換えられています": {
+  "en": "Many documents are being replaced by unreadable files with unfamiliar names",
+  "ko": "많은 문서가 낯선 이름의 읽을 수 없는 파일로 바뀌고 있습니다"
+ },
+ "たくさんの文書が圧縮または暗号化され、元の文書が無くなりました": {
+  "en": "Many documents were compressed or encrypted, and the original documents are gone",
+  "ko": "많은 문서가 압축되거나 암호화되었고 원래 문서가 없어졌습니다"
+ },
  "ふだん通信しない Windows の部品が、外部と通信しました": {
   "en": "A part of Windows that does not normally use the network connected to the outside",
   "ko": "평소에는 통신하지 않는 Windows 구성 요소가 외부와 통신했습니다"
@@ -127,6 +139,10 @@
   "en": "A method used for spreading to other PCs was used",
   "ko": "다른 PC로 퍼질 때 쓰이는 방법이 사용되었습니다"
  },
+ "ほかの道具がネットワークから受け取った文字を、そのまま命令として実行しようとしました": {
+  "en": "Text that another tool received from the network was about to be run as commands",
+  "ko": "다른 도구가 네트워크에서 받은 글자를 그대로 명령으로 실행하려고 했습니다"
+ },
  "インターネットから取ってきた命令を、その場で実行しようとしました": {
   "en": "Something tried to run commands fetched from the internet right away",
   "ko": "인터넷에서 가져온 명령을 그 자리에서 실행하려 했습니다"
@@ -138,6 +154,34 @@
  "インターネット上のインストーラが、直接実行されました": {
   "en": "An installer on the internet was run directly",
   "ko": "인터넷상의 설치 프로그램이 직접 실행되었습니다"
+ },
+ "スクリプトが Windows のウイルス対策を止めようとしました": {
+  "en": "A script tried to switch off the antivirus of Windows",
+  "ko": "스크립트가 Windows 바이러스 백신을 끄려고 했습니다"
+ },
+ "スクリプトが Windows の記録 (イベントログ) を消そうとしました": {
+  "en": "A script tried to clear the records of Windows (event log)",
+  "ko": "스크립트가 Windows 기록(이벤트 로그)을 지우려고 했습니다"
+ },
+ "スクリプトが、インターネットから受け取った命令をそのまま実行しようとしました": {
+  "en": "A script tried to run commands as it received them from the internet",
+  "ko": "스크립트가 인터넷에서 받은 명령을 그대로 실행하려고 했습니다"
+ },
+ "スクリプトが、ウイルス対策にスクリプトの中身を見せないようにしようとしました": {
+  "en": "A script tried to keep the antivirus from seeing what scripts contain",
+  "ko": "스크립트가 바이러스 백신이 스크립트 내용을 보지 못하게 하려고 했습니다"
+ },
+ "スクリプトが、スクリプトの記録を Windows に残させないようにしようとしました": {
+  "en": "A script tried to keep Windows from recording scripts",
+  "ko": "스크립트가 Windows에 스크립트 기록이 남지 않게 하려고 했습니다"
+ },
+ "スクリプトが、パスワードなどのログイン情報を書き出そうとしました": {
+  "en": "A script tried to write out sign-in information such as passwords",
+  "ko": "스크립트가 비밀번호 등 로그인 정보를 빼내려고 했습니다"
+ },
+ "スクリプトが復元用のバックアップ (シャドウコピー) を消そうとしました": {
+  "en": "A script tried to delete the backups used for restoring (shadow copies)",
+  "ko": "스크립트가 복원용 백업(섀도 복사본)을 삭제하려고 했습니다"
  },
  "セキュリティソフトを止めるのに悪用されることで知られた部品 (ドライバ) が、Windows に読み込まれました": {
   "en": "A component (driver) known to be misused for turning off security software was loaded into Windows",
@@ -251,9 +295,21 @@
   "en": "A command with hidden contents was run",
   "ko": "내용을 숨긴 명령이 실행되었습니다"
  },
+ "共有フォルダーにあるたくさんの文書に、見慣れない名前が付けられました": {
+  "en": "Many documents in a shared folder were given unfamiliar names",
+  "ko": "공유 폴더에 있는 많은 문서에 낯선 이름이 붙었습니다"
+ },
  "初めて見る機器が、このパソコンと同じネットワークにつながりました": {
   "en": "A device seen for the first time connected to the same network as this PC",
   "ko": "처음 보는 기기가 이 PC와 같은 네트워크에 연결되었습니다"
+ },
+ "利用者のフォルダーに置かれた Node.js か Python が、命令を実行するアプリから起動しました": {
+  "en": "Node.js or Python kept in the user's folder was started by an app that runs commands",
+  "ko": "사용자 폴더에 놓인 Node.js 또는 Python이 명령을 실행하는 앱에서 실행되었습니다"
+ },
+ "危険なスクリプトを止める部品を、使うのをやめました": {
+  "en": "The part that stops dangerous scripts is no longer in use",
+  "ko": "위험한 스크립트를 중지하는 구성 요소의 사용을 중단했습니다"
  },
  "外から入り込むときに使われる方法が使われました": {
   "en": "A method used for getting in from outside was used",
@@ -307,17 +363,45 @@
   "en": "A script or an app in a user folder was registered to run at set times",
   "ko": "정해진 시각에 실행되는 기능에 스크립트나 사용자 폴더의 앱이 등록되었습니다"
  },
+ "窓を出さない形で、命令を実行する画面 (コンソール) が開かれました": {
+  "en": "A console that runs commands was opened without showing a window",
+  "ko": "창을 표시하지 않는 형태로 명령을 실행하는 화면(콘솔)이 열렸습니다"
+ },
  "管理者の権限を持つ利用者が足されました": {
   "en": "A user with administrator permissions was added",
   "ko": "관리자 권한을 가진 사용자가 추가되었습니다"
+ },
+ "署名のあるアプリが、たくさんの文書を、見慣れない名前の読めないファイルに置き換えました": {
+  "en": "A signed app replaced many documents with unreadable files with unfamiliar names",
+  "ko": "서명된 앱이 많은 문서를 낯선 이름의 읽을 수 없는 파일로 바꾸었습니다"
  },
  "自分の権限を調べる命令 (whoami) が実行されました": {
   "en": "A command that checks its own permissions (whoami) was run",
   "ko": "자신의 권한을 조사하는 명령(whoami)이 실행되었습니다"
  },
+ "見えない文字があちこちに多く入ったファイルが作られました": {
+  "en": "A file with many characters that cannot be seen, here and there, was created",
+  "ko": "보이지 않는 문자가 여기저기 많이 든 파일이 만들어졌습니다"
+ },
+ "見えない文字がたくさん続くファイルが作られました": {
+  "en": "A file with a long row of characters that cannot be seen was created",
+  "ko": "보이지 않는 문자가 길게 이어지는 파일이 만들어졌습니다"
+ },
+ "見えない文字で中身を隠した命令が実行されました": {
+  "en": "A command that hides its content in characters that cannot be seen was run",
+  "ko": "보이지 않는 문자로 내용을 숨긴 명령이 실행되었습니다"
+ },
+ "見えない文字で命令を隠し、それを実行できるファイルが作られました": {
+  "en": "A file was created that hides commands in characters that cannot be seen and can run them",
+  "ko": "보이지 않는 문자로 명령을 숨기고 그것을 실행할 수 있는 파일이 만들어졌습니다"
+ },
  "見つからないようにするときに使われる方法が使われました": {
   "en": "A method used for avoiding being found was used",
   "ko": "들키지 않으려 할 때 쓰이는 방법이 사용되었습니다"
+ },
+ "見慣れない名前のファイルが、短い時間にたくさん作られました": {
+  "en": "Many files with unfamiliar names were created in a short time",
+  "ko": "낯선 이름의 파일이 짧은 시간에 많이 만들어졌습니다"
  },
  "身代金を要求する文書と同じ名前のファイルが作られました": {
   "en": "A file with the same name as a ransom note was created",

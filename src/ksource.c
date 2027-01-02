@@ -15,20 +15,56 @@
  * starter (sd_proc_parent, used by who.c). Windows gives the number of a process that has ended
  * to a new one, so each row says when its process began (`born`): a row that began after the
  * process it is said to have started is another program with the old number, and is not believed.
- * Only the thread that reads the sensor touches this table (the detections are made on it too). */
-typedef struct { unsigned long pid, ppid; unsigned long long born; int claimed; char image[300]; } PidImg;
-#define PIDMAP 8192
-static PidImg g_pidmap[PIDMAP];
+ * Only the thread that reads the sensor writes in this table (the detections are made on it too).
+ *
+ * The numbers Windows gives are multiples of four. One has a place among PIDWAYS rows, shared with the
+ * numbers PIDSETS*4 away from it; when they are all taken, the one that ended first makes room. A
+ * program that still runs and is not in here (any more) is asked about (pidmap_get): without the name
+ * of what started a program, no rule about that can match. */
+typedef struct { unsigned long pid, ppid; unsigned long long born; int claimed, ended; char image[300]; } PidImg;
+#define PIDWAYS 4
+#define PIDSETS 2048
+static PidImg g_pidmap[PIDSETS * PIDWAYS];
+static SRWLOCK g_pidmap_lock = SRWLOCK_INIT;   /* written by the sensor's thread; who.c asks from another one too (a stopped script, gatekeep.c) */
 static unsigned long long g_pid_last;       /* the `born` given last: one that is seen starting gets a later one */
+
+/* the row of `pid`, NULL = it has none */
+static PidImg* pidmap_row(unsigned long pid) {
+    PidImg* p = &g_pidmap[(pid >> 2) % PIDSETS * PIDWAYS];
+    int i;
+    for (i = 0; i < PIDWAYS; i++) if (p[i].pid == pid && p[i].image[0]) return &p[i];
+    return NULL;
+}
 
 /* born: 0 = not known. claimed: the process that made it named another as its parent (ParentSpoofed). */
 static void pidmap_put(unsigned long pid, const char* image, unsigned long ppid, unsigned long long born, int claimed) {
-    PidImg* p = &g_pidmap[pid % PIDMAP];
+    PidImg* set = &g_pidmap[(pid >> 2) % PIDSETS * PIDWAYS];
+    PidImg* p;
+    int i;
+    AcquireSRWLockExclusive(&g_pidmap_lock);
+    p = pidmap_row(pid);
+    for (i = 0; i < PIDWAYS && !p; i++) if (!set[i].image[0]) p = &set[i];
+    if (!p) {       /* no room: one that has ended goes before one that runs, and of two the one that began first */
+        p = set;
+        for (i = 1; i < PIDWAYS; i++)
+            if (set[i].ended != p->ended ? set[i].ended : set[i].born < p->born) p = &set[i];
+    }
     p->pid = pid;
     p->ppid = ppid;
     p->born = born;
     p->claimed = claimed;
+    p->ended = 0;
     sd_copy(p->image, sizeof p->image, image);
+    ReleaseSRWLockExclusive(&g_pidmap_lock);
+}
+
+/* It ended: its row stays (what it did may still be on its way to us) until another needs the place. */
+static void pidmap_end(unsigned long pid) {
+    PidImg* p;
+    AcquireSRWLockExclusive(&g_pidmap_lock);
+    p = pidmap_row(pid);
+    if (p) p->ended = 1;
+    ReleaseSRWLockExclusive(&g_pidmap_lock);
 }
 static unsigned long long pidmap_now(void) {
     FILETIME ft;
@@ -46,19 +82,53 @@ static unsigned long long pidmap_now(void) {
  * to a program that began later (the number was given out again). Wrong the careful way: a line
  * that stops early is only shorter. */
 int sd_proc_parent(unsigned long pid, unsigned long* ppid, char* image, int imagesz) {
-    const PidImg* c = &g_pidmap[pid % PIDMAP];
+    const PidImg* c;
     const PidImg* p;
+    int ok = 0;
     if (image && imagesz > 0) image[0] = 0;
-    if (!ppid || !image || pid < 8 || c->pid != pid || !c->image[0] || !c->born || c->claimed || c->ppid < 8 || c->ppid == pid) return 0;
-    p = &g_pidmap[c->ppid % PIDMAP];
-    if (p->pid != c->ppid || !p->image[0] || !p->born || p->born > c->born) return 0;
-    *ppid = p->pid;
-    sd_copy(image, imagesz, p->image);
-    return 1;
+    if (!ppid || !image || pid < 8) return 0;
+    AcquireSRWLockShared(&g_pidmap_lock);
+    c = pidmap_row(pid);
+    if (c && c->born && !c->claimed && c->ppid >= 8 && c->ppid != pid) {
+        p = pidmap_row(c->ppid);
+        ok = p && p->born && p->born <= c->born;
+        if (ok) { *ppid = p->pid; sd_copy(image, imagesz, p->image); }
+    }
+    ReleaseSRWLockShared(&g_pidmap_lock);
+    return ok;
 }
-static const char* pidmap_get(unsigned long pid) {
-    PidImg* p = &g_pidmap[pid % PIDMAP];
-    return (p->pid == pid && p->image[0]) ? p->image : NULL;
+
+/* What Windows says of a program that runs: its place, and when it began. 0 = it cannot be told. */
+static int pid_windows(unsigned long pid, char* image, int imagesz, unsigned long long* born) {
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    wchar_t path[512];
+    DWORD n = 512;
+    FILETIME made = { 0, 0 }, gone, kt, ut;
+    int ok;
+    image[0] = 0;
+    if (!h) return 0;
+    ok = QueryFullProcessImageNameW(h, 0, path, &n) && WideCharToMultiByte(CP_UTF8, 0, path, -1, image, imagesz, NULL, NULL) > 0
+         && GetProcessTimes(h, &made, &gone, &kt, &ut);
+    if (ok) *born = ((unsigned long long)made.dwHighDateTime << 32) | made.dwLowDateTime;
+    CloseHandle(h);
+    return ok && image[0];
+}
+#ifndef SD_PID_WINDOWS          /* a test puts its own in */
+#define SD_PID_WINDOWS pid_windows
+#endif
+
+/* The program behind a number in an event of the time `at` (0 = not known: only the table is looked
+ * at). One that began after the event is another program that was given the number since. What
+ * started it is not taken over from here: whether that was only claimed is not known any more. */
+static const char* pidmap_get(unsigned long pid, long long at) {
+    const PidImg* p = pidmap_row(pid);
+    char image[sizeof p->image];
+    unsigned long long born = 0;
+    if (p) return p->image;
+    if (pid < 8 || at <= 0 || !SD_PID_WINDOWS(pid, image, sizeof image, &born) || born > (unsigned long long)at) return NULL;
+    pidmap_put(pid, image, 0, born, 0);
+    p = pidmap_row(pid);
+    return p ? p->image : NULL;
 }
 
 /* seed the cache with already-running processes (lsass, services, etc.) so
@@ -142,14 +212,14 @@ static int kevent_to_sdevent(const SD_KEVENT* k, const char* host, SdEvent* e) {
         set_field(e, "CommandLine", cl);
         snprintf(num, sizeof num, "%lu", k->pid);  set_field(e, "ProcessId", num);
         snprintf(num, sizeof num, "%lu", k->ppid); set_field(e, "ParentProcessId", num);
-        set_field(e, "ParentImage", pidmap_get(k->ppid));  /* enriched in user mode */
+        set_field(e, "ParentImage", pidmap_get(k->ppid, k->time100ns));  /* enriched in user mode */
         /* A driver with SD_FEAT_CREATOR_PID names the process that really made the
          * call. It differs from the parent when the caller chose the parent, which
          * malware does to hide where it came from and Windows itself does for an
          * elevated start (UAC): a rule on ParentSpoofed has to allow for that. */
         if (k->extra) {
             snprintf(num, sizeof num, "%lu", k->extra); set_field(e, "CreatorProcessId", num);
-            set_field(e, "CreatorImage", pidmap_get(k->extra));
+            set_field(e, "CreatorImage", pidmap_get(k->extra, k->time100ns));
             set_field(e, "ParentSpoofed", k->extra != k->ppid ? "true" : "false");
         }
         pidmap_put(k->pid, img, k->ppid, pidmap_now(), k->extra && k->extra != k->ppid);    /* remember for children */
@@ -161,8 +231,8 @@ static int kevent_to_sdevent(const SD_KEVENT* k, const char* host, SdEvent* e) {
         sd_copy(e->category, sizeof e->category, "create_remote_thread");
         snprintf(num, sizeof num, "%lu", k->extra); set_field(e, "SourceProcessId", num);
         snprintf(num, sizeof num, "%lu", k->pid);   set_field(e, "TargetProcessId", num);
-        set_field(e, "SourceImage", pidmap_get(k->extra));
-        set_field(e, "TargetImage", pidmap_get(k->pid));
+        set_field(e, "SourceImage", pidmap_get(k->extra, k->time100ns));
+        set_field(e, "TargetImage", pidmap_get(k->pid, k->time100ns));
         return 1;
 
     case SD_EV_PROCESS_ACCESS:
@@ -171,8 +241,8 @@ static int kevent_to_sdevent(const SD_KEVENT* k, const char* host, SdEvent* e) {
         snprintf(num, sizeof num, "%lu", k->extra);   set_field(e, "SourceProcessId", num);
         snprintf(num, sizeof num, "%lu", k->pid);     set_field(e, "TargetProcessId", num);
         snprintf(num, sizeof num, "0x%lx", k->access); set_field(e, "GrantedAccess", num);
-        set_field(e, "SourceImage", pidmap_get(k->extra));
-        set_field(e, "TargetImage", pidmap_get(k->pid));
+        set_field(e, "SourceImage", pidmap_get(k->extra, k->time100ns));
+        set_field(e, "TargetImage", pidmap_get(k->pid, k->time100ns));
         return 1;
 
     case SD_EV_REGISTRY_SET:
@@ -183,7 +253,7 @@ static int kevent_to_sdevent(const SD_KEVENT* k, const char* host, SdEvent* e) {
         set_field(e, "TargetObject", img);      /* full key path */
         set_field(e, "Details", cl);            /* value name (Sigma-ish) */
         snprintf(num, sizeof num, "%lu", k->pid); set_field(e, "ProcessId", num);
-        set_field(e, "Image", pidmap_get(k->pid));
+        set_field(e, "Image", pidmap_get(k->pid, k->time100ns));
         return 1;
 
     case SD_EV_FILE_CREATE:
@@ -192,7 +262,7 @@ static int kevent_to_sdevent(const SD_KEVENT* k, const char* host, SdEvent* e) {
         w2u(k->image, img, sizeof img);
         set_field(e, "TargetFilename", img);
         snprintf(num, sizeof num, "%lu", k->pid); set_field(e, "ProcessId", num);
-        set_field(e, "Image", pidmap_get(k->pid));
+        set_field(e, "Image", pidmap_get(k->pid, k->time100ns));
         return 1;
 
     case SD_EV_FILE_RENAME:
@@ -202,7 +272,7 @@ static int kevent_to_sdevent(const SD_KEVENT* k, const char* host, SdEvent* e) {
         set_field(e, "TargetFilename", img);   /* post-rename path (new name) */
         set_field(e, "RenameOp", "rename");
         snprintf(num, sizeof num, "%lu", k->pid); set_field(e, "ProcessId", num);
-        set_field(e, "Image", pidmap_get(k->pid));
+        set_field(e, "Image", pidmap_get(k->pid, k->time100ns));
         return 1;
 
     case SD_EV_IMAGE_LOAD:
@@ -216,7 +286,7 @@ static int kevent_to_sdevent(const SD_KEVENT* k, const char* host, SdEvent* e) {
             e->event_id = 7;                /* Sysmon: ImageLoad */
             sd_copy(e->category, sizeof e->category, "image_load");
             snprintf(num, sizeof num, "%lu", k->pid); set_field(e, "ProcessId", num);
-            set_field(e, "Image", pidmap_get(k->pid));
+            set_field(e, "Image", pidmap_get(k->pid, k->time100ns));
         }
         set_field(e, "ImageLoaded", img);
         /* what Windows checked the signature as (SE_SIGNING_LEVEL_*): 0 = not checked */
@@ -224,6 +294,9 @@ static int kevent_to_sdevent(const SD_KEVENT* k, const char* host, SdEvent* e) {
         return 1;
 
     case SD_EV_PROCESS_EXIT:
+        pidmap_end(k->pid);
+        return 0;
+
     default:
         return 0;
     }
@@ -594,6 +667,7 @@ int run_kernel(const char* rules_path, const char* out_path) {
     if (rules_load(rules_path, rs) < 0) { free(rs); return 1; }
     sd_log("loaded %d rules from %s", rs->rule_count, rules_path);
     sd_copy(g_rules_version, sizeof g_rules_version, rs->version);
+    sd_modules_rules(rs);
     InterlockedExchange(&g_kreload, 0);
 
     kernel_sensor_ensure();
@@ -632,6 +706,7 @@ int run_kernel(const char* rules_path, const char* out_path) {
                 free(rs);
                 rs = fresh;
                 sd_copy(g_rules_version, sizeof g_rules_version, rs->version);
+                sd_modules_rules(rs);
                 sd_log("loaded %d rules from %s (version %s), replacing the ones in use", rs->rule_count, rules_path,
                        rs->version[0] ? rs->version : "not stated");
             } else {

@@ -14,7 +14,7 @@
 #define SD_VER_MAJOR 1
 #define SD_VER_MINOR 0
 #define SD_VER_PATCH 3
-#define SD_VER_BUILD 0     // the fourth number; 0 = a version of three numbers ("1.0.2")
+#define SD_VER_BUILD 12     // the fourth number; 0 = a version of three numbers ("1.0.2")
 
 #define SD_STR2(x) #x
 #define SD_STR(x)  SD_STR2(x)
@@ -32,6 +32,16 @@
 #define SD_DESC_EN "sheepdog PC monitoring Setup"
 #define SD_DESC_JA "sheepdog パソコンの見守り セットアップ"
 #define SD_DESC_KO "sheepdog PC 모니터링 설치"
+#elif defined(SD_GATE)
+// the part Windows loads into PowerShell (src\gate.c, scripts\build-gate.bat)
+#if defined(SD_GATE_X86)
+#define SD_FILE_NAME "sheepdog-gate-1-x86.dll"
+#else
+#define SD_FILE_NAME "sheepdog-gate-1.dll"
+#endif
+#define SD_DESC_EN "sheepdog PC monitoring (PowerShell)"
+#define SD_DESC_JA "sheepdog パソコンの見守り (PowerShell)"
+#define SD_DESC_KO "sheepdog PC 모니터링 (PowerShell)"
 #elif defined(SD_GUI)
 #define SD_FILE_NAME "sheepdogw.exe"
 #define SD_DESC_EN "sheepdog PC monitoring"
@@ -76,7 +86,9 @@
 // The version information, once per language: Windows picks the one of the language it shows, and
 // English (the first) where it is none of the three. The description is the name in the prompt that
 // asks for permission (install, removal), in Task Manager and in the file's properties.
-LANGUAGE 0x09, 0x01
+// English is English in general (0x00), not that of the US: a Japanese Windows shown in British
+// English would otherwise take the Japanese one. (Not "no language" as well: that one wins over all.)
+LANGUAGE 0x09, 0x00
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION    SD_VER_MAJOR, SD_VER_MINOR, SD_VER_PATCH, SD_VER_BUILD
 PRODUCTVERSION SD_VER_MAJOR, SD_VER_MINOR, SD_VER_PATCH, SD_VER_BUILD

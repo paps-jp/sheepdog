@@ -118,6 +118,7 @@ static void bjson(Buf* x, const char* s) {
     }
     bputs(x, "\"");
 }
+static const char* const USE_WORD[4] = { "", "1", "2", "3" };         /* SdClientState.purpose, as the page has it */
 static void bkey(Buf* x, const char* key, const char* value) {       /* ,"key":"value" */
     bfmt(x, ",\"%s\":", key);
     bjson(x, value);
@@ -180,7 +181,8 @@ static void state_sig(const PageIn* in, char* out, int outsz) {
         snprintf(po, sizeof po, "%d.%d.%d.%d.%d.%d%d%d%d%d", pp->av, pp->fw, pp->wu_days, pp->reboot, pp->enc,
                  pp->rdp, pp->smb1, pp->uac_off, pp->autologon, pp->wdigest);
     /* SD_VERSION: after an update the new tray answers with another signature */
-    snprintf(t, sizeof t, SD_VERSION "|%d.%lld.%d|%d%d|%d%d%d%d%d%d%d%d%d|%d%d%s|%s|%d.%lld|%lld.%lld.%d|%s|%s|%s|%s|%s", st->share, st->share_at, st->share_bad != 0, st->local != 0, rules_now(in), (int)st->kind, status_delivering(st), st->auth_rejected,
+    snprintf(t, sizeof t, SD_VERSION "|%d.%lld.%d|%d.%d.%d.%lld.%d|%d%d|%d%d%d%d%d%d%d%d%d|%d%d%s|%s|%d.%lld|%lld.%lld.%d|%s|%s|%s|%s|%s", st->share, st->share_at, st->share_bad != 0,
+             st->purpose, (st->purpose_ask != 0) + 2 * (st->purpose_held != 0), st->purpose_wish, st->purpose_at, st->purpose_bad != 0, st->local != 0, rules_now(in), (int)st->kind, status_delivering(st), st->auth_rejected,
              st->open_known != 0, st->solo != 0, st->ai_invite != 0,
              server_quiet_days(st, in->now) > 0, server_connected(st, in->now), live_of(in) != NULL,
              check_state(st, in->now), st->drv_dropped > 0, st->drv_ver, po,
@@ -455,6 +457,10 @@ static void build_state_json(Buf* b, const PageIn* in) {
     /* whether support may look at what was found here (share.c): "" = the server does not say */
     bfmt(b, ",\"share\":\"%s\",\"share_at\":%lld,\"share_bad\":%d",
          st->share == SD_SHARE_YES ? "1" : st->share == SD_SHARE_NO ? "0" : st->share == SD_SHARE_ASK ? "ask" : "", st->share_at, st->share_bad != 0);
+    /* what this PC is mainly used for (purpose.c): "" = the server has no such thing; dev_app = a development app that is here */
+    bfmt(b, ",\"purpose\":\"%s\",\"purpose_ask\":%d,\"purpose_wish\":\"%s\",\"purpose_at\":%lld,\"purpose_bad\":%d,\"purpose_held\":%d",
+         USE_WORD[st->purpose & 3], purpose_to_ask(st), USE_WORD[st->purpose_wish & 3], st->purpose_at, st->purpose_bad != 0, st->purpose_held != 0);
+    bkey(b, "dev_app", purpose_dev_app());
     bfmt(b, ",\"limits\":{\"feed\":%d,\"recent\":%d,\"check_stale\":%d}", SD_LIVE_FEED, SD_RECENT_MAX, SD_CHECK_STALE);
 
     bputs(b, ",\"posture\":");
@@ -1139,6 +1145,7 @@ static int read_request(SOCKET c, char* req, int cap) {
  *   allow, unallow  <key> = the same: whatever the rule about unknown devices says, this one is fine
  *   policy        <key> = 0..3, which rule about unknown devices holds (netpolicy.c)
  *   share         <key> = 0 or 1, whether support may look at what was found here (share.c)
+ *   purpose       <key> = 0..3, what this PC is mainly used for (purpose.c; 0 = not now)
  * The monitoring process decides and does it (ask.c); its answer goes back as it is, as text
  * for ui\view.js to put into words: {"ok":true|false,"say":"..."}.  */
 #define DO_FILE 1       /* <key> = a file this tray told the page about: the page cannot name a file, only point at one */
@@ -1156,6 +1163,7 @@ static const struct { const char* op; int of; } DO_OPS[] = {
     { "unallow", DO_DEV },
     { "policy", DO_RULE },
     { "share", DO_RULE },
+    { "purpose", DO_RULE },
 };
 /* The language the person picked on the page: POST /api/lang/<en|ja|ko|auto>. The menu of the
  * icon and its notifications are said in it from now on (lang.c keeps it for the person). */

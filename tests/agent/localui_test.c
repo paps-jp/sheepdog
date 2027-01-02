@@ -353,6 +353,60 @@ static void traymenu_checks(void) {
     CHECK(sd_trayicon_bitmap(4, 0) == NULL && sd_trayicon_bitmap(100000, 0) == NULL, "no picture of a size nobody shows");
 }
 
+/* what the PC is mainly used for, and what is said by the clock (purpose.c, recent.c) */
+__declspec(noinline) static void purpose_checks(void) {
+        static SdPopup p;
+        static SdRecent q[40];
+        static const struct { const char* image; const char* signer; const char* cmd; const char* p1; const char* s1; const char* p2; const char* s2; const char* want; } T[] = {
+            { "C:\\W\\powershell.exe", "Microsoft Windows", "powershell -enc AAAA", "C:\\P\\Code.exe", "Microsoft Corporation", NULL, NULL, "da" },
+            { "C:\\W\\powershell.exe", "Microsoft Windows", "powershell -enc AAAA", "C:\\W\\cmd.exe", "Microsoft Windows", "C:\\P\\claude.exe", "Anthropic, PBC", "da" },
+            { "C:\\P\\node.exe", "OpenJS Foundation", "node a.js", "C:\\P\\Cursor.exe", "Anysphere, Inc.", NULL, NULL, "d" },
+            { "C:\\W\\net.exe", "Microsoft Windows", "net user", "C:\\W\\explorer.exe", "Microsoft Windows", NULL, NULL, "a" },
+            { "C:\\W\\powershell.exe", "Microsoft Windows", "powershell -enc AAAA", "C:\\x\\Code.exe", "Somebody Else Ltd", NULL, NULL, "a" },
+            { "C:\\W\\powershell.exe", "", "powershell -enc AAAA", "C:\\x\\Code.exe", "", NULL, NULL, "" },
+            { "C:\\W\\powershell.exe", "Microsoft Windows", "powershell Set-MpPreference -x 1", "C:\\P\\Code.exe", "Microsoft Corporation", NULL, NULL, "" },
+            { "C:\\W\\net.exe", "Microsoft Windows", "net use \\\\pc2\\C$", "C:\\P\\Code.exe", "Microsoft Corporation", NULL, NULL, "" },
+        };
+        SdPopupSay say;
+        SdEvent e;
+        char by[4];
+        long long T0 = 1800000000LL;
+        int i, qn = 0;
+        printf("localui: what the PC is mainly used for\n");
+        for (i = 0; i < (int)(sizeof T / sizeof T[0]); i++) {
+            e = ev_of("process_creation");
+            ev_set(&e, "Image", T[i].image); ev_set(&e, "Signer", T[i].signer); ev_set(&e, "CommandLine", T[i].cmd);
+            ev_set(&e, "ParentImage", T[i].p1); ev_set(&e, "ParentSigner", T[i].s1);
+            if (T[i].p2) { ev_set(&e, "ParentImage2", T[i].p2); ev_set(&e, "ParentSigner2", T[i].s2); }
+            purpose_mark(&e, by);
+            CHECK(strcmp(by, T[i].want) == 0, "whose doing it is, case %d: \"%s\"", i, by);
+        }
+        for (i = 0; i < 2; i++) {               /* the same detection, its starter known and then only claimed */
+            e = ev_of("process_creation");
+            ev_set(&e, "Image", "C:\\W\\net.exe"); ev_set(&e, "Signer", "Microsoft Windows"); ev_set(&e, "CommandLine", "net user");
+            ev_set(&e, "ParentImage", "C:\\P\\Code.exe"); ev_set(&e, "ParentSigner", "Microsoft Corporation");
+            if (i) ev_set(&e, "ParentSpoofed", "true");
+            purpose_mark(&e, by);
+            if (!i) CHECK(strcmp(by, "da") == 0, "a tool started by a development app: both (\"%s\")", by);
+        }
+        CHECK(strcmp(by, "a") == 0, "a starter that was only claimed does not count");
+        sd_popup_init(&p); sd_popup_pick(&p, q, 0, T0, &say);
+        p.use = SD_USE_DEV;
+        rec_push(q, &qn, T0 + 10, "medium", "r1", "C:\\a.exe", "C:\\Code.exe"); strcpy(q[0].by, "d");
+        CHECK(sd_popup_pick(&p, q, qn, T0 + 11, &say) == 0, "development: nothing is said about what a development app started");
+        rec_push(q, &qn, T0 + 50, "high", "r1", "C:\\a.exe", "C:\\Code.exe"); strcpy(q[0].by, "d");
+        CHECK(sd_popup_pick(&p, q, qn, T0 + 51, &say) == 1 && say.important, "...an important one is said all the same");
+        rec_push(q, &qn, T0 + 90, "medium", "r2", "C:\\a.exe", "C:\\b.exe");
+        CHECK(sd_popup_pick(&p, q, qn, T0 + 91, &say) == 1, "...and so is what something else started");
+        p.use = SD_USE_ADMIN;
+        rec_push(q, &qn, T0 + 130, "medium", "r3", "C:\\net.exe", "C:\\x.exe"); strcpy(q[0].by, "a");
+        CHECK(sd_popup_pick(&p, q, qn, T0 + 131, &say) == 1, "administration: a tool is said once");
+        rec_push(q, &qn, T0 + 170, "medium", "r3", "C:\\cmd.exe", "C:\\y.exe"); strcpy(q[0].by, "a");
+        CHECK(sd_popup_pick(&p, q, qn, T0 + 171, &say) == 0, "...the same rule by another tool is not said again");
+        rec_push(q, &qn, T0 + 210, "medium", "r3", "C:\\z.exe", "C:\\y.exe");
+        CHECK(sd_popup_pick(&p, q, qn, T0 + 211, &say) == 1, "...by something that is no tool of an administrator, it is");
+}
+
 __declspec(noinline) static void popup_checks(void) {
         static SdPopup pp, pq;
         static SdRecent q[40];
@@ -1030,6 +1084,20 @@ int main(int argc, char** argv) {
         sd_copy(was, sizeof was, sig_for(&so, &lv, now)); so.share_bad = 1;
         CHECK(has(state_for(&so, &lv, now), ",\"share_bad\":1,") && strcmp(was, sig_for(&so, &lv, now)) != 0, "...or that the server did not take it");
         so.share = SD_SHARE_NO; CHECK(has(state_for(&so, &lv, now), ",\"share\":\"0\","), "...no");
+        /* what this PC is mainly used for (purpose.c) */
+        so.share_bad = 0; so.kind = SD_ST_OK; so.auth_rejected = 0; sd_copy(so.server, sizeof so.server, "https://s.example");
+        CHECK(has(state_for(&st, &lv, now), ",\"purpose\":\"\",\"purpose_ask\":0,\"purpose_wish\":\"\",\"purpose_at\":0,\"purpose_bad\":0,\"purpose_held\":0,\"dev_app\":\""), "a server that does not say what the PC is used for: the page is told nothing");
+        sd_copy(was, sizeof was, sig_for(&so, &lv, now)); so.purpose = SD_USE_WORK; so.purpose_ask = 1;
+        CHECK(has(state_for(&so, &lv, now), ",\"purpose\":\"1\",\"purpose_ask\":1,") && strcmp(was, sig_for(&so, &lv, now)) != 0 && purpose_to_ask(&so), "alone and not asked yet: the page is to ask");
+        so.kind = SD_ST_ISOLATED; CHECK(!purpose_to_ask(&so), "...not while the PC is cut off");
+        so.kind = SD_ST_OK; so.solo = 0; CHECK(purpose_to_ask(&so), "an organization's PC: its person is asked too");
+        sd_copy(was, sizeof was, sig_for(&so, &lv, now)); so.purpose_held = 1;
+        CHECK(!purpose_to_ask(&so) && has(state_for(&so, &lv, now), ",\"purpose_held\":1,") && strcmp(was, sig_for(&so, &lv, now)) != 0, "...unless an administrator has chosen");
+        so.purpose_wish = SD_USE_DEV; so.purpose_ask = 0;
+        CHECK(!purpose_to_ask(&so) && has(state_for(&so, &lv, now), ",\"purpose\":\"1\",\"purpose_ask\":0,\"purpose_wish\":\"2\","), "then it shows what was wished for");
+        so.solo = so.local = 1; so.purpose = 0; so.purpose_wish = 0; so.purpose_held = 0; CHECK(purpose_to_ask(&so), "used without registering, and nothing chosen: asked");
+        so.purpose = SD_USE_DEV; CHECK(!purpose_to_ask(&so), "...chosen: not any more");
+        so.local = 0; so.purpose = 0;
         /* when the page opens by itself after an installation (tray.c) */
         so.share = SD_SHARE_ASK; so.kind = SD_ST_OK; so.auth_rejected = 0; sd_copy(so.server, sizeof so.server, "https://s.example");
         CHECK(share_to_ask(&so), "one person's own PC, not asked yet: there is something to ask");
@@ -2091,6 +2159,7 @@ int main(int argc, char** argv) {
     }
 
     popup_checks();
+    purpose_checks();
     traymenu_checks();
     feed_pic_checks(now);
     settled_checks();

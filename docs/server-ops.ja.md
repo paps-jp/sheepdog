@@ -312,6 +312,8 @@ python3 tools/rollout.py --dir deploy/installer show                      # い�
 python3 tools/rollout.py --dir deploy/installer installer 1.0.3 first     # まず、先に受け取る印の付いたパソコンだけ
 python3 tools/rollout.py --dir deploy/installer installer 1.0.3 all       # 問題が無ければ、全部へ
 python3 tools/rollout.py --dir deploy/installer installer stop            # 配るのをやめる
+python3 tools/rollout.py --dir deploy/installer gate off                  # PowerShell の中の部品を、全部のパソコンで外す (戻すときは gate on)
+python3 tools/rollout.py --dir deploy/installer gate stop first           # 危険なスクリプトを、「先に受け取る」パソコンで実際に止める (全部は all。gate on で数えるだけに戻る)
 python3 tools/rollout.py --dir deploy/installer rules 2026.12.27.1 first  # 決まりも同じ形
 ```
 
@@ -436,6 +438,7 @@ PC の画面の検出履歴は、これまで見つけたときの重さ (重要
 |---|---|
 | 問題なし (自動) | 「今後も問題なしにする」の設定、または前に問題なしとした種類 (`quiet` / `known`) |
 | 問題なし (AI) | AI の読み取りだけで閉じた (`ai`) |
+| 対応済み (AI) | AI が閉じた。はっきりした危険は無い (`ai_unsure`)、または「危険」だが sheepdog がすでに止めていた (`ai_danger`)。1.0.3.6 から |
 | 問題なし (担当者) | 担当者が「問題のない操作だった」とした (`benign`) |
 | 対応済み (担当者) | 担当者が「対応した」とした (`handled`) |
 | 対応済み (本人) | 個人で使う人が、PC の画面から「すべて対応済みにする」を押した |
@@ -461,9 +464,13 @@ PC ごとの「検出の履歴」にも同じものが出ます (`app/attention.
 | `o` | 自動で照合 | sheepdog DB (`python -m app.known ok`) |
 | `a` | 自動で照合 | 前に問題なしとした種類。2026-12-29 より前の注記で、担当者か AI かは残っていない |
 | `i` / `b` / `h` / `u` | AI が確認 / 担当者が確認 / 担当者が確認 (対応済み) / あなたが確認 | - |
+| `e` / `d` | AI が確認 (対応済み。はっきりした危険なし / 危険だが停止済み)。`"settled":3` と頼む 1.0.3.6 から。それより前の PC には `i` / `h` で返す | - |
 | `r` / `c` / `w` | AI が確認中 / AI が確認して担当者に任せた / 確認待ち | まだ片づいていない |
 | `n` | 判定は不要 (記録のみ) | - |
 
+- AI が読んだものは AI が決めます。担当者に残るのは、「危険」と見て、まだ止まっていないもの (`c`)、長くて AI に全部を渡せなかったもの、本人に出さないもの、担当者が対応待ちに戻したもの、
+  回数切れなどで AI が読めなかったものです。「止めた」ことは、PC が `"act":1` (止めた) / `2` (止められなかった) で知らせます (1.0.3.6 から)。
+  それより前の PC は知らせないので、止めていても「危険」は担当者に残ります。
 - PC は `"settled":2` と頼み、サーバは 100 件すべてについて `<文字><番号>.<届いた時刻>.<判定した時刻>` (秒、16 進、0 = まだ) を返します。
   見つけた中身も人の名前も返しません。`1` と頼む 1.0.2.28 には、これまでと同じ形で返します。
 - PC の画面には担当者の名前を出しません。管理画面には出します。

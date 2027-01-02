@@ -685,6 +685,8 @@ int autoruns_each(void (*fn)(const SdStartItem* it, void* arg), void* arg) {
         memset(&s, 0, sizeof s);
         if (!it->program[0] || !WideCharToMultiByte(CP_UTF8, 0, it->program, -1, s.program, sizeof s.program, NULL, NULL)) continue;
         s.kind = AR_KIND[it->kind]; s.sig = it->sig; s.org_kind = it->org_kind;
+        s.enabled = it->enabled;
+        if (!WideCharToMultiByte(CP_UTF8, 0, it->command, -1, s.command, sizeof s.command, NULL, NULL)) s.command[0] = 0;
         sd_copy(s.org, sizeof s.org, it->org);
         if (WideCharToMultiByte(CP_UTF8, 0, it->name, -1, u, sizeof u, NULL, NULL)) sd_copy(s.name, sizeof s.name, u);
         if (it->label[0] && WideCharToMultiByte(CP_UTF8, 0, it->label, -1, u, sizeof u, NULL, NULL)) {

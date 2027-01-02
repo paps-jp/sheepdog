@@ -95,6 +95,12 @@ def state():
             s["dealt_at"], s["dealt_n"], s["kind"] = current["dealt_at"], 3, "ok"
         if current.get("share_at") and current["share_at"] <= now:      # the choice arrived at the server
             s["share"], s["share_at"], s["share_bad"] = current["share"], current["share_at"], 0
+        if current.get("use_at") and current["use_at"] <= now:          # what the PC is mainly used for (src/purpose.c)
+            own, use = s.get("solo") or s.get("local") or not s.get("purpose_held"), current["use"]
+            s["purpose_ask"], s["purpose_at"] = 0, current["use_at"]
+            if use != "0":
+                s["purpose" if own else "purpose_wish"] = use if own or use != s["purpose"] else ""
+            s["purpose"] = s["purpose"] or "1"
         lv = s.get("live")
         if lv:                       # something keeps happening, so the page is seen to move
             n = int(time.time()) - current["since"]
@@ -116,7 +122,7 @@ def state():
                 r["ic"] = icon_key(r["image"])
                 icons[r["ic"]] = r["image"]
         # what the tray's signature would be: anything but the counts
-        s["sig"] = "%s.%d.%d.%d.%d.%s.%d" % (current["name"], len(s["recent"]), s["diag_at"], s["diag_failed"], s["dealt_at"], s.get("share", ""), s.get("share_at", 0))
+        s["sig"] = "%s.%d.%d.%d.%d.%s.%d.%d" % (current["name"], len(s["recent"]), s["diag_at"], s["diag_failed"], s["dealt_at"], s.get("share", ""), s.get("share_at", 0), s.get("purpose_at", 0))
         return s
 
 
@@ -391,7 +397,7 @@ class H(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/_/([a-z_]+)", p)
         if m and m.group(1) in samples():
             with lock:
-                current.update(name=m.group(1), extra=[], diag_at=0, diag_failed=0, dealt_at=0, since=int(time.time()))
+                current.update(name=m.group(1), extra=[], diag_at=0, diag_failed=0, dealt_at=0, share_at=0, use_at=0, since=int(time.time()))
             self.send_response(303)
             self.send_header("Location", "/")
             self.send_header("Content-Length", "0")
@@ -412,6 +418,9 @@ class H(BaseHTTPRequestHandler):
                 if m.group(1) == "share" and m.group(2) in ("0", "1") and load(current["name"]).get("solo"):     # src/share.c
                     current["share"], current["share_at"] = m.group(2), now + 2
                     r = (True, "share: asked")
+                elif m.group(1) == "purpose" and m.group(2) in ("0", "1", "2", "3"):
+                    current["use"], current["use_at"] = m.group(2), now + 1
+                    r = (True, "purpose: asked")
                 else:
                     r = do(m.group(1), m.group(2))
             if r is None:

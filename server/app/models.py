@@ -92,6 +92,12 @@ class Agent(Base):
     # what this PC does about unknown devices, apart from the others (app/netpolicy.py):
     # "" = as the organization's setting says | own = the people at the PC choose | "0".."3"
     net_policy: Mapped[str] = mapped_column(String(8), default="", server_default="")
+    # what it is mainly used for (app/purpose.py): "" = nobody has said | "1" work | "2" dev | "3" admin;
+    # what the person at the PC would like instead, once an administrator chose (held = "1"), and when it was first said
+    purpose: Mapped[str] = mapped_column(String(2), default="", server_default="")
+    purpose_wish: Mapped[str] = mapped_column(String(2), default="", server_default="")
+    purpose_held: Mapped[str] = mapped_column(String(1), default="", server_default="")
+    purpose_said_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
     # what the person at the PC sent with "send diagnostic information": the agent's own state and
     # the end of its own log, as text. Only the newest is kept.
     diag: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -113,6 +119,19 @@ class Agent(Base):
     terms_ver: Mapped[str] = mapped_column(String(20), default="", server_default="")
     terms_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
     last_seen: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
+
+
+class Signin(Base):
+    """A browser that opens the console by itself, to look at (app/keep.py): the one person of an account
+    that is one person's own said so there. The number itself is only in that browser's cookie."""
+    __tablename__ = "signin"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    label: Mapped[str] = mapped_column(String(40), default="", server_default="")    # "Edge / Windows"
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    last_used: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime)
 
 
 class LocalPc(Base):
@@ -169,7 +188,7 @@ class Alert(Base):
     fields_json: Mapped[str] = mapped_column(Text, default="")
     # triage by the tenant's staff: open -> resolved (benign = "it was a normal operation")
     status: Mapped[str] = mapped_column(String(16), default="open", server_default="open")
-    resolution: Mapped[str] = mapped_column(String(16), default="", server_default="")  # benign|handled|quiet|known (app/known.py: settled by its shape)|ai (app/ai.py: closed on a reading); "kept" on an open one a person put back
+    resolution: Mapped[str] = mapped_column(String(16), default="", server_default="")  # benign|handled|quiet|known (app/known.py: settled by its shape)|ai, ai_unsure, ai_danger (app/ai.py: closed on a reading); "kept" on an open one a person put back
     resolved_by: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)           # user.id
     resolved_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
     resolve_note: Mapped[str] = mapped_column(String(200), default="", server_default="")
@@ -177,6 +196,8 @@ class Alert(Base):
     quiet_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, index=True)
     # 1 = the PC said that this is for the console only ("private = yes" of its rules): app/plain.py hidden()
     private: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # what the PC did about the program as it found this: 1 = ended it, 2 = tried and could not, 0 = nothing (or an agent before 1.0.3.6, which does not say)
+    act: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
 Index("ix_alert_tenant_received", Alert.tenant_id, Alert.received_at)
@@ -205,6 +226,21 @@ class Command(Base):
 
 
 Index("ix_command_agent_state", Command.agent_id, Command.state)
+
+
+class PurposeLog(Base):
+    """Each time it was said what a PC is mainly used for (app/purpose.py). kind: "set" = it holds
+    since then; "wish" = the person at an organization's PC asked its administrators for it.
+    by_user None = the person at the PC."""
+    __tablename__ = "purpose_log"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tenant_id: Mapped[int] = mapped_column(ForeignKey("tenant.id"), index=True)
+    agent_id: Mapped[int] = mapped_column(ForeignKey("agent.id"), index=True)
+    at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    kind: Mapped[str] = mapped_column(String(8))
+    was: Mapped[str] = mapped_column(String(2), default="")
+    use: Mapped[str] = mapped_column(String(2))
+    by_user: Mapped[Optional[int]] = mapped_column(ForeignKey("user.id"), nullable=True)
 
 
 class Lookup(Base):
@@ -358,6 +394,22 @@ class Quiet(Base):
     actor_signer: Mapped[str] = mapped_column(String(200))
     starter_name: Mapped[str] = mapped_column(String(120), default="")    # "" = the event names no starter
     starter_signer: Mapped[str] = mapped_column(String(200), default="")
+    note: Mapped[str] = mapped_column(String(200), default="")
+    alert_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)   # the notice it was made from
+    created_by: Mapped[int] = mapped_column(ForeignKey("user.id"))
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class GateAllow(Base):
+    """「このスクリプトは止めない」: a PowerShell script that a rule stops before it runs, and that an administrator
+    lets run (app/gateallow.py). It goes by the SHA-256 of its text. agent_id NULL = on every PC of the tenant."""
+    __tablename__ = "gate_allow"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tenant_id: Mapped[int] = mapped_column(ForeignKey("tenant.id"), index=True)
+    agent_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    sha256: Mapped[str] = mapped_column(String(64))
+    rule_id: Mapped[str] = mapped_column(String(120))
+    path: Mapped[str] = mapped_column(String(520), default="")            # the file it was in, for the list
     note: Mapped[str] = mapped_column(String(200), default="")
     alert_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)   # the notice it was made from
     created_by: Mapped[int] = mapped_column(ForeignKey("user.id"))

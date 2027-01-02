@@ -118,7 +118,8 @@ SOURCED = ("sigma_",)                   # rules taken in from somewhere else: th
 # Rules that are looked at one by one, always: getting at passwords, wiping backups and logs,
 # encrypting files, touching the watching itself. (Every "critical" one is among them as well.)
 HEAVY = ("lsass", "ransom", "shadow_delete", "self_", "tamper", "defender_disable", "backup_delete",
-         "recovery_disable", "eventlog_clear", "reg_save_hives", "admin_add", "known_abused", "store_theft")
+         "recovery_disable", "eventlog_clear", "reg_save_hives", "admin_add", "known_abused", "store_theft", "invisible_code",
+         "ps_script_")
 
 _DRIVE = re.compile(r"^(?:\\\?\?\\)?(?:[a-z]:|\\device\\harddiskvolume\d+)(?=\\)", re.I)
 _USER = re.compile(r"(\\users\\)[^\\]+", re.I)
@@ -223,17 +224,17 @@ def of(rule_id: str, level: str, fields) -> Optional[Shape]:
     if thing is None:
         return None
     rule = (rule_id or "")[:120]
-    root = _root(fields) if thing[1].startswith("cmd:") and w.has_starter else None
-    if root is not None and root != (w.starter_name, w.starter_signer):
-        thing = (f"via {root[0]} ({root[1]})"[:520],) + thing[1:]
+    top = root(fields) if thing[1].startswith("cmd:") and w.has_starter else None
+    if top is not None and top != (w.starter_name, w.starter_signer):
+        thing = (f"via {top[0]} ({top[1]})"[:520],) + thing[1:]
     # every command of this rule by this program, when that program started it: a rule taken in
     # from elsewhere (it only records); or a rule of our own of the "Check" kind, for a calm command
-    widen = root is not None and (rule.lower().startswith(SOURCED) or (quiet.can_except(level) and decode.calm(fields)))
+    widen = top is not None and (rule.lower().startswith(SOURCED) or (quiet.can_except(level) and decode.calm(fields)))
     return Shape(rule, w.actor_name, w.actor_signer, w.starter_name, w.starter_signer, *thing,
-                 any_command=widen, root_name=root[0] if root else "", root_signer=root[1] if root else "")
+                 any_command=widen, root_name=top[0] if top else "", root_signer=top[1] if top else "")
 
 
-def _root(fields: dict) -> Optional[tuple[str, str]]:
+def root(fields: dict) -> Optional[tuple[str, str]]:
     """(name, signer) of the program a command is put down to: up the line of starters, over the
     shells, to the first program that is not one. None = there is none that can be named (see the top)."""
     if str(fields.get("ParentSpoofed", "")).strip().lower() == "true":
@@ -257,6 +258,19 @@ def _root(fields: dict) -> Optional[tuple[str, str]]:
 
 def _of_alert(a: Alert) -> Optional[Shape]:
     return None if hidden(a) else of(a.rule_id, a.level, quiet.fields_of(a))
+
+
+def refused(db: Session, tenant_id: int, a: Alert) -> bool:
+    """Somebody said no to the shape of this alert: the organization ("this was a problem"), or the
+    operator, to the shape or to its kind. It is not settled by anything else either (app/purpose.py)."""
+    s = _of_alert(a)
+    if s is None:
+        return False
+    rows = db.query(KnownShape).filter(KnownShape.key.in_([k for k in (s.key, s.kind) if k])).all()
+    if any(r.state == "no" for r in rows):
+        return True
+    return bool(rows) and db.query(ShapeTenant.id).filter(
+        ShapeTenant.tenant_id == tenant_id, ShapeTenant.shape_id.in_([r.id for r in rows]), ShapeTenant.bad > 0).first() is not None
 
 
 def _live(row: Optional[KnownShape], now: dt.datetime) -> bool:

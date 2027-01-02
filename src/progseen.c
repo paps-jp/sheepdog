@@ -12,6 +12,17 @@
  *   Names      what the file says of itself, with " | " between
  *   StartName  the name of the entry it starts from, "" when it was seen running
  *
+ * A program without a signature Windows accepts that used the camera or the microphone in the last
+ * days (capuse.c) is handed to them once more, with Where = used and:
+ *
+ *   Signed     none / bad
+ *   Used       camera / microphone / camera, microphone
+ *   UsedAt     when it was last seen using it
+ *   Starts     how it comes to run by itself, "" when nothing was found:
+ *                itself    it starts by itself
+ *                helper    a program that starts by itself, and has no signature either, started it
+ *                command   what starts by itself is a command that names it, or a script beside it
+ *
  * and the rules say which of them the administrators are to be told of: a product nobody knew comes
  * with a rules pack, not with a new agent. Windows' own programs are left out.
  *
@@ -32,6 +43,7 @@
 #include "sheepdog.h"
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #ifndef SD_SW_TELL                  /* a test puts its own in */
 #define SD_SW_TELL engine_inject
@@ -47,6 +59,8 @@
 #define SW_STARTS_SECS  (6 * 3600)      /* what starts by itself (its signatures take a while) */
 #define SW_ITEMS          2048
 #define SW_FOUND    256
+#define SW_STARTS   400
+#define SW_STARTS_AGAIN 600             /* a program used the camera or the microphone that had not before: what starts by itself is asked anew when it is older than this */
 #define SD_SW_FORGET_SECS (30LL * 86400)
 #define SW_TOUCH_SECS   86400           /* "still there" is written down this often */
 
@@ -58,12 +72,14 @@ typedef struct {
     char signer[SD_APP_ORGSZ];
     char names[2000];
     char start[420];
+    char is_signed[8], starts[12], used[24], used_at[32];       /* only with where = "used" */
 } SwItem;
 
 enum { SW_WAITS, SW_ASKED, SW_DONE };
 typedef struct {
     SwHash key;             /* this file, as it is now, seen in this way */
     SwHash group;           /* the product it belongs to */
+    SwHash other;           /* where = "used": the product, as the other ways of being seen name it; 0 = none */
     SwHash event;           /* how the event about it is recognised when it comes back */
     int state;
     SwItem* item;           /* while it waits */
@@ -79,6 +95,10 @@ static int     g_found_n, g_found_dirty;
 static SwHash  g_sw_tag;                /* the registration this is remembered for */
 static char    g_sw_path[MAX_PATH];
 static char    g_sw_rules[32];
+
+typedef struct { char* program; char* command; char name[420]; int is_signed; } SwStart;     /* what starts by itself */
+static SwStart g_starts[SW_STARTS];     /* the thread of this part alone */
+static int     g_starts_n;
 
 /* --------------------------- the pure part (tested) --------------------------- */
 
@@ -136,6 +156,40 @@ static int sw_known(SwHash key, long long now) {
     return 0;
 }
 
+/* what the event about it is told by when it comes back */
+static SwHash sw_event_id(const char* image, const char* start, const char* where) {
+    return sw_hash(sw_hash(sw_hash(0, image), start), strcmp(where, "used") == 0 ? "used" : "");
+}
+
+/* A new one takes its place. `it` is this function's from now on. */
+static void sw_put(SwItem* it, SwHash key, SwHash group, SwHash other, long long now) {
+    SwSeen* s;
+    int f;
+    AcquireSRWLockExclusive(&g_sw_lock);
+    if (g_sw_n >= SW_ITEMS) sw_again();
+    if (g_sw_n >= SW_ITEMS) { ReleaseSRWLockExclusive(&g_sw_lock); free(it); return; }
+    s = &g_sw[g_sw_n++];
+    memset(s, 0, sizeof *s);
+    s->item = it;
+    s->key = key;
+    s->group = group;
+    s->other = other;
+    s->event = sw_event_id(it->image, it->start, it->where);
+    f = sw_found(group);
+    if (f >= 0) {
+        if (now > g_found[f].last) g_found[f].last = now;
+        if (now - g_found[f].saved >= SW_TOUCH_SECS) g_found_dirty = 1;
+        sw_done(s);
+    }
+    ReleaseSRWLockExclusive(&g_sw_lock);
+}
+
+static SwHash sw_group(const char* signer, const char* product, const char* path) {
+    return signer[0]  ? sw_hash(sw_hash(0, "signer"), signer)
+         : product[0] ? sw_hash(sw_hash(0, "product"), product)
+                      : sw_hash(sw_hash(0, "place"), path);
+}
+
 /* One program was seen (one thread calls this). `size` and `mtime` are the file's: a file that
  * was replaced is another program, and so is one whose signature could not be read before. What it
  * says of itself is read only when it is new here, and without the lock: the sensor's thread
@@ -144,10 +198,9 @@ static void sw_note(const char* path, const char* where, const char* start, int 
                     unsigned long long size, unsigned long long mtime, long long now) {
     char num[64], names[1900], product[760];
     wchar_t w[SD_APP_PATHSZ];
-    SwHash key;
-    SwSeen* s;
+    SwHash key, group;
     SwItem* it;
-    int f, known;
+    int known;
     if (kind == SD_APPK_MS || kind == SD_APPK_WINDOWS || !path[0]) return;
     snprintf(num, sizeof num, "%llu:%llu:%d", size, mtime, sig);
     key = sw_hash(sw_hash(sw_hash(0, path), start), num);
@@ -166,25 +219,109 @@ static void sw_note(const char* path, const char* where, const char* start, int 
     /* (out of a Store package: what the package calls its maker is a name, not a signature in that name) */
     snprintf(it->names, sizeof it->names, "%s%s%s", names,
              sig == SD_SIG_OK && kind == SD_APPK_STORE && org[0] && names[0] ? " | " : "", sig == SD_SIG_OK && kind == SD_APPK_STORE ? org : "");
-    AcquireSRWLockExclusive(&g_sw_lock);
-    if (g_sw_n >= SW_ITEMS) sw_again();
-    if (g_sw_n >= SW_ITEMS) { ReleaseSRWLockExclusive(&g_sw_lock); free(it); return; }
-    s = &g_sw[g_sw_n];
-    memset(s, 0, sizeof *s);
-    s->item = it;
-    s->key = key;
-    s->group = s->item->signer[0] ? sw_hash(sw_hash(0, "signer"), s->item->signer)
-             : product[0]         ? sw_hash(sw_hash(0, "product"), product)
-                                  : sw_hash(sw_hash(0, "place"), path);
-    s->event = sw_hash(sw_hash(0, s->item->image), s->item->start);
-    g_sw_n++;
-    f = sw_found(s->group);
-    if (f >= 0) {
-        if (now > g_found[f].last) g_found[f].last = now;
-        if (now - g_found[f].saved >= SW_TOUCH_SECS) g_found_dirty = 1;
-        sw_done(s);
+    group = sw_group(it->signer, product, path);
+    sw_put(it, key, group, 0, now);
+}
+
+/* ---- a program that used the camera or the microphone: does it come to run by itself? ---- */
+
+static const char* sw_find(const char* hay, const char* needle) {
+    size_t n = strlen(needle);
+    if (!n) return NULL;
+    for (; *hay; hay++) if (_strnicmp(hay, needle, n) == 0) return hay;
+    return NULL;
+}
+
+/* 1 = the command names the program at `path`, or a script in the folder it is in. A folder that
+ * everything is put into says nothing: two files there have nothing to do with each other. */
+static int sw_named_by(const char* command, const char* path) {
+    static const char* const SHARED[] = { "downloads", "desktop", "documents", "temp", "tmp", "public", "windows", "system32", "syswow64" };
+    static const char* const SCRIPT[] = { ".bat", ".cmd", ".vbs", ".vbe", ".js", ".jse", ".ps1", ".wsf", ".hta" };
+    char dir[SD_APP_PATHSZ];
+    char* slash;
+    const char* at;
+    const char* leaf;
+    int i;
+    if (sw_find(command, path)) return 1;
+    sd_copy(dir, sizeof dir, path);
+    slash = strrchr(dir, '\\');
+    if (!slash) return 0;
+    *slash = 0;
+    leaf = strrchr(dir, '\\');
+    if (!leaf) return 0;                                        /* the root of a drive */
+    for (i = 0; i < (int)(sizeof SHARED / sizeof SHARED[0]); i++) if (_stricmp(leaf + 1, SHARED[i]) == 0) return 0;
+    slash[0] = '\\'; slash[1] = 0;
+    for (at = command; (at = sw_find(at, dir)) != NULL; at++) {
+        const char* p = at + strlen(dir);
+        for (; *p && *p != '\\' && *p != '"'; p++) {            /* a file of that folder, not of one inside it */
+            for (i = 0; i < (int)(sizeof SCRIPT / sizeof SCRIPT[0]); i++) {
+                size_t n = strlen(SCRIPT[i]);
+                if (_strnicmp(p, SCRIPT[i], n) == 0 && (!p[n] || p[n] == ' ' || p[n] == '"' || p[n] == '\'' || p[n] == ',')) return 1;
+            }
+        }
     }
+    return 0;
+}
+
+/* How the program at `path` comes to run by itself: "itself" / "helper" / "command", "" = nothing
+ * was found. by = the programs that were seen starting it. `name` gets the entry's name.
+ * A helper counts only without a signature of its own: a browser or a shop for games that starts
+ * with the PC starts whatever the person picks there. */
+static const char* sw_starts(const char* path, const char* const* by, int nby, char* name, int namesz) {
+    int i, k;
+    name[0] = 0;
+    for (i = 0; i < g_starts_n; i++) if (_stricmp(g_starts[i].program, path) == 0) { sd_copy(name, namesz, g_starts[i].name); return "itself"; }
+    for (i = 0; i < g_starts_n; i++)
+        for (k = 0; k < nby && !g_starts[i].is_signed; k++)
+            if (_stricmp(g_starts[i].program, by[k]) == 0) { sd_copy(name, namesz, g_starts[i].name); return "helper"; }
+    for (i = 0; i < g_starts_n; i++) if (sw_named_by(g_starts[i].command, path)) { sd_copy(name, namesz, g_starts[i].name); return "command"; }
+    return "";
+}
+
+static void sw_starts_clear(void) {
+    while (g_starts_n > 0) { g_starts_n--; free(g_starts[g_starts_n].program); free(g_starts[g_starts_n].command); }
+}
+static void sw_starts_add(const char* program, const char* command, const char* name, int sig) {
+    SwStart* s = &g_starts[g_starts_n];
+    if (g_starts_n >= SW_STARTS) return;
+    s->program = _strdup(program); s->command = _strdup(command);
+    if (!s->program || !s->command) { free(s->program); free(s->command); return; }
+    sd_copy(s->name, sizeof s->name, name);
+    s->is_signed = sig == SD_SIG_OK;
+    g_starts_n++;
+}
+
+/* The program at `path` (sig: none, or one Windows does not accept) used SD_USED_* , last at `at`. */
+static void sw_note_used(const char* path, int sig, int used, long long at, const char* const* by, int nby,
+                         unsigned long long size, unsigned long long mtime, long long now) {
+    char num[80], name[420], product[760];
+    const char* starts = sw_starts(path, by, nby, name, sizeof name);
+    wchar_t w[SD_APP_PATHSZ];
+    SwItem* it;
+    SwHash key;
+    int known;
+    snprintf(num, sizeof num, "%llu:%llu:%d:%d", size, mtime, sig, used);
+    key = sw_hash(sw_hash(sw_hash(sw_hash(0, "used"), path), num), starts);
+    AcquireSRWLockExclusive(&g_sw_lock);
+    known = sw_known(key, now);
     ReleaseSRWLockExclusive(&g_sw_lock);
+    if (known) return;
+    it = (SwItem*)calloc(1, sizeof *it);
+    if (!it) return;
+    product[0] = 0;
+    if (MultiByteToWideChar(CP_UTF8, 0, path, -1, w, SD_APP_PATHSZ)) SD_SW_NAMES(w, product, sizeof product, it->names, sizeof it->names);
+    sd_copy(it->image, sizeof it->image, path);
+    sd_copy(it->where, sizeof it->where, "used");
+    sd_clean_utf8(name, it->start, sizeof it->start);
+    sd_copy(it->is_signed, sizeof it->is_signed, sig == SD_SIG_BAD ? "bad" : "none");
+    sd_copy(it->starts, sizeof it->starts, starts);
+    sd_copy(it->used, sizeof it->used, used == SD_USED_CAMERA ? "camera" : used == SD_USED_MIC ? "microphone" : "camera, microphone");
+    {
+        time_t t = (time_t)at;
+        struct tm g;
+        if (gmtime_s(&g, &t) == 0) strftime(it->used_at, sizeof it->used_at, "%Y-%m-%dT%H:%M:%SZ", &g);
+    }
+    sw_put(it, key, sw_hash(sw_hash(0, "used"), path), sw_group("", product, path), now);
 }
 
 static void sw_field(SdEvent* e, const char* name, const char* value) {
@@ -206,6 +343,10 @@ static int sw_tell(const SwItem* it) {
     sw_field(e, "Signer", it->signer);
     sw_field(e, "Names", it->names);
     sw_field(e, "StartName", it->start);
+    sw_field(e, "Signed", it->is_signed);
+    sw_field(e, "Used", it->used);
+    sw_field(e, "UsedAt", it->used_at);
+    sw_field(e, "Starts", it->starts);
     ok = SD_SW_TELL(e);
     free(e);
     return ok;
@@ -218,8 +359,9 @@ static int sw_pass(void) {
     for (i = 0; i < g_sw_n; i++) {
         SwSeen* s = &g_sw[i];
         if (s->state != SW_WAITS) continue;
-        if (sw_found(s->group) >= 0) { sw_done(s); continue; }
-        for (k = 0; k < g_sw_n; k++) if (g_sw[k].state == SW_ASKED && g_sw[k].group == s->group) break;
+        if (sw_found(s->group) >= 0 || (s->other && sw_found(s->other) >= 0)) { sw_done(s); continue; }    /* (known as what it is: that says more) */
+        for (k = 0; k < g_sw_n; k++) if ((g_sw[k].state == SW_ASKED && g_sw[k].group == s->group)
+                                    || (s->other && g_sw[k].state != SW_DONE && g_sw[k].group == s->other)) break;
         if (k < g_sw_n || !SD_SW_ROOM() || !sw_tell(s->item)) { waits++; continue; }
         s->state = SW_ASKED;
     }
@@ -230,7 +372,8 @@ static int sw_pass(void) {
 static void sw_judged(const SdEvent* e, int matched, long long now) {
     const char* image = sd_event_get(e, "Image");
     const char* start = sd_event_get(e, "StartName");
-    SwHash h = sw_hash(sw_hash(0, image ? image : ""), start ? start : "");
+    const char* where = sd_event_get(e, "Where");
+    SwHash h = sw_event_id(image ? image : "", start ? start : "", where ? where : "");
     int i;
     for (i = 0; i < g_sw_n; i++) {
         if (g_sw[i].state != SW_ASKED || g_sw[i].event != h) continue;
@@ -306,12 +449,36 @@ static void sw_see(const char* path, const char* where, const char* start, int s
 
 static void sw_start_item(const SdStartItem* it, void* arg) {
     (void)arg;
+    if (it->enabled) sw_starts_add(it->program, it->command, it->name, it->sig);
     sw_see(it->program, it->kind, it->name, it->sig, it->org_kind, it->org);
+}
+
+/* The programs of the list without a signature that used the camera or the microphone. Returns
+ * what tells this set from another; tell = 0 only does that. */
+static SwHash sw_used(const SdApps* a, long long now, int tell) {
+    SwHash set = 0;
+    unsigned int i;
+    for (i = 0; i < a->n && i < SD_APPS_MAX; i++) {
+        const SdApp* p = &a->app[i];
+        const char* by[SD_APP_BY];
+        unsigned long long size = 0, mtime = 0;
+        long long at = 0;
+        int used, j, n = 0;
+        if (p->sig != SD_SIG_NONE && p->sig != SD_SIG_BAD) continue;
+        used = capuse_of(p->path, now, &at);
+        if (!used) continue;
+        set += sw_hash((SwHash)used, p->path);
+        if (!tell || !sw_stat(p->path, &size, &mtime)) continue;
+        for (j = 0; j < SD_APP_BY; j++) if (p->by[j] && p->by[j] <= a->n && p->by[j] <= SD_APPS_MAX) by[n++] = a->app[p->by[j] - 1].path;
+        sw_note_used(p->path, p->sig, used, at, by, n, size, mtime, now);
+    }
+    return set;
 }
 
 static DWORD WINAPI sw_thread(LPVOID arg) {
     SdApps* a = (SdApps*)calloc(1, sizeof *a);
     ULONGLONG looked = 0, starts = 0;
+    SwHash used = 0;
     unsigned int i;
     int before = -1;
     (void)arg;
@@ -319,7 +486,7 @@ static DWORD WINAPI sw_thread(LPVOID arg) {
     Sleep(SW_FIRST_SECS * 1000);
     for (;; Sleep(1000)) {
         ULONGLONG t = GetTickCount64();
-        int n, waits;
+        int n, waits, listed = 0;
         if (strcmp(g_sw_rules, g_rules_version) != 0) {     /* newer rules may know one that is here already */
             AcquireSRWLockExclusive(&g_sw_lock);
             sw_again();
@@ -329,12 +496,24 @@ static DWORD WINAPI sw_thread(LPVOID arg) {
         }
         if (!looked || t - looked >= SW_LOOK_SECS * 1000ULL) {
             looked = t;
-            if (apps_read(a)) for (i = 0; i < a->n && i < SD_APPS_MAX; i++)
+            listed = apps_read(a);
+            if (listed) for (i = 0; i < a->n && i < SD_APPS_MAX; i++)
                 if (a->app[i].n) sw_see(a->app[i].path, "running", "", a->app[i].sig, a->app[i].kind, a->app[i].org);
         }
         if (!starts || t - starts >= SW_STARTS_SECS * 1000ULL) {
             starts = t;
+            sw_starts_clear();
             autoruns_each(sw_start_item, NULL);
+        }
+        if (listed) {
+            SwHash set = sw_used(a, sd_unix_now(), 0);
+            if (set != used && t - starts >= SW_STARTS_AGAIN * 1000ULL) {   /* it may have been put there since */
+                starts = t;
+                sw_starts_clear();
+                autoruns_each(sw_start_item, NULL);
+            }
+            used = set;
+            sw_used(a, sd_unix_now(), 1);
         }
         AcquireSRWLockExclusive(&g_sw_lock);
         waits = sw_pass();

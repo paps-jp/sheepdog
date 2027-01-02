@@ -3,7 +3,8 @@
 The fixed words of a notice (app/plain.py) say what kind of thing happened. They cannot say
 what this one command does: that takes reading it. Here the record of one detection is handed
 to Claude, and its answer - a verdict, a few sentences, what to do - is kept and shown with the
-notice. It is advice for a person. Nothing is settled, stopped or cut off because of it.
+notice. It settles what it can (follow); what it calls dangerous and is not stopped yet is left to
+a person. Nothing is stopped or cut off because of it.
 
 Who may use it. Two switches, both off to begin with:
   * the organization pays for the plan (app/billing.py), or the operator lets it try without
@@ -54,21 +55,27 @@ from sqlalchemy.orm import Session
 
 from . import i18n
 from .i18n import N, Words
-from . import billing, decode, known, voucher
+from . import billing, decode, known, purpose, voucher
 from .config import settings
 from .db import SessionLocal
 from .models import Agent, Alert, Analysis, Tenant, User, utcnow
-from .plain import CHECK, IMPORTANT, RULE_TEXTS, hidden, month_start_utc, one_line
+from .plain import CHECK, IMPORTANT, RULE_TEXTS, hidden, month_start_utc, one_line, stopped
 
 log = logging.getLogger("sheepdog")
 
-PROMPT_VERSION = "2"     # part of the key: change it when SYSTEM or the payload changes its meaning
-                         # (2: a verdict of "safe" now closes the notice; answers given before it did are not acted on)
+PROMPT_VERSION = "3"     # part of the key: change it when SYSTEM or the payload changes its meaning
+                         # (2: a verdict of "safe" now closes the notice; answers given before it did are not acted on;
+                         #  3: so does "check", and "danger" where the PC had stopped the program already)
 
-# What the console does with a reading by itself (follow): a notice that was read as "safe" is
-# dealt with, for people and AI both err and the organisation chose to go by the reading. Its PC
-# is "protected" again at once (app/attention.py asks for what is still open).
-FOLLOWED = "ai"          # Alert.resolution of one that was closed on the reading alone, by no person
+# What the console does with a reading by itself (follow): the notice is dealt with, for people and
+# AI both err and the organisation chose to go by the reading. Its PC is "protected" again at once
+# (app/attention.py asks for what is still open). One kind waits for a person: what reads as
+# dangerous and was not stopped - it may still be running, and nobody else would do anything about it.
+# (And what was too long to be given to the AI whole: it has not been read.)
+FOLLOWED = "ai"          # Alert.resolution of one that was closed on the reading alone, by no person: nothing bad in it
+UNSURE = "ai_unsure"     # ...nothing clearly bad in it, but not "safe" either (or safe as far as it could be read)
+DANGER = "ai_danger"     # ...dangerous, and the PC had stopped it
+ENDED = (FOLLOWED, UNSURE, DANGER)
 KEPT = "kept"            # ...of an open one that a person put back after that: no reading closes it again
 FOLLOW_MOST = 200        # alerts of one notice looked at in one go
 FOLLOW_CHAIN = 3         # further readings that one finished reading may lead to (each counted like any other)
@@ -89,8 +96,9 @@ SEND = ("Image", "CommandLine", "Signer", "ParentImage", "ParentCommandLine", "P
         "ParentImage2", "ParentSigner2", "ParentImage3", "ParentSigner3",
         "ParentSpoofed", "SourceImage", "SourceSigner", "TargetImage", "GrantedAccess",
         "ImageLoaded", "SignatureLevel", "TargetFilename", "TargetObject", "Details", "State",
-        "ScriptBlockText", "DestinationIp", "DestinationPort", "DestinationHostname", "QueryName",
-        "Reader", "Reach", "Browsers", "Kinds")
+        "ScriptBlockText", "ScriptPath", "ScriptCut", "ScriptStopped", "DestinationIp", "DestinationPort", "DestinationHostname", "QueryName",
+        "Reader", "Reach", "Browsers", "Kinds", "Hidden", "HiddenRun", "HiddenChars", "HiddenKind", "RunsText",
+        "Files", "Ending", "Originals", "Way", "Doer")
 
 SYSTEM = """You are helping the person who looks after the computers of a small nonprofit in Japan. \
 They are not an IT specialist. sheepdog, the monitoring software on their PCs, matched one of its \
@@ -106,6 +114,27 @@ signed each program, the file or registry value it touched.
 and have been unpacked by an ordinary program, outermost first. Read these as the real content of \
 the command; where a packed part stood, the text says "[packed part: unpacked under "decoded"]". \
 "cut": true means the PC's record ended before the command did, so its end is missing.
+- "Hidden", "HiddenRun", "HiddenChars", "HiddenKind", "RunsText" in "event": the file or the command \
+holds characters that draw nothing on a screen (a row of them can hold a whole program), how many in \
+a row and in all, which kind, and whether the file also holds a word that runs text as a program. \
+The file itself is not sent. An emoji or a flag has a few of them; 32 in a row have no ordinary use.
+- "Files", "Ending", "Originals", "Way", "Doer" in "event": one program gave many documents a new name \
+within a few minutes. How many; whether what stands behind the new names is the ending of a known packer \
+or backup ("familiar") or not; whether the documents themselves are gone and what replaced them looks \
+encrypted ("gone"), could not be confirmed ("unseen"), or lie on another computer ("remote"); renamed or \
+made anew; who did it (unsigned / tool = a shell or script / signed / hand = Explorer). "TargetFilename" \
+is the first folder and the new ending, never a document's name.
+- "ScriptBlockText" in "event": the parts of a PowerShell script around the words the rule looks \
+for, as it was handed to the antivirus just before it ran. " ... " stands where something was left \
+out, "***" where the PC put a password or a key out of sight; the whole script is not sent. \
+"ScriptCut": only the beginning of the script was known to the PC. "ScriptStopped": the antivirus \
+stopped it.
+- "stopped": true means sheepdog ended the program just after it started. What it was going to do \
+was not done, or only its beginning. Judge what it was going to do all the same; in "steps", do \
+not ask for the program to be stopped or the PC to be cut off unless the record shows more than it. \
+For a PowerShell script it means that the script was kept from running and its PowerShell was ended.
+- "script_stopped": true means sheepdog kept this script from running, but the program that was to \
+run it goes on. What else that program does is not known.
 - "event_cut": fields of "event" that were too long to show whole: their end is missing here.
 - "unreadable": true means a packed part is left that could not be unpacked (really encrypted, \
 for instance).
@@ -123,19 +152,24 @@ or an administrator would do that, this way; who signed the program and what sta
 it fetches something from the network and runs it, hides itself, or touches passwords, backups or \
 security settings. Developer tools and management software legitimately use techniques that \
 attackers also use (PowerShell given an encoded command is one), so the technique alone settles \
-nothing; what the command does settles it. When the record is not enough to tell, say so and \
-choose "check" instead of guessing either way.
+nothing; what the command does settles it. When the record is not enough to tell, say so; then \
+it is never "safe". A part that is missing (cut off, or not unpacked) is not proof of harm, but it \
+can have been put out of sight on purpose: when what is there does not explain the whole, and the \
+command is hidden, unsigned or started from a document, it is "danger".
 
 The verdict:
 - "safe": the record shows an ordinary, explainable operation and nothing in it points to harm.
-- "check": it cannot be told from the record, or it is unusual enough that someone should confirm \
-with the person who was using the PC.
+- "check": it is unusual, or it cannot be told for sure what it was for, and nothing in the record \
+points clearly to harm.
 - "danger": the record shows behaviour that is hard to explain except as an attack or as malware, \
-or that does serious harm unless it was intended.
-What your verdict does: "safe" closes this notice without a person looking at it, and the PC's \
-own page goes back to saying that it is protected. "check" and "danger" keep the notice open for \
-a person. So "safe" is for a record that itself shows the operation to be ordinary; where a doubt \
-is left, it is "check".
+or that does serious harm unless it was intended. Also where a doubt is left about something \
+serious: passwords, backups, security settings, or something fetched from the network and run, \
+with nothing in the record that explains it.
+What your verdict does: "safe" and "check" close this notice without a person looking at it, and \
+the PC's own page goes back to saying that it is protected. "danger" keeps it open for a person \
+(unless "stopped" is true: then it is closed too, and shown as dangerous). So "safe" is for a \
+record that itself shows the operation to be ordinary, and "check" is never a way to hand the \
+decision to somebody: when a person ought to look at it, it is "danger".
 
 Write for that person in plain Japanese (です・ます). Avoid jargon; where a technical word cannot be \
 avoided, say in a few words what it is. Do not pass the placeholders on as if they were names \
@@ -395,6 +429,12 @@ def payload(db: Session, tenant: Tenant, alert: Alert, agent: Agent | None, coun
         "decoded": parts,
         "unreadable": any(d.unreadable for _, d in unpacked),
     }
+    if agent is not None and agent.purpose in purpose.READER:   # (said only then: the key of any other stays as it was)
+        body["pc_used_for"] = purpose.READER[agent.purpose]
+    if stopped(alert):
+        body["stopped"] = True
+    elif (alert.act or 0) == 4:
+        body["script_stopped"] = True
     if short:               # (only then: what was read before this was sent stays under its key)
         body["event_cut"] = sorted(set(short))
     if code != "ja":
@@ -442,16 +482,37 @@ def request(db: Session, tenant: Tenant, alert: Alert, agent: Agent | None, user
     return row, "new"
 
 
-def acts(row) -> bool:
-    """A reading the console acts on by itself: finished, "safe", and made on the whole record.
-    One that says it could read only a part of the command settles nothing; nor does one of a
-    record that was longer than what was sent (whatever the reading says of itself)."""
-    if row is None or row.state != "done" or row.verdict != "safe":
-        return False
+def decides(row, alert) -> str:
+    """What the reading `row` makes of `alert`: the resolution it is closed with, or "" = it waits
+    for a person. That is what reads as dangerous and was not stopped on the PC, and what could not be
+    given to the AI whole: padding a command until its end is out of sight must not be a way to have it closed."""
+    if row is None or row.state != "done" or row.verdict not in VERDICTS:
+        return ""
+    if row.verdict == "danger":
+        return DANGER if stopped(alert) else ""
+    if not whole(row) and not stopped(alert):
+        return ""
+    return FOLLOWED if acts(row) else UNSURE
+
+
+def whole(row) -> bool:
+    """The reading was of all of it: nothing was left out for its length, here or on the PC."""
     try:
         asked = json.loads(row.request_json or "{}")
-        if asked.get("event_cut") or any(p.get("cut") for p in asked.get("decoded") or [] if isinstance(p, dict)):
-            return False
+    except ValueError:
+        return False
+    event = asked.get("event") or {}
+    return not (asked.get("event_cut") or any(p.get("cut") for p in asked.get("decoded") or [] if isinstance(p, dict))
+                or any(str(event.get(k, "")).lower() == "true" for k in ("CommandLineCut", "ScriptCut")))
+
+
+def acts(row) -> bool:
+    """A reading that calls it fine: finished, "safe", and made on the whole record. One that says
+    it could read only a part of the command does not go that far (UNSURE); nor does one of a
+    record that was longer than what was sent (whatever the reading says of itself)."""
+    if row is None or row.state != "done" or row.verdict != "safe" or not whole(row):
+        return False
+    try:
         return json.loads(row.result_json or "{}").get("partial") is not True
     except ValueError:
         return False
@@ -461,14 +522,14 @@ def follow(db: Session, tenant: Tenant | None, alert: Alert | None, row, more: i
            now: dt.datetime | None = None) -> list:
     """Do what the reading `row` says about `alert`, and go on through its notice.
 
-    "safe" closes the alert, and with it every waiting alert of the same PC and rule that has the
+    It closes the alert (decides), and with it every waiting alert of the same PC and rule that has the
     very same content (the reading is of that content, so it is theirs too). One with other
     content is not closed on this reading: it is given its own - the answer that is there for
     its content, or, while `more` allows, a new one. A notice that a person put back (KEPT) is
     left alone altogether. Returns the ids of the readings to run()."""
     now = now or utcnow()
     todo: list = []
-    if tenant is None or alert is None or alert.tenant_id != tenant.id or not acts(row) or not on(db, tenant):
+    if tenant is None or alert is None or alert.tenant_id != tenant.id or not decides(row, alert) or not on(db, tenant):
         return todo
     if hidden(alert):       # for the console only: a person decides, however "safe" it reads
         return todo
@@ -481,7 +542,7 @@ def follow(db: Session, tenant: Tenant | None, alert: Alert | None, row, more: i
         return todo
     left = {a.id: payload(db, tenant, a, agent)[1] for a in waiting}     # newest first; what each one's content is
     mine, alerts = alert.id, {a.id: a for a in waiting}
-    while acts(row):
+    while (end := decides(row, alerts.get(mine, alert))):
         same = [i for i, key in left.items() if key == row.key or i == mine]
         if same:
             try:
@@ -489,9 +550,10 @@ def follow(db: Session, tenant: Tenant | None, alert: Alert | None, row, more: i
             except ValueError:
                 said = ""
             # the shape of what was read as fine is remembered: the next one of it needs no reading (app/known.py)
-            known.remember(db, tenant.id, [alerts[i] for i in same if alerts[i].status == "open" and alerts[i].resolution == ""], "ai", now)
+            if end == FOLLOWED:
+                known.remember(db, tenant.id, [alerts[i] for i in same if alerts[i].status == "open" and alerts[i].resolution == ""], "ai", now)
             (db.query(Alert).filter(Alert.tenant_id == tenant.id, Alert.id.in_(same), Alert.status == "open", Alert.resolution == "")
-             .update({Alert.status: "resolved", Alert.resolution: FOLLOWED, Alert.resolved_by: None, Alert.resolved_at: now,
+             .update({Alert.status: "resolved", Alert.resolution: end, Alert.resolved_by: None, Alert.resolved_at: now,
                       Alert.resolve_note: one_line("AI の見立て: " + said, 200)}, synchronize_session=False))
             db.commit()
             for i in same:
@@ -564,7 +626,7 @@ def weigh(body: dict) -> dict:
     if level in IMPORTANT:
         score, why = score + (3 if level == "critical" else 2), why + ["important"]
     if (body.get("unreadable") or len(layers) >= 2
-            or any(l.get("cut") or l.get("what_was_undone") == decode.HOW_EXE for l in layers)):
+            or any(l.get("cut") or l.get("what_was_undone") in (decode.HOW_EXE, decode.HOW_UNSEEN) for l in layers)):
         score, why = score + 2, why + ["hard"]
     kinds = [k for k, rx in _DOES.items() if rx.search(text)]
     if kinds:
@@ -766,11 +828,12 @@ def view(db: Session, tenant: Tenant, alert: Alert, agent: Agent | None, now: dt
             return out
         css, words = VERDICT_WORDS[data["verdict"]]
         out.update(data, css=css, words=words,
-                   # "safe" closes the notice (follow). Where it did not - only a part could be read,
-                   # or a person put it back - the page says that it is still for a person to settle
-                   followed=alert.resolution == FOLLOWED,
-                   unfollowed=("" if data["verdict"] != "safe" or alert.status != "open" else
+                   # the reading closes the notice (follow). Where it did not - a person put it back, or it is
+                   # of a kind only a person settles - the page says that it is still for a person to settle
+                   followed=alert.resolution in ENDED,
+                   unfollowed=("" if alert.status != "open" else
                                "private" if hidden(alert) else
                                "kept" if alert.resolution == KEPT else
-                               "partial" if data.get("partial") else "other"))
+                               "danger" if data["verdict"] == "danger" and not stopped(alert) else
+                               "partial" if not whole(row) else "other"))
     return out

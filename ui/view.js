@@ -127,6 +127,14 @@
   function num(x) { return typeof x === 'number' && isFinite(x) ? x : 0; }
 
   /* ---- the state ---- */
+  /* A page of the console, opened in the language this page is read in: /lang/<code> there keeps the
+   * language in the browser and goes on to `path` - so it is still the language after a log in (a
+   * ?lang= on the page itself would be lost on the way). '' = the PC has no console at a web address:
+   * nothing else may become something to click. */
+  function adminAt(s, path) {
+    var at = str(s.server);
+    return /^https?:\/\//i.test(at) ? at.replace(/\/+$/, '') + '/lang/' + LANG + '?next=' + encodeURIComponent(path) : '';
+  }
   function connected(s, now) {
     return !!s.server && !s.auth_rejected && s.server_ok > 0 && now - s.server_ok <= 300;
   }
@@ -147,21 +155,39 @@
   /* What became of a detection at the admin page (the PC is told with the server's answer; the
    * letter is the server's: app/attention.py). null = nothing known: it is as it was found. */
   function settledOf(r) {
-    var c = str(r.res);
-    if (c && AUTO.indexOf(c) >= 0) return L('OK · automatic');
-    if (c === 'i') return L('OK · AI');
+    var c = str(r.res), d = dealtWith(r);
+    if (c && AUTO.indexOf(c) >= 0) return d ? L('Dealt with · automatic') : L('OK · automatic');
+    if (c === 'e' || c === 'd') return L('Dealt with · AI');
+    if (c === 'i') return d ? L('Dealt with · AI') : L('OK · AI');
     /* (one person's own PC: the dictionary's second wording says "you") */
     if (c === 'b') return L('OK · administrator');
     if (c === 'h') return L('Dealt with · administrator');
     if (c === 'u') return L('Dealt with · you');
     return '';
   }
+  /* The colour a detection had when it was found - of its badge, and of "dealt with" in its steps:
+   * blk = sheepdog stopped it (act 1 the app, 3 a script before it ran and the app with it, 4 the script alone), blkx = could not, else how grave it is (hi / mid / lo). A "Prevent from
+   * starting" of the person or the administrator is not sheepdog's own stop: those say their own thing. */
+  function script(r) { return r.act === 3 || r.act === 4; }
+  function colourOf(r) {
+    var id = str(r.id), own = id !== 'user_stop' && id !== 'org_stop';
+    return own && (r.act === 1 || script(r)) ? 'blk' : own && r.act === 2 ? 'blkx'
+      : important(r.level) ? 'hi' : str(r.level).toLowerCase() === 'medium' ? 'mid' : 'lo';
+  }
+  /* Whether its end is "dealt with" and not "no problem". Where sheepdog stopped the app, the AI or the
+   * comparing finding nothing bad in it ends the matter, but "no problem" would read as if nothing had
+   * been stopped. What the AI ended without calling it ordinary (e), or calls dangerous and was stopped (d),
+   * is never "no problem". A person who says "no problem" of it means just that, and it stays their word. */
+  function dealtWith(r) {
+    var c = str(r.res);
+    return c === 'h' || c === 'u' || c === 'e' || c === 'd' || (colourOf(r) === 'blk' && !!c && (c === 'i' || AUTO.indexOf(c) >= 0));
+  }
   /* The same as four steps: found -> sent -> judged -> the result, so that it can be seen by whose
    * word something is no problem. r.res is the console's letter (server: app/attention.py, way), r.got
    * and r.judged when it arrived there and when it was judged. A step: st "on" = done, "now" = being
-   * waited for, "off" = not come to yet, "rec" = nothing to do there; by = whose word an automatic
-   * judgement goes back to. [] = the console has said nothing of this line and is not about to. */
-  var AUTO = 'aqpkmo';
+   * waited for, "off" = not come to yet, "rec" = nothing to do there, "blk" = red, "chk" = amber and
+   * "inf" = grey (the colour the detection had); by = whose word an automatic judgement goes back to. [] = the console has said nothing of this line and is not about to. */
+  var AUTO = 'aqpkmos';
   function took(a, b) {
     var n = b - a;
     if (!(a > 0) || !(b > 0) || n < 0 || n >= 3600) return '';
@@ -170,40 +196,56 @@
   function stepsOf(r, s, now) {
     var c = str(r.res), got = +r.got || 0, at = +r.judged || 0, auto = !!c && AUTO.indexOf(c) >= 0, by = null, judge, end;
     function step(st, ic, head, sub, by) { return { st: st, ic: ic, head: head, sub: sub.filter(Boolean), by: by || null }; }
-    var found = step('on', 'eye', L('Found'), [L('on this PC'), day(r.t, now)]);
     if (str(r.id) === 'user_stop') return [];                /* it stays on this PC */
+    /* sheepdog stopped it (or tried to), right after it was found: a step of its own, between "found"
+     * and "sent". Not for an administrator's "Prevent from starting" (that is a different thing). */
+    var blk = str(r.id) !== 'org_stop' && (r.act === 1 ? step('blk', 'shield', L('Blocked the app'), [L('on this PC')])
+      : script(r) ? step('blk', 'shield', L('Blocked the script'), [r.act === 3 ? L('before it ran') : L('the script only')])
+      : r.act === 2 ? step('blk', 'warn', L('Could not stop'), [L('on this PC')]) : null);
+    /* what was to be stopped was known to be bad when it was found, and when it was sent: both are red too */
+    var did = blk ? 'blk' : 'on', found = step(did, 'eye', L('Found'), [L('on this PC'), day(r.t, now)]);
     if (!c) {
       /* found after the console was last heard (or just before): it is on its way */
       if (!r.way || !str(s.server) || s.kind === 'not_enrolled' || r.t < s.server_ok - 90) return [];
-      return [found, step('now', 'server', L('Sending'), [L('waiting for the answer')]), step('off', 'me', L('Judgement'), []), step('off', 'help', L('No result yet'), [])];
+      return [found, blk, step('now', 'server', L('Sending'), [L('waiting for the answer')]), step('off', 'me', L('Judgement'), []), step('off', 'help', L('No result yet'), [])].filter(Boolean);
     }
-    if (!auto && 'ibhurcwn'.indexOf(c) < 0) return [];       /* a letter of a newer console */
+    if (!auto && 'iedbhurcwn'.indexOf(c) < 0) return [];       /* a letter of a newer console */
     if (c === 'q') by = { ic: 'me', text: L('Going by your administrator: "no problem from now on"') };
     else if (c === 'p') by = { ic: 'me', text: L('Going by an earlier judgement of your administrator') };
     else if (c === 'k') by = { ic: 'ai', text: L('Going by an earlier judgement of the AI') };
     else if (c === 'm') by = { ic: 'ai', text: L('Going by the AI, which judged it so several times in a row') };
     else if (c === 'o') by = { ic: 'shield', text: L('Going by the sheepdog DB') };
+    else if (c === 's') by = { ic: 'pc', text: L('Going by the main use of this PC') };
     else if (auto) by = { ic: 'hist', text: L('Going by an earlier judgement') };
     judge = auto ? step('on', 'auto', L('Matched automatically'), [took(got, at)], by)
-      : c === 'i' || c === 'c' ? step('on', 'ai', L('Checked by the AI'), [took(got, at)])
+      : c === 'd' ? step('blk', 'ai', L('Checked by the AI'), [took(got, at)])
+      : c === 'i' || c === 'e' || c === 'c' ? step('on', 'ai', L('Checked by the AI'), [took(got, at)])
       : c === 'r' ? step('now', 'ai', L('The AI is checking'), [])
       : c === 'u' ? step('on', 'me', L('Checked by you'), [took(got, at)])
       : c === 'b' || c === 'h' ? step('on', 'me', L('Checked by your administrator'), [took(got, at)])
       : c === 'n' ? step('rec', 'log', L('Nothing to judge'), [])
-      : step('now', 'me', L('Waiting for a check'), []);
+      : step('now', 'me', L('Waiting for a check'), [L('Your administrator decides')]);      /* whom it waits for: nothing else ends it */
     end = c === 'n' ? step('rec', 'log', L('Kept on record'), [])
       : c === 'r' || c === 'w' ? step('off', 'help', L('No result yet'), [])
       : c === 'c' ? step('now', 'help', L('No result yet'), [L('Your administrator decides')])
-      : step('on', 'ok', c === 'h' || c === 'u' ? L('Dealt with') : L('No problem'), [at ? day(at, now) : '']);
-    return [found, step('on', 'server', L('Sent'), [L('to the management server'), got ? day(got, now) : '']), judge, end];
+      : c === 'd' ? step('blk', 'ok', L('Dealt with'), [L('Dangerous, and already stopped'), at ? day(at, now) : ''])
+      : c === 'e' ? step('on', 'ok', L('Dealt with'), [L('No clear danger was found'), at ? day(at, now) : ''])
+      /* the same words for two things: what the AI or the comparing found nothing bad in is the calm colour and says so
+       * (not "it is safe": they can err); what a person dealt with keeps the colour it was found with */
+      : dealtWith(r) && c !== 'h' && c !== 'u' ? step('on', 'ok', L('Dealt with'), [L('No danger was found'), at ? day(at, now) : ''])
+      : dealtWith(r) ? step({ mid: 'chk', lo: 'inf' }[colourOf(r)] || 'blk', 'ok', L('Dealt with'), [at ? day(at, now) : ''])
+      : step('on', 'ok', L('No problem'), [at ? day(at, now) : '']);
+    return [found, blk, step(did, 'server', L('Sent'), [L('to the management server'), got ? day(got, now) : '']), judge, end].filter(Boolean);
   }
   function badge(r) {
-    var done = settledOf(r);
+    var done = settledOf(r), dealt = dealtWith(r), cls = colourOf(r);
     if (r.test) return { cls: 'tst', text: L('Test') };
-    if (done) return { cls: 'fine', text: done };
-    if (important(r.level)) return { cls: 'hi', text: L('Important') };
-    if (str(r.level).toLowerCase() === 'medium') return { cls: 'mid', text: L('Check') };
-    return { cls: 'lo', text: L('Info') };
+    /* a plain "no problem" is the calm colour; "dealt with" was a real threat, so it keeps the
+     * colour it had and only says it was handled - it is not repainted to the calm colour. */
+    if (done) return { cls: dealt ? cls : 'fine', text: done };
+    return { cls: cls,
+      text: cls === 'blk' ? (script(r) ? L('Blocked the script') : L('Blocked the app')) : cls === 'blkx' ? L('Could not stop')
+        : cls === 'hi' ? L('Important') : cls === 'mid' ? L('Check') : L('Info') };
   }
   function what(r) { return ruleWords(str(r.ja), str(r.title)) || str(r.id); }
 
@@ -283,7 +325,7 @@
             name ? L('Please tell {name}, your administrator.', { name: name }) : L('Please tell your administrator.'))];
         if (nrc) o.text = o.text.concat(P(' What was found is listed in {a}.', { a: { a: '#hist', t: L('Detection history') } }));
         /* alone, the one who deals with it is the one who reads this: the way there */
-        if (s.solo && /^https?:\/\//i.test(str(s.server))) o.text = o.text.concat(P(' You can handle it on the {a}.', { a: { a: s.server, t: L('admin page') } }));
+        if (s.solo && adminAt(s, '/')) o.text = o.text.concat(P(' You can handle it on the {a}.', { a: { a: adminAt(s, '/'), t: L('admin page') } }));
         break;
       default:
         o.cls = 'ok'; o.warn = false; o.big = L('This PC is protected');
@@ -297,12 +339,12 @@
    * would take off the person's hands, said where they look. Said as what the plan adds - the
    * watching is the same without it. */
   function inviteBox(s, waiting) {
-    if (!s.solo || !s.ai_invite || !/^https?:\/\//i.test(str(s.server))) return null;
+    if (!s.solo || !s.ai_invite || !adminAt(s, '/')) return null;
     return {
       title: L('AI analysis is not available right now (Free plan)'),
       text: joined(waiting ? L('Suspicious activity has been found.') : L('When suspicious activity is found, you have to check each item yourself to see whether it is dangerous.'),
         L('With the Standard plan, AI analyzes it and automatically marks harmless actions as handled.')),
-      link: { a: str(s.server).replace(/\/+$/, '') + '/settings?s=plan', t: L('See the Standard plan') }
+      link: { a: adminAt(s, '/settings?s=plan'), t: L('See the Standard plan') }
     };
   }
 
@@ -401,7 +443,7 @@
             : v === '1' ? L('You are helping.') : L('You are not helping now.'), on: v === '1',
           lead: L('sheepdog support looks only at what was recorded as suspicious activity, and uses it to respond to new attack methods and to reduce mistaken notices.'),
           see: [L('Records of suspicious activity (including those that have arrived so far)'),
-                L('In them: the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, and the AI assessment')],
+                L('In them: the name and place of the app, the text of the command or script, the names and places of the files and settings involved, the address it connected to, when it used the camera or the microphone, and the AI assessment')],
           not: [L('The contents of documents, photos and emails'), L('The screen, what you type, and the contents of pages you view'), L('Everyday activity that was not recorded as suspicious')],
           warn: L('Names are made anonymous as far as possible before sheepdog support looks.'),
           note: L('The same protection reaches you if you do not help.') };
@@ -416,6 +458,37 @@
     if (ui.shareErr) { o.cls = 'ng'; o.msg = L('It cannot be done right now. Wait a moment and press again.'); }
     else if (mine && !done && now - ui.shareAt <= 45) { o.disabled = true; o.msg = L('Telling the management server…'); }
     else if (mine && (!done || s.share_bad)) { o.cls = 'ng'; o.msg = L('It could not be done. Check that the PC is connected to the internet and press again.'); }
+    return o;
+  }
+
+  /* What this PC is mainly used for (src/purpose.c): three cards. What is pressed holds,
+   * and the home asks once (after the question about helping, never both at a time). Once an
+   * organization's administrator chose (purpose_held), a card pressed here is only asked for, and
+   * it says so. null = the server has no such thing. */
+  function purposeBox(s, ui, now, home) {
+    var v = str(s.purpose), own = !!s.solo || !!s.local || !s.purpose_held, wish = own ? '' : str(s.purpose_wish), dev = str(s.dev_app), mine = asked(ui.useAt, now),
+      done = mine && s.purpose_at >= ui.useAt - 2 && !s.purpose_bad, can, o;
+    if (!/^[123]$/.test(v)) { if (!s.local) return null; v = '1'; }
+    can = s.kind !== 'stopped' && s.kind !== 'isolated' && s.kind !== 'not_enrolled';
+    if (home && !((own || done) && can && str(s.share) !== 'ask' && (s.purpose_ask || done))) return null;
+    o = { title: home ? L('What do you mainly use this PC for?') : L('Main use of this PC'), cls: '', msg: '', disabled: !can, skip: '', short: false, tip: '',
+          lead: L('Choose one, and there are fewer notices about ordinary work. Important notices arrive the same way whichever you choose.'),
+          cards: [
+            { use: '1', ic: 'doc', name: L('Everyday work'), text: L('Email, documents, the web and so on. If you are not sure, this one'), effect: L('Notices arrive as usual') },
+            { use: '2', ic: 'code', name: L('Development'), text: L('Writing programs, AI development tools and so on'), effect: L('"Check" notices about what a development app started are only recorded') },
+            { use: '3', ic: 'tool', name: L('IT administration'), text: L('Managing other PCs and servers'), effect: L('"Check" notices about administration commands are put together by kind, one a day at most') }],
+          note: own ? joined(home ? L('You can change this at any time under "Details".') : '', s.solo || s.local ? '' : L('Your administrator can change this too.')) : L('This is decided on the admin page. If you choose another one, your administrator is asked for it.') };
+    o.cards.forEach(function (c) {
+      c.on = c.use === v && !(home && !done);
+      c.tag = c.on ? L('In use now') : c.use === wish ? L('Asked for') : '';
+    });
+    if (home && done) { o.short = true; o.cls = 'ok'; o.msg = wish ? L('Your administrator can now see what you asked for.') : L('Set to "{use}".', { use: o.cards[+v - 1].name }); return o; }
+    if (dev && v !== '2' && wish !== '2') o.tip = L('{app} is installed on this PC. If you develop on it, "Development" fits.', { app: dev });
+    if (home) o.skip = L('Decide later');
+    if (ui.useErr) { o.cls = 'ng'; o.msg = L('It cannot be done right now. Wait a moment and press again.'); }
+    else if (mine && !(s.purpose_at >= ui.useAt - 2) && now - ui.useAt <= 45) { o.disabled = true; o.msg = L('Setting it…'); }
+    else if (mine && !done) { o.cls = 'ng'; o.msg = L('It could not be done. Check that the PC is connected to the internet and press again.'); }
+    else if (done) { o.cls = 'ok'; o.msg = wish ? L('Your administrator can now see what you asked for.') : L('Saved.'); }
     return o;
   }
 
@@ -479,7 +552,7 @@
 
   function detection(r, s, now, open) {
     var c = str(r.cat), rows = [];
-    var target = c === 'file_event' ? L('File') : c === 'registry_event' ? L('Setting location')
+    var target = c === 'file_event' || c === 'hidden_text' || c === 'mass_file_change' || c === 'ps_script' ? L('File') : c === 'registry_event' ? L('Setting location')
       : (c === 'process_access' || c === 'create_remote_thread') ? L('Target app')
       : c === 'image_load' ? L('File loaded') : c === 'network_device' ? L('Device found') : c === 'credential_read' ? L('File read') : L('Target');
     function row(k, v) { if (str(v)) rows.push([k, v]); }
@@ -492,6 +565,8 @@
       : r.test ? L('The test detection was recorded. Monitoring is working. This record also reaches your administrator on the admin page.')
       : r.act === 1 ? L('This app was stopped. The record goes to your administrator on the admin page.')
       : r.act === 2 ? L('sheepdog tried to stop this app but could not. The record goes to your administrator on the admin page.')
+      : r.act === 3 ? L('This script was stopped before it ran, and the app that was to run it was closed. If you need the script, ask your administrator, who can let it run on the admin page.')
+      : r.act === 4 ? L('This script was stopped before it ran. The app that was to run it is still open. If you need the script, ask your administrator, who can let it run on the admin page.')
       : L('Recorded. It goes to your administrator on the admin page.')]);
     row(L('Rule matched'), str(r.title) ? r.title + ' (' + str(r.id) + ')' : str(r.id));
     /* a rule made from someone else's (Sigma): its licence asks that a match names the author */
@@ -572,16 +647,18 @@
       L('It does not scan the contents of files from end to end (an antivirus scan).'),
       L('That is the job of Windows antivirus (such as Microsoft Defender), which is used together with sheepdog.'))]]);
     rows.push([L('What it collects'), [joined(L('App starts and their commands, connection destinations, and changes to important settings.'),
+      LOCAL ? '' : L('It also sees which apps are using the camera or the microphone, and when. It does not see the picture or hear the sound.'),
       L('It does not collect the contents of documents or emails, the screen, or what you type.'),
-      LOCAL ? joined(L('What is found, and a record of what was seen (kept for 7 days), stay on this PC and are not sent.'),
+      LOCAL ? joined(L('When a PowerShell script does something suspicious, only the part around it is recorded (up to 2,000 bytes). Passwords and keys in it are hidden first, as far as they can be recognized.'),
+        L('What is found, and a record of what was seen (kept for 7 days), stay on this PC and are not sent.'),
         L('Only a number given to this PC for updates and the versions of sheepdog and its detection definitions are sent, to check for updates.')) : joined(
       L('A record of what was seen is kept on this PC for 7 days. It is not normally sent to the management server; only the matching lines are sent when your administrator searches for them on the admin page.'),
       L('The list of things that start automatically (startup items and so on) is also sent only when your administrator asks for it on the admin page.'),
       L('The list under "Running apps" (including which app started each one), the icons of those apps (the picture only), the latest activity under "Activity log" (the newest 100 lines; only app names appear), the apps sheepdog stopped automatically, the list under "Network devices" and what was checked under "PC security" are sent to the management server only while your administrator has the page for this PC open on the admin page, as they are at that moment (they are not normally sent).'),
+      L('When a PowerShell script does something suspicious, only the part around it is sent (up to 2,000 bytes). Passwords and keys in it are hidden on this PC first, as far as they can be recognized.'),
       L('Records of suspicious activity are sent with the location and signature (who made it) of the app that did it and of the app that started it.'),
       L('Anything you set to "Prevent from starting" or "Quarantine" yourself is used only on this PC and is not sent to the management server.')))]]);
-    /* a link only to a web address: nothing else may become something to click */
-    if (/^https?:\/\//i.test(str(s.server))) rows.push([L('For administrators'), [{ a: s.server, t: L('Open the admin page') }]]);
+    if (adminAt(s, '/')) rows.push([L('For administrators'), [{ a: adminAt(s, '/'), t: L('Open the admin page') }]]);
     return rows;
   }
 
@@ -914,6 +991,7 @@
         invite: inviteBox(s, s.kind === 'attention'),
         deal: dealBox(s, ui, now),
         share: shareBox(s, ui, now, true),
+        use: purposeBox(s, ui, now, true),
         tiles: tiles(s, now, { important: imp, other: other }),
         guardNote: g.count || 0,
         reg: regBox(s, ui, now),
@@ -932,16 +1010,16 @@
           none: (lv.f || []).length ? '' : L('Nothing has been checked yet.')
         } : { rows: null, none: s.kind === 'stopped' ? L('Monitoring has stopped, so there are no records.') : L('The records cannot be shown right now.') },
         sus: rc.map(function (r) {
-          return { when: day(r.t, now), what: what(r) + (r.act === 1 ? L(' (this app was stopped)') : ''), prog: whoOf(r), pic: picOf(r.ic), badge: badge(r) };
+          return { when: day(r.t, now), what: what(r) + (r.act === 1 ? L(' (this app was stopped)') : script(r) ? L(' (this script was stopped)') : ''), prog: whoOf(r), pic: picOf(r.ic), badge: badge(r) };
         }),
         kil: rc.filter(function (r) { return r.act; }).map(function (r) {
-          return { when: day(r.t, now), what: what(r), prog: whoOf(r), pic: picOf(r.ic), res: r.act === 1 ? L('App stopped') : L('Could not be stopped') };
+          return { when: day(r.t, now), what: what(r), prog: whoOf(r), pic: picOf(r.ic), res: r.act === 1 ? L('App stopped') : r.act === 3 ? L('Script stopped before it ran') : r.act === 4 ? L('Only the script stopped') : L('Could not be stopped') };
         })
       },
       /* open without a click: the newest, and the important ones of the last 24 hours */
       hist: rc.map(function (r, i) { return detection(r, s, now, i === 0 || (important(r.level) && now - r.t < DAY)); }),
       guard: g,
-      about: { rows: about(s, now), share: shareBox(s, ui, now, false), diag: diagBox(s, ui, now) }
+      about: { rows: about(s, now), share: shareBox(s, ui, now, false), use: purposeBox(s, ui, now, false), diag: diagBox(s, ui, now) }
     };
     return o;
   }

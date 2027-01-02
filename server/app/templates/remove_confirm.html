@@ -17,7 +17,7 @@
   <form method="post" action="/pcs/{{ agent.id }}/remove" class="row acts" style="margin-top:16px">
     <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sure" value="1">
     <button class="danger" type="submit">{{ _("Remove") }}</button>
-    <a class="ghost" href="/pcs/{{ agent.id }}/about">{{ _("Cancel") }}</a>
+    <a class="ghost" href="/pcs/{{ agent.id }}/settings">{{ _("Cancel") }}</a>
   </form>
 </div>
 {% endblock %}

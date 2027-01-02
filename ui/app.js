@@ -227,6 +227,35 @@
     if (b && !b.disabled) shareDo(b.getAttribute('data-share'));
   });
 
+  /* what this PC is mainly used for: three cards, each a button */
+  function useNode(b) {
+    if (!b) return [];
+    if (b.short) return [h('div', { class: 'shr' }, [h('b', { class: 'st' }, [b.msg]), h('p', { class: 'mut' }, [b.note])])];
+    return [h('div', { class: 'shr' }, [h('h3', null, [b.title]), h('p', null, [b.lead]),
+      b.tip ? h('p', { class: 'tip' }, [icon('new'), b.tip]) : null,
+      h('div', { class: 'use', role: 'group', 'aria-label': b.title }, b.cards.map(function (c) {
+        var e = h('button', { type: 'button', class: c.on ? 'on' : c.tag ? 'wish' : '', 'data-use': c.use, 'aria-pressed': c.on ? 'true' : 'false' }, [
+          icon(c.ic), h('span', { class: 'nm' }, [c.name, c.tag ? h('i', null, [c.tag]) : null]), h('small', null, [c.text]), h('small', { class: 'ef' }, [c.effect])]);
+        e.disabled = b.disabled;
+        return e;
+      })),
+      h('div', { class: 'ans' }, [b.skip ? h('button', { type: 'button', class: 'skip', 'data-use': '0', disabled: b.disabled ? 'disabled' : null }, [b.skip]) : null,
+        h('span', { class: b.cls || 'mut', role: 'status' }, [b.msg])]),
+      b.note ? h('p', { class: 'mut' }, [b.note]) : null])];
+  }
+  function useDo(use) {
+    if (!/^[0-3]$/.test(use)) return;
+    ui.useErr = false; ui.useAt = Math.floor(Date.now() / 1000);
+    render();
+    json('/api/do/purpose/' + use, { method: 'POST', cache: 'no-store' }).then(function (d) { if (d.ok !== true) throw new Error('no'); })
+      .catch(function () { ui.useAt = 0; ui.useErr = true; })
+      .then(function () { render(); setTimeout(tick, 1000); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-use]');
+    if (b && !b.disabled && !(b.className === 'on')) useDo(b.getAttribute('data-use'));
+  });
+
   function render() {
     var v, x;
     if (!S) return;
@@ -259,6 +288,8 @@
     });
     put('r-share', v.home.share, shareNode);
     put('r-share2', v.about.share, shareNode);
+    put('r-use', v.home.use, useNode);
+    put('r-use2', v.about.use, useNode);
     put('r-tiles', v.home.tiles, function (ts) {
       return ts.map(function (t) {
         /* a link to the part that shows what the tile sums up (a name out of view.js); for the log, which of its lists */

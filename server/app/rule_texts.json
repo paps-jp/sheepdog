@@ -69,6 +69,20 @@
     "level": "high",
     "title": "certutil downloading a file"
   },
+  "cmd_runs_fetched_text": {
+    "category": "process_creation",
+    "do": "ページやメールの案内どおりに、命令を貼り付けて実行した場合に起きます。使っている人に、その時間に何をしていたか確かめてください。心当たりがなければ、パソコンをネットワークから切り離してください。",
+    "ja": "ほかの道具がネットワークから受け取った文字を、そのまま命令として実行しようとしました",
+    "level": "low",
+    "title": "cmd runs the text that another tool got from the network"
+  },
+  "console_headless": {
+    "category": "process_creation",
+    "do": "管理用のソフトが使うこともあります。同じ時刻のほかのお知らせと合わせて確かめてください。",
+    "ja": "窓を出さない形で、命令を実行する画面 (コンソール) が開かれました",
+    "level": "low",
+    "title": "Console without a window started on its own"
+  },
   "defender_disable": {
     "category": "process_creation",
     "do": "心当たりがなければ、パソコンをネットワークから切り離して調べてください。",
@@ -132,6 +146,34 @@
     "level": "medium",
     "title": "Program started from a public or hidden system folder"
   },
+  "invisible_code_command": {
+    "category": "process_creation",
+    "do": "画面に何も出ない文字の中に、ウイルスの命令を隠す手口があります。使っている人に、その時間に何をしていたか確かめてください。心当たりがなければ、パソコンをネットワークから切り離してください。",
+    "ja": "見えない文字で中身を隠した命令が実行されました",
+    "level": "low",
+    "title": "Command with a long row of invisible characters"
+  },
+  "invisible_code_file": {
+    "category": "hidden_text",
+    "do": "画面に何も出ない文字の中に、ウイルスの命令を隠す手口があります。そのファイルがどのアプリや拡張機能のものか、信頼できる配布元から入れたものかを確かめてください。",
+    "ja": "見えない文字がたくさん続くファイルが作られました",
+    "level": "low",
+    "title": "File with a long row of invisible characters"
+  },
+  "invisible_code_runs": {
+    "category": "hidden_text",
+    "do": "画面に何も出ない文字の中に、ウイルスの命令を隠す手口があります。そのファイルを入れたアプリや拡張機能を使うのをやめて、削除してください。すでに動いていた可能性があるときは、このパソコンで使っているパスワードや認証情報を、別の端末から変えてください。",
+    "ja": "見えない文字で命令を隠し、それを実行できるファイルが作られました",
+    "level": "low",
+    "title": "File with a program hidden in invisible characters, and code that runs text"
+  },
+  "invisible_code_spread": {
+    "category": "hidden_text",
+    "do": "画面に何も出ない文字の中に、ウイルスの命令を隠す手口があります。そのファイルがどのアプリや拡張機能のものか、信頼できる配布元から入れたものかを確かめてください。",
+    "ja": "見えない文字があちこちに多く入ったファイルが作られました",
+    "level": "low",
+    "title": "File with many scattered invisible characters, and code that runs text"
+  },
   "lsass_dump_comsvcs": {
     "category": "process_creation",
     "do": "すぐにパソコンをネットワークから切り離してください。このパソコンで使ったパスワードは、あとで変える必要があります。",
@@ -145,6 +187,13 @@
     "ja": "パスワードの情報を取り出す操作が行われました",
     "level": "critical",
     "title": "LSASS memory dump through procdump"
+  },
+  "lsass_dump_renamed": {
+    "category": "process_creation",
+    "do": "すぐにパソコンをネットワークから切り離してください。このパソコンで使ったパスワードは、あとで変える必要があります。",
+    "ja": "パスワードの情報を取り出す操作が行われました",
+    "level": "critical",
+    "title": "LSASS memory dump through procdump under another name"
   },
   "macro_doc_from_outside": {
     "category": "process_creation",
@@ -166,6 +215,13 @@
     "ja": "メールの添付のスクリプトが、保存されないまま実行されました",
     "level": "high",
     "title": "Script run straight from a mail attachment"
+  },
+  "many_files_packed": {
+    "category": "mass_file_change",
+    "do": "記録だけです。自分で圧縮や暗号化をした覚えがなければ、担当者に知らせてください。",
+    "ja": "たくさんの文書が圧縮または暗号化され、元の文書が無くなりました",
+    "level": "low",
+    "title": "Many documents packed or encrypted, and the documents deleted"
   },
   "mshta_remote": {
     "category": "process_creation",
@@ -328,6 +384,55 @@
     "level": "high",
     "title": "PowerShell: encoded command in a hidden window"
   },
+  "ps_script_amsi_off": {
+    "category": "ps_script",
+    "do": "ふつうの仕事では使わない操作です。心当たりがなければ、パソコンをネットワークから切り離して調べてください。",
+    "ja": "スクリプトが、ウイルス対策にスクリプトの中身を見せないようにしようとしました",
+    "level": "low",
+    "title": "PowerShell script keeps the antivirus from seeing scripts"
+  },
+  "ps_script_credential_dump": {
+    "category": "ps_script",
+    "do": "すぐにパソコンをネットワークから切り離してください。このパソコンで使ったパスワードは、別の端末から変える必要があります。",
+    "ja": "スクリプトが、パスワードなどのログイン情報を書き出そうとしました",
+    "level": "low",
+    "title": "PowerShell script reads sign-in secrets out of Windows"
+  },
+  "ps_script_defender_disable": {
+    "category": "ps_script",
+    "do": "心当たりがなければ、パソコンをネットワークから切り離して調べてください。",
+    "ja": "スクリプトが Windows のウイルス対策を止めようとしました",
+    "level": "low",
+    "title": "PowerShell script switches Defender protection off"
+  },
+  "ps_script_download_run": {
+    "category": "ps_script",
+    "do": "アプリの導入で使われることもあります。使っている人に、その時間に何かを入れたか確かめてください。心当たりがなければ、パソコンをネットワークから切り離してください。",
+    "ja": "スクリプトが、インターネットから受け取った命令をそのまま実行しようとしました",
+    "level": "low",
+    "title": "PowerShell script runs what it got from the internet"
+  },
+  "ps_script_log_clear": {
+    "category": "ps_script",
+    "do": "痕跡を消すために行われることがあります。心当たりがなければ、パソコンをネットワークから切り離して調べてください。",
+    "ja": "スクリプトが Windows の記録 (イベントログ) を消そうとしました",
+    "level": "low",
+    "title": "PowerShell script clears a Windows event log"
+  },
+  "ps_script_log_off": {
+    "category": "ps_script",
+    "do": "ふつうの仕事では使わない操作です。心当たりがなければ、パソコンをネットワークから切り離して調べてください。",
+    "ja": "スクリプトが、スクリプトの記録を Windows に残させないようにしようとしました",
+    "level": "low",
+    "title": "PowerShell script keeps Windows from recording scripts"
+  },
+  "ps_script_shadow_delete": {
+    "category": "ps_script",
+    "do": "ファイルを暗号化する攻撃の直前に行われる操作です。心当たりがなければ、すぐにパソコンをネットワークから切り離してください。",
+    "ja": "スクリプトが復元用のバックアップ (シャドウコピー) を消そうとしました",
+    "level": "low",
+    "title": "PowerShell script deletes shadow copies"
+  },
   "psexec_service": {
     "category": "process_creation",
     "do": "管理者の作業でなければ、ほかのパソコンから操作されたおそれがあります。担当者に知らせてください。",
@@ -348,6 +453,34 @@
     "ja": "ファイルが、身代金を要求するウイルスに特有の名前に書き換えられています",
     "level": "critical",
     "title": "File renamed or created with a known ransomware extension (2)"
+  },
+  "ransom_files_locked": {
+    "category": "mass_file_change",
+    "do": "ファイルを暗号化するウイルスのおそれがあります。すぐにパソコンをネットワークから切り離してください。電源は切らないでください。",
+    "ja": "たくさんの文書が、見慣れない名前の読めないファイルに置き換えられています",
+    "level": "high",
+    "title": "Many documents replaced by scrambled files with an unfamiliar ending"
+  },
+  "ransom_files_locked_signed": {
+    "category": "mass_file_change",
+    "do": "ファイルを暗号化するアプリを使っているなら、ふつうの動きです。心当たりがなければ、パソコンをネットワークから切り離し、担当者に知らせてください。",
+    "ja": "署名のあるアプリが、たくさんの文書を、見慣れない名前の読めないファイルに置き換えました",
+    "level": "medium",
+    "title": "Many documents replaced by scrambled files with an unfamiliar ending, by a signed program"
+  },
+  "ransom_files_remote": {
+    "category": "mass_file_change",
+    "do": "共有フォルダーの文書が開けるかを確かめてください。開けなければ、パソコンをネットワークから切り離し、担当者に知らせてください。",
+    "ja": "共有フォルダーにあるたくさんの文書に、見慣れない名前が付けられました",
+    "level": "medium",
+    "title": "Many documents on another computer given an unfamiliar ending"
+  },
+  "ransom_files_unproven": {
+    "category": "mass_file_change",
+    "do": "記録だけです。文書が開けなくなっていたら、パソコンをネットワークから切り離し、担当者に知らせてください。",
+    "ja": "見慣れない名前のファイルが、短い時間にたくさん作られました",
+    "level": "low",
+    "title": "Many files with the same unfamiliar ending in a short time"
   },
   "ransom_note": {
     "category": "file_event",
@@ -461,6 +594,13 @@
     "level": "high",
     "title": "rundll32 running script"
   },
+  "runtime_in_user_folder": {
+    "category": "process_creation",
+    "do": "開発をしている人のパソコンでは、ふつうに起きます。使っている人に、その時間に何をしていたか確かめてください。心当たりがなければ、パソコンをネットワークから切り離してください。",
+    "ja": "利用者のフォルダーに置かれた Node.js か Python が、命令を実行するアプリから起動しました",
+    "level": "low",
+    "title": "Node.js or Python kept in a folder of the user, started by a shell"
+  },
   "schtasks_script": {
     "category": "process_creation",
     "do": "居座るために使われる手口です。登録された内容に心当たりがあるか確かめてください。",
@@ -481,6 +621,13 @@
     "ja": "インターネットから受け取って一時的に置かれたスクリプトが、実行されました",
     "level": "high",
     "title": "Script run from the web cache"
+  },
+  "self_gate_off": {
+    "category": "edr_selfprotect",
+    "do": "この部品が動いているときにアプリが落ちた、という記録が Windows にあったためです。スクリプトは止まらなくなりますが、見守りと記録は続いています。sheepdog サポートに知らせてください。",
+    "ja": "危険なスクリプトを止める部品を、使うのをやめました",
+    "level": "medium",
+    "title": "The part that stops scripts was switched off"
   },
   "self_tamper_callback": {
     "category": "edr_selfprotect",
@@ -10763,6 +10910,13 @@
     "ja": "ログインのたびに動く場所 (スタートアップ) に、アプリが置かれました",
     "level": "high",
     "title": "Program or script placed in the Startup folder"
+  },
+  "tool_starts_shell": {
+    "category": "process_creation",
+    "do": "管理用のソフトが使うこともあります。同じ時刻のほかのお知らせと合わせて確かめてください。",
+    "ja": "Windows の道具が、命令を実行するアプリの代わりの入り口に使われました",
+    "level": "low",
+    "title": "Windows tool used to start a script or a shell in its place"
   },
   "wmic_process_create": {
     "category": "process_creation",

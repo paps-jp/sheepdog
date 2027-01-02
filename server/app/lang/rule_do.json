@@ -310,5 +310,85 @@
  "隠して持ち込んだアプリを取り出すときに使われます。": {
   "en": "This is used to unpack an app that was brought in hidden.",
   "ko": "숨겨서 들여온 앱을 꺼낼 때 사용됩니다."
+ },
+ "画面に何も出ない文字の中に、ウイルスの命令を隠す手口があります。": {
+  "en": "There is a trick that hides a virus's commands in characters that show nothing on the screen.",
+  "ko": "화면에 아무것도 나오지 않는 문자 속에 바이러스의 명령을 숨기는 수법이 있습니다."
+ },
+ "そのファイルを入れたアプリや拡張機能を使うのをやめて、削除してください。すでに動いていた可能性があるときは、このパソコンで使っているパスワードや認証情報を、別の端末から変えてください。": {
+  "en": "Stop using the app or extension that put the file there, and remove it. If it may have run already, change the passwords and sign-in keys used on this PC, from another device.",
+  "ko": "그 파일을 넣은 앱이나 확장 기능의 사용을 멈추고 삭제해 주세요. 이미 실행되었을 가능성이 있으면, 이 PC에서 쓰는 비밀번호와 인증 정보를 다른 기기에서 바꿔 주세요."
+ },
+ "そのファイルがどのアプリや拡張機能のものか、信頼できる配布元から入れたものかを確かめてください。": {
+  "en": "Check which app or extension the file belongs to, and whether it came from a source you trust.",
+  "ko": "그 파일이 어느 앱이나 확장 기능의 것인지, 믿을 수 있는 곳에서 받은 것인지 확인해 주세요."
+ },
+ "使っている人に、その時間に何をしていたか確かめてください。心当たりがなければ、パソコンをネットワークから切り離してください。": {
+  "en": "Ask the person using the PC what they were doing at that time. If they do not recognize it, disconnect the PC from the network.",
+  "ko": "사용하는 사람에게 그 시간에 무엇을 하고 있었는지 확인해 주세요. 짚이는 데가 없으면 PC를 네트워크에서 분리해 주세요."
+ },
+ "ふつうの仕事では使わない操作です。": {
+  "en": "This is not used in ordinary work.",
+  "ko": "일반적인 업무에서는 쓰지 않는 작업입니다."
+ },
+ "すぐにパソコンをネットワークから切り離してください。このパソコンで使ったパスワードは、別の端末から変える必要があります。": {
+  "en": "Disconnect the PC from the network right away. Passwords used on this PC have to be changed from another device.",
+  "ko": "즉시 PC를 네트워크에서 분리해 주세요. 이 PC에서 사용한 비밀번호는 다른 기기에서 변경해야 합니다."
+ },
+ "アプリの導入で使われることもあります。": {
+  "en": "It is also used when apps are installed.",
+  "ko": "앱을 설치할 때 쓰이기도 합니다."
+ },
+ "使っている人に、その時間に何かを入れたか確かめてください。心当たりがなければ、パソコンをネットワークから切り離してください。": {
+  "en": "Check with the person using the PC whether they installed something at that time. If nobody recognizes it, disconnect the PC from the network.",
+  "ko": "PC 사용자에게 그 시간에 무언가를 설치했는지 확인해 주세요. 짐작 가는 바가 없으면 PC를 네트워크에서 분리해 주세요."
+ },
+ "痕跡を消すために行われることがあります。": {
+  "en": "This is sometimes done to remove traces.",
+  "ko": "흔적을 지우기 위해 실행되는 경우가 있습니다."
+ },
+ "心当たりがなければ、すぐにパソコンをネットワークから切り離してください。": {
+  "en": "If nobody recognizes it, disconnect the PC from the network right away.",
+  "ko": "짐작 가는 바가 없으면 즉시 PC를 네트워크에서 분리해 주세요."
+ },
+ "sheepdog サポートに知らせてください。": {
+  "en": "Please tell sheepdog support.",
+  "ko": "sheepdog 지원팀에 알려 주세요."
+ },
+ "この部品が動いているときにアプリが落ちた、という記録が Windows にあったためです。スクリプトは止まらなくなりますが、見守りと記録は続いています。": {
+  "en": "Windows had a record that an app ended unexpectedly while this part was running. Scripts are no longer stopped, but monitoring and recording continue.",
+  "ko": "이 구성 요소가 동작하는 동안 앱이 비정상 종료되었다는 기록이 Windows에 있었기 때문입니다. 스크립트는 더 이상 중지되지 않지만, 모니터링과 기록은 계속됩니다."
+ },
+ "ページやメールの案内どおりに、命令を貼り付けて実行した場合に起きます。": {
+  "en": "This happens when someone pastes and runs a command as a page or an email told them to.",
+  "ko": "페이지나 메일의 안내대로 명령을 붙여 넣어 실행한 경우에 발생합니다."
+ },
+ "開発をしている人のパソコンでは、ふつうに起きます。": {
+  "en": "This is ordinary on the PC of someone who develops software.",
+  "ko": "개발을 하는 사람의 PC에서는 흔히 일어납니다."
+ },
+ "ファイルを暗号化するウイルスのおそれがあります。": {
+  "en": "This may be a virus that encrypts files.",
+  "ko": "파일을 암호화하는 바이러스일 수 있습니다."
+ },
+ "ファイルを暗号化するアプリを使っているなら、ふつうの動きです。": {
+  "en": "This is normal if you use an app that encrypts files.",
+  "ko": "파일을 암호화하는 앱을 사용하고 있다면 정상적인 동작입니다."
+ },
+ "心当たりがなければ、パソコンをネットワークから切り離し、担当者に知らせてください。": {
+  "en": "If nobody recognizes it, disconnect the PC from the network and tell your administrator.",
+  "ko": "짐작 가는 바가 없으면 PC를 네트워크에서 분리하고 담당자에게 알려 주세요."
+ },
+ "共有フォルダーの文書が開けるかを確かめてください。開けなければ、パソコンをネットワークから切り離し、担当者に知らせてください。": {
+  "en": "Check whether the documents in the shared folder can be opened. If not, disconnect the PC from the network and tell your administrator.",
+  "ko": "공유 폴더의 문서가 열리는지 확인해 주세요. 열리지 않으면 PC를 네트워크에서 분리하고 담당자에게 알려 주세요."
+ },
+ "文書が開けなくなっていたら、パソコンをネットワークから切り離し、担当者に知らせてください。": {
+  "en": "If documents can no longer be opened, disconnect the PC from the network and tell your administrator.",
+  "ko": "문서가 열리지 않게 되었다면 PC를 네트워크에서 분리하고 담당자에게 알려 주세요."
+ },
+ "自分で圧縮や暗号化をした覚えがなければ、担当者に知らせてください。": {
+  "en": "If you do not remember compressing or encrypting them yourself, tell your administrator.",
+  "ko": "직접 압축하거나 암호화한 기억이 없으면 담당자에게 알려 주세요."
  }
 }
